@@ -9,7 +9,7 @@ const API = process.env.NEXT_PUBLIC_API_BASE || ''
 const KEY = 'babymatch:panel'
 const PERIODS = [1, 7, 30, 90] as const   // 1 is the last 24 hours, hour by hour
 
-type Users = Partial<Record<'total' | 'fresh' | 'freshBefore' | 'active7' | 'active30' | 'returned' | 'returned7' | 'liked' | 'liked10' | 'supers' | 'invited' | 'paired' | 'mailed' | 'finals' | 'premium', number>>
+type Users = Partial<Record<'total' | 'fresh' | 'freshBefore' | 'active7' | 'active30' | 'returned' | 'returned7' | 'liked' | 'liked10' | 'supers' | 'invited' | 'paired' | 'mailed' | 'finals' | 'premium' | 'news', number>>
 type Stats = {
   days: number; hourly?: boolean; hourlySince?: string | null; today: string; from: string; before: string; at: number
   events: [string, string, number][]; langs: [string, string, number][]; users: Users; depth: Record<string, number>
@@ -267,7 +267,7 @@ export function Panel() {
             <h3>Hasta dónde llegan</h3>
             <Bars empty="Aún no hay listas guardadas." max={Math.max(1, total)} rows={[
               { label: 'Han dado algún «me gusta»', value: u.liked || 0 }, { label: 'Tienen 10 «me gusta» o más', value: u.liked10 || 0 }, { label: 'Han dado algún superlike', value: u.supers || 0 },
-              { label: 'Han creado la invitación', value: u.invited || 0 }, { label: 'Han abierto la ronda final', value: u.finals || 0 }, { label: 'Han confirmado su correo', value: u.mailed || 0 },
+              { label: 'Han creado la invitación', value: u.invited || 0 }, { label: 'Han abierto la ronda final', value: u.finals || 0 }, { label: 'Han confirmado su correo', value: u.mailed || 0 }, { label: 'Aceptan ideas y novedades por correo', value: u.news || 0 },
             ].map(r => ({ ...r, note: pct(r.value, total) }))} />
           </div>
         </div>

@@ -478,6 +478,9 @@ h2.h-sm { margin-bottom: var(--space-xl); }
 .acct-form { display: grid; gap: var(--space-md); }
 .acct-form .input { text-align: center; }
 .acct-hint { font-size: var(--text-sm); }
+.acct-check { display: flex; align-items: flex-start; gap: var(--space-sm); min-height: 44px; padding: var(--space-xs) 0; text-align: left; font-size: var(--text-sm); color: var(--color-ink-2); cursor: pointer; }
+.acct-check input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--color-ink); cursor: pointer; }
+.acct-check input:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .acct-code { height: 64px; text-align: center; font-size: var(--text-2xl); font-weight: 600; letter-spacing: 0.3em; text-indent: 0.3em; font-variant-numeric: tabular-nums; }
 .acct-links { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-xs) var(--space-lg); }
 .acct .link { width: auto; min-height: 44px; padding: 0 var(--space-xs); border: 0; background: none; color: var(--color-ink-2); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }

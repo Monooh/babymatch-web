@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useStore } from '@/lib/store'
-import { enterCode, requestCode, signOut, track } from '@/lib/sync'
+import { enterCode, requestCode, setNews, signOut, track } from '@/lib/sync'
 import { askWall } from '@/lib/premium'
 import { t } from '@/lib/t'
 import { IconCheck, IconHeart, IconMail, IconX } from '../Icons'
@@ -19,6 +19,7 @@ export function AccountScreen({ ctx, ask, onClose }: { ctx: Ctx; ask: boolean; o
   const [step, setStep] = useState<'email' | 'code' | 'done'>('email')
   const [email, setEmail] = useState('')
   const [code, setCode] = useState('')
+  const [news, setNewsBox] = useState(false) // "send me ideas and news": never ticked for the person
   const [st, setSt] = useState<'idle' | 'busy' | 'bad' | 'slow' | 'network' | 'wrong' | 'expired' | 'resent'>('idle')
   const codeRef = useRef<HTMLInputElement>(null)
   const [address, confirmed] = s.email || ['', 0]
@@ -36,7 +37,7 @@ export function AccountScreen({ ctx, ask, onClose }: { ctx: Ctx; ask: boolean; o
 
   const send = async (again = false) => {
     setSt('busy')
-    const r = await requestCode(email)
+    const r = await requestCode(email, news)
     if (r !== 'sent') { setSt(r); return }
     if (!again) track('account_start')
     setCode(''); setStep('code'); setSt(again ? 'resent' : 'idle')
@@ -44,7 +45,7 @@ export function AccountScreen({ ctx, ask, onClose }: { ctx: Ctx; ask: boolean; o
   const check = async (value: string) => {
     setSt('busy')
     const r = await enterCode(email, value)
-    if (r === 'ok') { track('account_done'); setStep('done'); setSt('idle') } else { setSt(r); setCode(''); codeRef.current?.focus() }
+    if (r === 'ok') { track('account_done'); if (news) track('news_yes'); setStep('done'); setSt('idle') } else { setSt(r); setCode(''); codeRef.current?.focus() }
   }
   const onCode = (raw: string) => {
     const value = raw.replace(/\D/g, '').slice(0, 6)
@@ -77,6 +78,7 @@ export function AccountScreen({ ctx, ask, onClose }: { ctx: Ctx; ask: boolean; o
               <div><dt>{d.menu.mailLabel}</dt><dd><IconCheck size={16} />{address}</dd></div>
               <div><dt>{A.plan}</dt><dd>{s.plan === 'premium' ? A.premium : A.free}</dd></div>
             </dl>
+            <label className="acct-check"><input type="checkbox" checked={s.news} onChange={e => void setNews(e.target.checked)} /><span>{A.newsRow}</span></label>
             {s.pay && s.plan !== 'premium' ? <button type="button" className="btn btn--primary btn--wide" onClick={() => { onClose(); askWall('open') }}>{d.premium.buy}</button> : null}
             <button type="button" className="btn btn--wide" onClick={() => { if (window.confirm(A.outConfirm)) { void signOut(); onClose() } }}>{A.out}</button>
           </>
@@ -105,6 +107,7 @@ export function AccountScreen({ ctx, ask, onClose }: { ctx: Ctx; ask: boolean; o
               <input className="input" type="email" name="email" autoComplete="email" inputMode="email" maxLength={120} required aria-label={d.menu.mailLabel} placeholder={d.menu.mailPh}
                 value={email} onChange={e => { setEmail(e.target.value); if (!busy) setSt('idle') }} />
               <button type="submit" className="btn btn--primary btn--wide" disabled={busy}><IconMail size={20} />{busy ? A.busy : A.go}</button>
+              <label className="acct-check"><input type="checkbox" name="news" checked={news} onChange={e => setNewsBox(e.target.checked)} /><span>{A.news}</span></label>
             </form>
             {error ? <p role="alert">{error}</p> : <p className="muted acct-hint">{A.hint}</p>}
             {ask ? <button type="button" className="link" onClick={onClose}>{A.later}</button> : null}

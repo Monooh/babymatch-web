@@ -489,6 +489,8 @@ const en = {
       paidNot: 'We cannot see the payment yet. If you have paid, open the app again in a minute.',
     },
     account: {
+      news: 'Send me name ideas, news and recommendations by email.',
+      newsRow: 'Ideas and news by email',
       menu: 'Sign in or create account',
       menuOn: 'Your account',
       saveH: 'Save your names',

@@ -489,6 +489,8 @@ const de: Dict = {
       paidNot: 'Wir sehen die Zahlung noch nicht. Wenn du bezahlt hast, öffne die App in einer Minute noch einmal.',
     },
     account: {
+      news: 'Ich möchte Namensideen, Neuigkeiten und Empfehlungen per E-Mail bekommen.',
+      newsRow: 'Ideen und Neuigkeiten per E-Mail',
       menu: 'Anmelden oder Konto erstellen',
       menuOn: 'Dein Konto',
       saveH: 'Sichere deine Namen',

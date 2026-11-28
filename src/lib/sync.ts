@@ -17,7 +17,7 @@ type Answer = {
   partner?: { id: string; name: string; rev: number; likes?: number[]; supers?: number[]; final?: string } | null
   state?: { swipes: Op[]; prefs: string; prefsAt: number; final?: string; finalAt?: number; name: string }
   own?: boolean; joined?: boolean; claimed?: boolean; confirmed?: boolean; host?: string
-  mail?: boolean; email?: [string, 0 | 1] | null; poll?: Poll | null
+  mail?: boolean; email?: [string, 0 | 1] | null; news?: 0 | 1; poll?: Poll | null
   plan?: string; pay?: boolean; url?: string
 }
 /** The vote a couple opened for family and friends. `counts` and `voters` only come once there is something to show. */
@@ -116,6 +116,7 @@ function take(data: Answer, sent: Op[], sentPrefsAt: number, sentFinalAt: number
     if (sentFinalAt && sentFinalAt === s.finalAt) patch.finalDirty = false
     if (data.mail !== undefined) patch.mail = !!data.mail
     if (data.email !== undefined) patch.email = data.email
+    if (data.news !== undefined) patch.news = !!data.news
     if (data.plan !== undefined) patch.plan = data.plan === 'premium' ? 'premium' : 'free'
     if (data.pay !== undefined) patch.pay = !!data.pay
     if (data.state) {
@@ -268,8 +269,8 @@ export async function confirmEmail(token: string): Promise<boolean> {
   return !!data.ok
 }
 /** "Continue with my email": the server sends a six-digit code there. The same call for a new account and an old one. */
-export async function requestCode(email: string): Promise<'sent' | 'bad' | 'slow' | 'network'> {
-  const data = await ask('/api/account', { email })
+export async function requestCode(email: string, news = false): Promise<'sent' | 'bad' | 'slow' | 'network'> {
+  const data = await ask('/api/account', { email, news })
   return data.ok ? 'sent' : data.error === 'email' ? 'bad' : data.error === 'slow' ? 'slow' : 'network'
 }
 /** The code from the email. Right: this device is in that account, and what it already had is merged in. */
@@ -277,6 +278,10 @@ export async function enterCode(email: string, code: string): Promise<'ok' | 'wr
   const data = await ask('/api/account/code', { email, code })
   if (data.ok) { void syncNow(); return 'ok' }
   return data.error === 'code' ? 'wrong' : data.error === 'expired' ? 'expired' : 'network'
+}
+/** Name ideas and news by email: yes or no, from the account. */
+export async function setNews(on: boolean): Promise<boolean> {
+  return !!(await ask('/api/news', { on })).ok
 }
 /** Sign out here: the device forgets the list, which stays in the account. Whatever was not sent yet goes first. */
 export async function signOut(): Promise<void> {

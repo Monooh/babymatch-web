@@ -28,7 +28,7 @@ const EVENTS = new Set(['app_open', 'quiz_start', 'quiz_done', 'quiz_skip', 'fir
   // the daily limit and Premium: the limit was reached, the offer was seen, the payment was started, it went through; the "save your list" nudge
   'limit_hit', 'premium_seen', 'premium_start', 'premium_paid', 'nudge_mail',
   // the account: the screen came up at the third like, a code was asked for, the code was right
-  'account_ask', 'account_start', 'account_done',
+  'account_ask', 'account_start', 'account_done', 'news_yes',
   // arrivals at the site from outside it, sent by public/consent.js: where from, and on which kind of page
   'visit', 'src_search', 'src_ai', 'src_social', 'src_other', 'src_direct', 'land_home', 'land_name', 'land_list', 'land_saints', 'land_app', 'land_data', 'land_other'])
 const BOTS = /bot|crawl|spider|slurp|headless|lighthouse|preview|monitor|python|curl|wget|scan/i
@@ -201,7 +201,7 @@ async function snapshot(env, user, body, { full = false, base = user.rev, token 
     // Premium is for the couple: one of the two pays and both have it for as long as they are joined.
     ok: true, id: user.id, rev: user.rev, plan: user.plan === 'premium' || (p && p.plan === 'premium') ? 'premium' : 'free', invite: user.invite || null,
     partner: partnerView(p, full ? null : body.prev),
-    mail: mailOn(env), email: user.email ? [user.email, user.email_ok ? 1 : 0] : null, pay: payOn(env),
+    mail: mailOn(env), email: user.email ? [user.email, user.email_ok ? 1 : 0] : null, news: user.news_at ? 1 : 0, pay: payOn(env),
   }
   if (full || Number(body.rev) !== base) {
     out.state = { swipes: asList(parseSwipes(user.swipes)), prefs: user.prefs, prefsAt: user.prefs_at, final: user.final || '', finalAt: user.final_at || 0, name: user.name }
@@ -438,8 +438,9 @@ async function account(env, body, auth, meta) {
   const owner = await env.DB.prepare('SELECT * FROM users WHERE email = ? AND email_ok = 1 ORDER BY updated_at DESC LIMIT 1').bind(address).first()
   const target = owner || user
   const link = secret(), code = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1_000_000).padStart(6, '0')
-  await env.DB.prepare('INSERT INTO mail_tokens (hash, user_id, email, created_at, code) VALUES (?, ?, ?, ?, ?)')
-    .bind(await sha(link), target.id, address, now(), await sha(address + ':' + code)).run()
+  // `news`: the box "send me ideas and news" was ticked. It only counts once the address is proved (openMail).
+  await env.DB.prepare('INSERT INTO mail_tokens (hash, user_id, email, created_at, code, news) VALUES (?, ?, ?, ?, ?, ?)')
+    .bind(await sha(link), target.id, address, now(), await sha(address + ':' + code), body.news === true ? 1 : 0).run()
   const lang = cleanLang(body.lang) || user.lang
   const sent = await send(env, address, compose('code', lang, { name: target.name, code, link: appLink(meta, lang, '#m=' + link) }))
   return sent ? snap({ sent: true }) : snap({ ok: false, error: 'mail' })
@@ -477,6 +478,8 @@ async function openMail(env, row, body, auth) {
     if (owner) user = owner
     else steps.push(env.DB.prepare('UPDATE users SET email = ?, email_ok = 1, mail_key = COALESCE(mail_key, ?), updated_at = ? WHERE id = ?').bind(row.email, pick(20), now(), user.id))
   }
+  // The consent to ideas and news, given with the box when the code was asked for. Not ticking it takes nothing back.
+  if (row.news && !user.news_at) steps.push(env.DB.prepare('UPDATE users SET news_at = ? WHERE id = ?').bind(now(), user.id))
   // Whatever this device had as someone else comes along, as when a partner reclaims their list.
   const other = auth.user && auth.user.id !== user.id ? auth.user : null
   // …and so does a Premium paid from this device before it had an account.
@@ -491,6 +494,15 @@ async function openMail(env, row, body, auth) {
   const token = auth.user && !other ? null : await newSession(env, user.id)
   if (other && !other.partner_id && !other.email_ok) await env.DB.batch(erase(env, other.id))
   return { data: { ...(await snapshot(env, saved.user, body, { full: true, token })), confirmed: true }, token: token || auth.token }
+}
+
+/** "Send me ideas and news", switched on or off from the account. Only an account (a proved address) can say yes. */
+async function news(env, body, auth) {
+  const { user } = auth
+  if (!user) return { data: { ok: false, error: 'auth' }, status: 401 }
+  const on = body.on === true && !!user.email_ok
+  await env.DB.prepare('UPDATE users SET news_at = ? WHERE id = ?').bind(on ? (user.news_at || now()) : 0, user.id).run()
+  return { data: await snapshot(env, await getUser(env, user.id), body) }
 }
 
 /** "Sign out" on this device: its session ends; the list stays in the account. */
@@ -519,7 +531,7 @@ async function emailOff(env, body, auth) {
   const user = key ? await env.DB.prepare('SELECT * FROM users WHERE mail_key = ?').bind(key).first() : auth.user
   if (!user) return { data: { ok: false, error: key ? 'unknown' : 'auth' }, status: key ? 404 : 401 }
   await env.DB.batch([
-    env.DB.prepare('UPDATE users SET email = NULL, email_ok = 0, updated_at = ? WHERE id = ?').bind(now(), user.id),
+    env.DB.prepare('UPDATE users SET email = NULL, email_ok = 0, news_at = 0, updated_at = ? WHERE id = ?').bind(now(), user.id),
     env.DB.prepare('DELETE FROM mail_tokens WHERE user_id = ?').bind(user.id),
   ])
   if (auth.user && auth.user.id === user.id) return { data: await snapshot(env, await getUser(env, user.id), body) }
@@ -639,7 +651,7 @@ const ROUTES = {
   '/api/poll': poll, '/api/poll/mine': pollMine, '/api/poll/close': pollClose, '/api/poll/get': pollGet, '/api/vote': vote,
   '/api/admin/login': adminLogin, '/api/admin/open': adminOpen, '/api/admin/out': adminOut, '/api/admin/stats': adminStats,
   '/api/pay': pay, '/api/pay/check': payCheck,
-  '/api/account': account, '/api/account/code': accountCode, '/api/logout': logout,
+  '/api/account': account, '/api/account/code': accountCode, '/api/logout': logout, '/api/news': news,
 }
 const PUBLIC = new Set([track, pollGet, vote, adminLogin, adminOpen, adminOut, adminStats]) // no person behind these: nothing to look up
 

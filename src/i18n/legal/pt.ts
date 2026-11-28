@@ -55,6 +55,7 @@ const legal: Legal = {
           [
             'Salvar sua lista, uni-la à do seu parceiro e gerenciar as votações que você abrir: é o serviço que você pede ao usar o app, conforme o artigo 6.1.b do RGPD (Regulamento Geral sobre a Proteção de Dados da União Europeia).',
             'Enviar e-mails sobre sua lista, só se você informar seu endereço: seu consentimento, que você pode retirar quando quiser (artigo 6.1.a).',
+            'Enviar ideias de nomes, novidades do BabyMatch e recomendações de produtos (às vezes com links de afiliado), só se você marcar a caixa ao criar sua conta: seu consentimento, que você pode retirar quando quiser em “Sua conta” ou em qualquer um desses e-mails (artigo 6.1.a).',
             'Contar visitas e uso de forma anônima e proteger o site contra abusos: interesse legítimo em saber se o site funciona e em mantê-lo seguro (artigo 6.1.f).',
             'Google Analytics, só se você aceitar: seu consentimento (artigo 6.1.a).',
           ],

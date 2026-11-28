@@ -326,6 +326,29 @@ if (/localhost|127\.0\.0\.1/.test(BASE)) {
     r = await a.call('/api/sync', {})
     ok(r.plan === 'premium', 'on every device of the account', r.plan)
 
+    // "Send me ideas and news" is a consent of its own: only with the box ticked, and it can be taken back.
+    r = await a.call('/api/sync', {})
+    ok(r.news === 0, 'an account made without ticking the box has not agreed to news', r.news)
+    {
+      const n = device(), nm = `news${Date.now()}@example.test`
+      r = await n.call('/api/account', { email: nm, news: true, ops: [[210, 1, Date.now()]] })
+      ok(r.ok && r.news === 0, 'ticking the box counts for nothing until the address is proved', r.news)
+      r = await n.call('/api/account/code', { email: nm, code: await codeFor(nm) })
+      ok(r.ok && r.news === 1, 'with the code, the consent is kept', r.news)
+      const n2 = device()
+      await n2.call('/api/account', { email: nm, ops: [[211, 1, Date.now()]] })
+      r = await n2.call('/api/account/code', { email: nm, code: await codeFor(nm) })
+      ok(r.ok && r.news === 1, 'signing in later without the box takes nothing back', r.news)
+      r = await n.call('/api/news', { on: false })
+      ok(r.ok && r.news === 0, 'the account can say no', r.news)
+      r = await n.call('/api/news', { on: true })
+      ok(r.ok && r.news === 1, 'and yes again', r.news)
+      const anon = device()
+      await anon.call('/api/sync', { ops: [[212, 1, Date.now()]] })
+      r = await anon.call('/api/news', { on: true })
+      ok(r.ok && r.news === 0, 'someone without an account cannot agree to news', r.news)
+    }
+
     // Five wrong tries kill a code.
     const d = device(), other = `otra${Date.now()}@example.test`
     await d.call('/api/account', { email: other, ops: [[206, 1, Date.now()]] })

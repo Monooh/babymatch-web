@@ -489,6 +489,8 @@ const fr: Dict = {
       paidNot: 'Nous ne voyons pas encore le paiement. Si tu as payé, rouvre l’appli dans une minute.',
     },
     account: {
+      news: 'Je veux recevoir des idées de prénoms, des nouveautés et des recommandations par e-mail.',
+      newsRow: 'Idées et nouveautés par e-mail',
       menu: 'Se connecter ou créer un compte',
       menuOn: 'Ton compte',
       saveH: 'Garde tes prénoms',
