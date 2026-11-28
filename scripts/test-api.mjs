@@ -254,6 +254,10 @@ if (/localhost|127\.0\.0\.1/.test(BASE)) {
   r = await host.call('/api/sync', {})
   ok(r.email === null, 'and the address is forgotten', r)
 
+  const codeFor = async to => { const m = (await outbox()).filter(x => x.to === to).pop(); return m ? (m.subject.match(/\d{6}/) || [''])[0] : '' }
+  /** Make (or open) the account of that address on a device. */
+  const signUp = async (dev, to) => { await dev.call('/api/account', { email: to, lang: 'es' }); return dev.call('/api/account/code', { email: to, code: await codeFor(to) }) }
+
   // 20b. Premium: the server can take the payment (made up locally), one of the couple pays and both have it.
   {
     const a = device(), b = device()
@@ -262,6 +266,13 @@ if (/localhost|127\.0\.0\.1/.test(BASE)) {
     const aId = r.id
     r = await a.call('/api/pay/check', {})
     ok(r.ok && r.plan === 'free', 'asking without having paid changes nothing', r.plan)
+    r = await a.call('/api/pay', { lang: 'es' })
+    ok(r.ok === false && r.error === 'account' && !r.url, 'nobody is sent to pay without an account', r)
+    const fresh = device()
+    r = await fresh.call('/api/pay', { ops: [[102, 1, Date.now()]], lang: 'es' })
+    ok(r.ok === false && r.error === 'account' && !fresh.token, 'nor a device the server has never seen, and nothing is made for it', r)
+    r = await signUp(a, `paga${Date.now()}@example.test`)
+    ok(r.ok && r.id === aId && r.email && r.email[1] === 1, 'with the account made…', r.email)
     r = await a.call('/api/pay', { lang: 'es' })
     ok(r.ok && typeof r.url === 'string' && /\/es\/app#paid$/.test(r.url) && r.plan === 'free', 'starting the payment gives the address of the payment page', r.url)
     r = await a.call('/api/pay/check', {})
@@ -286,7 +297,6 @@ if (/localhost|127\.0\.0\.1/.test(BASE)) {
 
   // 20c. The account: an email and a six-digit code. One door for a new account and for coming back to it.
   {
-    const codeFor = async to => { const m = (await outbox()).filter(x => x.to === to).pop(); return m ? (m.subject.match(/\d{6}/) || [''])[0] : '' }
     const mail = `cuenta${Date.now()}@example.test`
     const a = device(), b = device(), c = device()
     r = await a.call('/api/sync', { ops: [[201, 1, Date.now()], [202, 2, Date.now()], [203, 1, Date.now()]], lang: 'es' })
@@ -314,17 +324,23 @@ if (/localhost|127\.0\.0\.1/.test(BASE)) {
     r = await a.call('/api/sync', {})
     ok(r.state && likesOf(r.state).includes(204), 'and the first device sees it too', r.state && likesOf(r.state))
 
-    // Premium paid before having an account comes along into the account.
-    r = await c.call('/api/pay', { ops: [[205, 1, Date.now()]], lang: 'es' })
-    const cId = r.id
-    await fetch(`${BASE}/api/_pay?user=${cId}`)
-    r = await c.call('/api/pay/check', {})
-    ok(r.plan === 'premium' && r.email === null, 'someone pays without an account', [r.plan, r.email])
-    r = await c.call('/api/account', { email: mail, lang: 'es' })
-    r = await c.call('/api/account/code', { email: mail, code: await codeFor(mail) })
-    ok(r.ok && r.id === aId && r.plan === 'premium', 'signing in afterwards, the account is Premium', [r.id === aId, r.plan])
+    // Premium is the account's: paid on one device, it is there on every device that opens the account.
+    r = await a.call('/api/pay', { lang: 'es' })
+    await fetch(`${BASE}/api/_pay?user=${aId}`)
+    r = await a.call('/api/pay/check', {})
+    ok(r.plan === 'premium', 'the account pays', r.plan)
+    r = await c.call('/api/sync', { ops: [[205, 1, Date.now()]], lang: 'es' })
+    ok(r.plan === 'free', 'a new device is free', r.plan)
+    r = await signUp(c, mail)
+    ok(r.ok && r.id === aId && r.plan === 'premium', 'and Premium once it opens the account', [r.id === aId, r.plan])
+    // …and it stays there: opening another account from a Premium device does not hand Premium over.
+    const second = device(), omail = `segunda${Date.now()}@example.test`
+    await second.call('/api/sync', { ops: [[206, 1, Date.now()]], lang: 'es' })
+    const oId = (await signUp(second, omail)).id
+    r = await signUp(c, omail)
+    ok(r.ok && r.id === oId && r.plan === 'free', 'one account does not give its Premium to another', [r.id === oId, r.plan])
     r = await a.call('/api/sync', {})
-    ok(r.plan === 'premium', 'on every device of the account', r.plan)
+    ok(r.plan === 'premium', 'the account that paid keeps it', r.plan)
 
     // "Send me ideas and news" is a consent of its own: only with the box ticked, and it can be taken back.
     r = await a.call('/api/sync', {})

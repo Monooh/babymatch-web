@@ -489,6 +489,10 @@ const es: Dict = {
       paidNot: 'Todavía no vemos el pago. Si has pagado, vuelve a abrir la app dentro de un minuto.',
     },
     account: {
+      payH: 'Premium va con tu cuenta',
+      payHint: 'Entra o créala con tu correo: te enviamos un código de 6 cifras, sin contraseña.',
+      payGo: 'Cuenta lista. Te llevamos al pago…',
+      already: 'Esta cuenta ya es Premium: no tienes que pagar nada.',
       news: 'Quiero recibir ideas de nombres, novedades y recomendaciones por correo.',
       newsRow: 'Ideas y novedades por correo',
       menu: 'Entrar o crear cuenta',

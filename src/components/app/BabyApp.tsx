@@ -41,7 +41,7 @@ export function BabyApp(props: AppProps) {
   const [takenBy, setTakenBy] = useState('')
   const [showBackup, setShowBackup] = useState(false)
   const [wall, setWall] = useState<Wall | null>(null)                 // the Premium offer, and why it came up
-  const [account, setAccount] = useState<'ask' | 'open' | null>(null) // the account screen: it came up by itself, or from the menu
+  const [account, setAccount] = useState<'ask' | 'open' | 'pay' | null>(null) // the account screen: it came up by itself, from the menu, or on the way to pay
   const [paid, setPaid] = useState<'wait' | 'yes' | 'no' | null>(null) // back from the payment page
   const [mounted, setMounted] = useState(false)
   const restoring = useRestoring()
@@ -402,8 +402,8 @@ export function BabyApp(props: AppProps) {
       {showFilters && ctx ? <FiltersSheet ctx={ctx} onClose={() => setShowFilters(false)} /> : null}
       {showBackup && ctx ? <BackupSheet ctx={ctx} onClose={() => setShowBackup(false)} /> : null}
       {showFinal && ctx ? <FinalSheet ctx={ctx} onClose={() => setShowFinal(false)} /> : null}
-      {account && ctx ? <AccountScreen ctx={ctx} ask={account === 'ask'} onClose={() => setAccount(null)} /> : null}
-      {wall && ctx ? <PremiumSheet ctx={ctx} why={wall} onClose={() => setWall(null)} /> : null}
+      {account && ctx ? <AccountScreen ctx={ctx} ask={account === 'ask'} pay={account === 'pay'} onClose={() => setAccount(null)} /> : null}
+      {wall && ctx ? <PremiumSheet ctx={ctx} why={wall} onClose={() => setWall(null)} onAccount={() => { setWall(null); setAccount('pay') }} /> : null}
 
       {paid ? (
         <div className="overlay" role="dialog" aria-modal="true" aria-labelledby="paid-h">

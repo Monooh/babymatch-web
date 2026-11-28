@@ -300,9 +300,15 @@ export async function signOut(): Promise<void> {
   actions.reset()
   setStatus('idle')
 }
-/** Start the Premium payment: the server opens a Stripe Checkout for this person and answers with its address. */
-export async function startCheckout(): Promise<string | null> {
+/** Premium is bought from an account: without one (and with a way to make it), the account screen comes first. */
+export const needsAccount = (s: Pick<State, 'mail' | 'email'>) => s.mail && !(s.email && s.email[1])
+/**
+ * Start the Premium payment: the server opens a Stripe Checkout for this person and answers with its address.
+ * 'account' when the server wants an account first; null when it could not be started.
+ */
+export async function startCheckout(): Promise<string | 'account' | null> {
   const data = await ask('/api/pay')
+  if (data.error === 'account') return 'account'
   if (!data.ok || !data.url) return null
   setState({ payAt: Date.now() }, { remote: true })
   return data.url

@@ -163,6 +163,26 @@ let e = await until(async () => { const s = await state(E.page); return s.uid ==
 ok(e && Object.keys(e.likes).length === Object.keys(a.likes).length + 1 && e.partner?.name === 'Dani' && e.email?.[0] === mail,
   'the same email on a new phone opens the account: her list, her partner, and the name just liked there', e && { likes: Object.keys(e.likes).length, partner: e.partner?.name })
 
+// ── Premium is bought from an account: without one, the account screen comes first and leads on to the payment ──
+const F = await phone()
+await F.page.goto(`${APP}/${L}/app`, { waitUntil: 'networkidle2' })
+await skipQuiz(F.page)
+await like(F.page, 1)
+await until(async () => (await state(F.page)).pay, 15000) // the menu offers Premium once the server has said it can take the payment
+await F.page.click('.app-bar .icon-btn'); await sleep(200)
+await (await F.page.$$('.menu button'))[3].click()
+await F.page.waitForSelector('.sheet-panel .btn--primary')
+await F.page.click('.sheet-panel .btn--primary'); await sleep(400)
+ok(!!(await F.page.$('.acct-form .input')) && !(await F.page.$('.sheet-panel')) && !/#paid/.test(F.page.url()), 'asking for Premium without an account opens the account screen, not the payment')
+const payMail = `premium${Date.now()}@example.test`
+await F.page.type('.acct-form .input', payMail)
+await F.page.click('.acct-form .btn--primary')
+await F.page.waitForSelector('.acct-code')
+await F.page.type('.acct-code', await until(() => codeFor(payMail), 10000))
+// Locally the payment page is made up: its address is the app's own, with the mark Stripe would come back with.
+let f = await until(async () => { const st = await state(F.page); return st.payAt > 0 && /#paid$/.test(F.page.url()) ? st : null }, 20000)
+ok(f && f.email?.[0] === payMail && f.email?.[1] === 1 && f.plan === 'free', 'with the code, the account is made and the person goes straight on to pay', f && { email: f.email, payAt: f.payAt })
+
 // ── delete everything ──
 C.page.on('dialog', dlg => dlg.accept())
 await C.page.bringToFront(); await sleep(2500)
@@ -177,7 +197,7 @@ await B.page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')
 b = await until(async () => { const s = await state(B.page); return s.partner ? null : s }, 40000)
 ok(!!b, 'and her partner is simply unpaired')
 
-const errs = [...A.errors, ...B.errors, ...C.errors, ...D.errors, ...E.errors]
+const errs = [...A.errors, ...B.errors, ...C.errors, ...D.errors, ...E.errors, ...F.errors]
 ok(errs.length === 0, 'no errors in any browser console', errs.slice(0, 5))
 console.log(`${passed} passed, ${failed} failed`)
 // Against the live site, the one person this run leaves behind (the partner) can be removed by this id.

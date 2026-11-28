@@ -351,6 +351,9 @@ async function forget(env, body, auth) {
 /** "Go Premium": save what the device carries, start a Stripe Checkout for this person and hand back its address. */
 async function pay(env, body, auth, meta) {
   if (!payOn(env)) return { data: { ok: false, error: 'off' } }
+  // Premium belongs to an account: nobody is sent to pay before their address is proved. (Where the Worker cannot
+  // send the code there are no accounts, and the payment is open to anyone.)
+  if (mailOn(env) && !(auth.user && auth.user.email_ok)) return { data: { ok: false, error: 'account' } }
   let { user } = auth, token = null
   if (!user) ({ user, token } = await createUser(env, body))
   const saved = await save(env, user, { ops: cleanOps(body.ops, now()), prefs: body.prefs, final: body.final, name: cleanName(body.name), lang: cleanLang(body.lang) })
@@ -482,8 +485,8 @@ async function openMail(env, row, body, auth) {
   if (row.news && !user.news_at) steps.push(env.DB.prepare('UPDATE users SET news_at = ? WHERE id = ?').bind(now(), user.id))
   // Whatever this device had as someone else comes along, as when a partner reclaims their list.
   const other = auth.user && auth.user.id !== user.id ? auth.user : null
-  // …and so does a Premium paid from this device before it had an account.
-  if (other && other.plan === 'premium' && user.plan !== 'premium') {
+  // …and so does a Premium paid from this device before it had an account. One account never hands its Premium to another.
+  if (other && !other.email_ok && other.plan === 'premium' && user.plan !== 'premium') {
     steps.push(env.DB.prepare("UPDATE users SET plan = 'premium', paid_at = ?, pay_ref = ?, pay_at = ?, rev = rev + 1 WHERE id = ?").bind(other.paid_at || now(), other.pay_ref, other.pay_at || 0, user.id))
   }
   await env.DB.batch(steps)

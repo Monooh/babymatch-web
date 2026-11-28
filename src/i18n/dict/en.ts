@@ -489,6 +489,10 @@ const en = {
       paidNot: 'We cannot see the payment yet. If you have paid, open the app again in a minute.',
     },
     account: {
+      payH: 'Premium goes with your account',
+      payHint: 'Sign in or create it with your email: we send you a 6-digit code, no password.',
+      payGo: 'Account ready. Taking you to the payment…',
+      already: 'This account is already Premium: there is nothing to pay.',
       news: 'Send me name ideas, news and recommendations by email.',
       newsRow: 'Ideas and news by email',
       menu: 'Sign in or create account',

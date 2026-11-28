@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useStore } from '@/lib/store'
-import { enterCode, requestCode, setNews, signOut, track } from '@/lib/sync'
+import { getState, useStore } from '@/lib/store'
+import { enterCode, requestCode, setNews, signOut, startCheckout, track } from '@/lib/sync'
 import { askWall } from '@/lib/premium'
 import { t } from '@/lib/t'
 import { IconCheck, IconHeart, IconMail, IconX } from '../Icons'
@@ -9,21 +9,22 @@ import type { Ctx } from './types'
 
 /**
  * The account: one screen to create it and to come back to it. An email address, a six-digit code sent there, no
- * password. It comes up by itself once, at the third like (`ask`), and from the menu at any time. The picture at the
- * top is the person's own list: the names they have just liked, as the cards they swiped.
+ * password. It comes up by itself once, at the third like (`ask`), from the menu at any time, and on the way to
+ * Premium (`pay`): with the address proved, the person goes straight on to the payment page. The picture at the top is
+ * the person's own list: the names they have just liked, as the cards they swiped.
  */
-export function AccountScreen({ ctx, ask, onClose }: { ctx: Ctx; ask: boolean; onClose: () => void }) {
+export function AccountScreen({ ctx, ask, pay = false, onClose }: { ctx: Ctx; ask: boolean; pay?: boolean; onClose: () => void }) {
   const { d, c, hrefs } = ctx
   const A = d.account
   const s = useStore()
-  const [step, setStep] = useState<'email' | 'code' | 'done'>('email')
+  const [step, setStep] = useState<'email' | 'code' | 'pay' | 'done'>('email')
   const [email, setEmail] = useState('')
   const [code, setCode] = useState('')
   const [news, setNewsBox] = useState(false) // "send me ideas and news": never ticked for the person
   const [st, setSt] = useState<'idle' | 'busy' | 'bad' | 'slow' | 'network' | 'wrong' | 'expired' | 'resent'>('idle')
   const codeRef = useRef<HTMLInputElement>(null)
   const [address, confirmed] = s.email || ['', 0]
-  const mine = !!confirmed && step !== 'done'
+  const mine = !!confirmed && step === 'email'
 
   // The three names liked last; on a device with no list yet, three from the catalogue.
   const cards = useMemo(() => {
@@ -45,7 +46,15 @@ export function AccountScreen({ ctx, ask, onClose }: { ctx: Ctx; ask: boolean; o
   const check = async (value: string) => {
     setSt('busy')
     const r = await enterCode(email, value)
-    if (r === 'ok') { track('account_done'); if (news) track('news_yes'); setStep('done'); setSt('idle') } else { setSt(r); setCode(''); codeRef.current?.focus() }
+    if (r !== 'ok') { setSt(r); setCode(''); codeRef.current?.focus(); return }
+    track('account_done'); if (news) track('news_yes')
+    // On the way to Premium: straight on to the payment, unless the account that has just been opened already has it.
+    if (pay && getState().plan !== 'premium') { setStep('pay'); void toPay() } else { setStep('done'); setSt('idle') }
+  }
+  const toPay = async () => {
+    setSt('busy')
+    const url = await startCheckout()
+    if (url && url !== 'account') window.location.assign(url); else setSt('network')
   }
   const onCode = (raw: string) => {
     const value = raw.replace(/\D/g, '').slice(0, 6)
@@ -85,8 +94,18 @@ export function AccountScreen({ ctx, ask, onClose }: { ctx: Ctx; ask: boolean; o
         ) : step === 'done' ? (
           <>
             <h2 id="acct-h">{A.doneH}</h2>
-            <p>{t(A.doneP, { email: address || email })}</p>
+            <p>{t(A.doneP, { email: address || email })}{pay && s.plan === 'premium' ? ' ' + A.already : ''}</p>
             <button type="button" className="btn btn--primary btn--wide" autoFocus onClick={onClose}>{A.doneGo}</button>
+          </>
+        ) : step === 'pay' ? (
+          <>
+            <h2 id="acct-h">{A.payGo}</h2>
+            {busy ? <div className="spinner keep-motion" aria-hidden="true" /> : (
+              <>
+                <p role="alert">{d.premium.error}</p>
+                <button type="button" className="btn btn--primary btn--wide" onClick={() => void toPay()}>{d.premium.buy}</button>
+              </>
+            )}
           </>
         ) : step === 'code' ? (
           <>
@@ -102,14 +121,14 @@ export function AccountScreen({ ctx, ask, onClose }: { ctx: Ctx; ask: boolean; o
           </>
         ) : (
           <>
-            <h2 id="acct-h">{ask ? A.saveH : A.openH}</h2>
+            <h2 id="acct-h">{pay ? A.payH : ask ? A.saveH : A.openH}</h2>
             <form className="acct-form" onSubmit={e => { e.preventDefault(); if (!busy) void send() }}>
               <input className="input" type="email" name="email" autoComplete="email" inputMode="email" maxLength={120} required aria-label={d.menu.mailLabel} placeholder={d.menu.mailPh}
                 value={email} onChange={e => { setEmail(e.target.value); if (!busy) setSt('idle') }} />
               <button type="submit" className="btn btn--primary btn--wide" disabled={busy}><IconMail size={20} />{busy ? A.busy : A.go}</button>
               <label className="acct-check"><input type="checkbox" name="news" checked={news} onChange={e => setNewsBox(e.target.checked)} /><span>{A.news}</span></label>
             </form>
-            {error ? <p role="alert">{error}</p> : <p className="muted acct-hint">{A.hint}</p>}
+            {error ? <p role="alert">{error}</p> : <p className="muted acct-hint">{pay ? A.payHint : A.hint}</p>}
             {ask ? <button type="button" className="link" onClick={onClose}>{A.later}</button> : null}
           </>
         )}
