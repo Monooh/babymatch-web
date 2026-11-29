@@ -4,7 +4,7 @@ import type { Dict } from './en'
 const fr: Dict = {
   meta: {
     homeTitle: 'BabyMatch : swipe des prénoms de bébé et fais match avec ton partenaire',
-    homeDesc: 'Fais défiler {count} prénoms de bébé avec sens et origine, garde ceux que tu aimes et découvre ceux que vous avez choisis tous les deux. Gratuit, sans compte.',
+    homeDesc: 'Fais défiler {count} prénoms de bébé avec sens et origine et découvre ceux que vous avez choisis tous les deux. Gratuit pour commencer, rien à installer.',
     appTitle: 'Swipe des prénoms de bébé',
     appDesc: 'Aime ou passe un prénom à la fois, filtre par origine et par style, et compare tes favoris avec ton partenaire.',
     namesTitle: 'Prénoms de bébé de A à Z avec leur sens',
@@ -59,13 +59,13 @@ const fr: Dict = {
     shotAlt: 'Capture de l’appli BabyMatch : {what}',
     faqH2: 'Questions fréquentes',
     faq: [
-      ['C’est quoi, BabyMatch ?', 'BabyMatch est un site gratuit pour choisir un prénom de bébé à deux. Chacun fait défiler des prénoms sur son téléphone et dit oui ou non ; vous voyez ensuite ceux que vous avez choisis tous les deux.'],
-      ['Comment fonctionne le match avec mon ou ma partenaire ?', 'Tu aimes les prénoms qui te plaisent et tu crées un lien qui contient tes favoris. Ton ou ta partenaire l’ouvre et fait défiler les siens ; chaque prénom aimé par vous deux apparaît dans Matches. Si tu reçois son lien en retour, tu les vois aussi.'],
-      ['BabyMatch est-il gratuit ?', 'Oui. BabyMatch est gratuit, sans inscription et sans rien à installer : il fonctionne dans le navigateur du téléphone ou de l’ordinateur.'],
+      ['C’est quoi, BabyMatch ?', 'BabyMatch est un site pour choisir un prénom de bébé à deux, sans rien installer. Chacun fait défiler des prénoms sur son téléphone et dit oui ou non ; vous voyez ensuite ceux que vous avez choisis tous les deux. On commence gratuitement et sans inscription.'],
+      ['Comment fonctionne le match avec mon ou ma partenaire ?', 'Tu envoies à ton ou ta partenaire un lien d’invitation depuis l’appli. Dès qu’il est ouvert, vos deux listes sont reliées : chacun fait défiler sur son téléphone et chaque prénom aimé par vous deux apparaît dans Matches, sur les deux téléphones.'],
+      ['BabyMatch est-il gratuit ?', 'On commence gratuitement, sans inscription et sans rien installer : BabyMatch fonctionne dans le navigateur du téléphone ou de l’ordinateur. La version gratuite donne {likes} « j’aime » et {supers} {supers|superlike|superlikes} par jour. BabyMatch Premium supprime ces limites avec un seul paiement de 9,99 €, sans abonnement, et vaut pour les deux partenaires.'],
       ['Combien de prénoms y a-t-il sur BabyMatch ?', 'BabyMatch réunit {count} prénoms de fille, de garçon et mixtes issus de {cultures} cultures, chacun avec son sens et son origine, répartis en {lists} listes.'],
       ['En quelles langues BabyMatch est-il disponible ?', 'En {langs} langues : espagnol, anglais, français, allemand, italien et portugais. Le sens de chaque prénom est rédigé dans chaque langue.'],
-      ['Où sont enregistrés les prénoms que je choisis ?', 'Dans ton navigateur et dans une copie sur notre serveur, pour que tu ne les perdes pas si tu changes de téléphone ou si les données du navigateur sont effacées. Il n’y a pas d’inscription : la copie est associée à un identifiant aléatoire, sans e-mail ni mot de passe, et tu peux la supprimer depuis le menu de l’appli.'],
-      ['Quelle différence avec une liste de prénoms ou une appli de store ?', 'Une liste se lit de haut en bas ; BabyMatch montre un prénom à la fois à chacun et ne fait ressortir que ceux choisis par les deux, si bien que la discussion part de vos accords. Rien à installer, pas de compte. En contrepartie, il n’y a pas de synchronisation en direct : les favoris se partagent par un lien.'],
+      ['Où sont enregistrés les prénoms que je choisis ?', 'Dans ton navigateur et dans une copie sur notre serveur, pour que tu ne les perdes pas si tu changes de téléphone ou si les données du navigateur sont effacées. Pas besoin d’inscription pour essayer. Si tu veux, tu crées un compte avec ton e-mail, sans mot de passe, et tu ouvres ta liste sur n’importe quel appareil. Tu peux tout supprimer depuis le menu de l’appli.'],
+      ['Quelle différence avec une liste de prénoms ou une appli de store ?', 'Une liste se lit de haut en bas ; BabyMatch montre un prénom à la fois à chacun et ne fait ressortir que ceux choisis par les deux, si bien que la discussion part de vos accords. Rien à installer : il s’ouvre dans le navigateur, et les deux listes se synchronisent toutes seules. En contrepartie, la version gratuite a une limite quotidienne de « j’aime ».'],
     ],
   },
   common: {
@@ -215,7 +215,7 @@ const fr: Dict = {
   consent: { text: 'Nous utilisons Google Analytics pour savoir combien de personnes visitent BabyMatch et quelles pages elles lisent. Il ne s’active que si tu acceptes.', accept: 'Accepter', decline: 'Refuser', more: 'Confidentialité' },
   privacy: {
     h1: 'Confidentialité',
-    p1: 'BabyMatch ne demande ni inscription ni mot de passe. Les prénoms que tu aimes, passes ou marques d’un superlike, ainsi que tes duels de la finale, sont enregistrés dans ton navigateur et, pour que tu ne les perdes pas, dans une copie sur notre serveur associée à un identifiant aléatoire. Si tu écris ton prénom ou ton nom de famille, ils sont enregistrés aussi. Nous ne gardons rien d’autre sur toi.',
+    p1: 'BabyMatch peut s’utiliser sans inscription, et le compte, si tu en crées un, n’a pas de mot de passe. Les prénoms que tu aimes, passes ou marques d’un superlike, ainsi que tes duels de la finale, sont enregistrés dans ton navigateur et, pour que tu ne les perdes pas, dans une copie sur notre serveur associée à un identifiant aléatoire. Si tu écris ton prénom ou ton nom de famille, ils sont enregistrés aussi. Si tu crées un compte, nous gardons aussi ton e-mail, et si tu achètes Premium, la confirmation du paiement.',
     p2: 'Pour reconnaître ton navigateur, nous utilisons un cookie propre au site, nécessaire pour enregistrer ta liste. Quand tu invites ton ou ta partenaire, le lien contient un code qui réunit les deux listes : chacun voit les prénoms que l’autre aime. Partage-le seulement avec cette personne.',
     p3: 'Avec «Tout effacer», dans le menu de l’appli, ta liste est supprimée de ton téléphone et de notre serveur pour toujours, ainsi que les votes que tu as ouverts ; la copie de sauvegarde l’oublie en moins d’une heure.',
     p5: 'L’adresse e-mail est facultative. Si tu la donnes, nous l’utilisons uniquement pour t’envoyer le lien qui ouvre ta liste et pour te prévenir quand ton ou ta partenaire te rejoint ou que tu as de nouveaux matches ; tu peux la retirer depuis le menu ou depuis n’importe lequel de nos e-mails. Les e-mails sont envoyés via Resend. Si tu ouvres un vote pour la famille et les amis, chaque vote est conservé avec un identifiant aléatoire du navigateur de la personne qui vote et le prénom qu’elle choisit de donner, et seuls ton ou ta partenaire et toi voyez qui a voté pour quoi.',
@@ -258,7 +258,7 @@ const fr: Dict = {
     results: 'Où en est le vote',
     total: '{count} {count|vote|votes}',
     ctaH: 'Toi aussi, tu cherches un prénom ?',
-    ctaP: 'Swipe parmi des milliers de prénoms et découvre ceux que ton ou ta partenaire et toi aimez tous les deux. Gratuit, sans inscription.',
+    ctaP: 'Swipe parmi des milliers de prénoms et découvre ceux que ton ou ta partenaire et toi aimez tous les deux. Gratuit pour commencer, rien à installer.',
     cta: 'Essayer BabyMatch',
     goneH: 'Ce vote est fermé',
     goneP: 'Le lien ne fonctionne plus. Demande-leur un nouveau lien.',

@@ -4,7 +4,7 @@ import type { Dict } from './en'
 const it: Dict = {
   meta: {
     homeTitle: 'BabyMatch: scorri i nomi per bebè e fai match con il tuo partner',
-    homeDesc: 'Scorri {count} nomi per bebè con significato e origine, salva quelli che ti piacciono e scopri quali avete scelto entrambi. Gratis, senza account.',
+    homeDesc: 'Scorri {count} nomi per bebè con significato e origine e scopri quali avete scelto entrambi. Gratis per iniziare, niente da installare.',
     appTitle: 'Scorri i nomi per bebè',
     appDesc: 'Un nome per carta: ti piace o lo salti. Filtra per origine e stile e confronta i tuoi preferiti con il tuo partner.',
     namesTitle: 'Nomi per bebè dalla A alla Z con il loro significato',
@@ -59,13 +59,13 @@ const it: Dict = {
     shotAlt: 'Schermata dell’app BabyMatch: {what}',
     faqH2: 'Domande frequenti',
     faq: [
-      ['Che cos’è BabyMatch?', 'BabyMatch è un sito gratuito per scegliere in coppia il nome del bebè. Ognuno scorre i nomi sul proprio telefono e dice sì o no; poi vedete quali avete scelto entrambi.'],
-      ['Come funziona il match con il mio partner?', 'Segni i nomi che ti piacciono e crei un link con i tuoi preferiti. Il tuo partner lo apre e scorre i suoi; ogni nome che piace a entrambi compare in Matches. Se ti rimanda il suo link, li vedi anche tu.'],
-      ['BabyMatch è gratis?', 'Sì. BabyMatch è gratis, non richiede registrazione e non c’è nulla da installare: funziona nel browser del telefono o del computer.'],
+      ['Che cos’è BabyMatch?', 'BabyMatch è un sito per scegliere in coppia il nome del bebè, senza installare nulla. Ognuno scorre i nomi sul proprio telefono e dice sì o no; poi vedete quali avete scelto entrambi. Si inizia gratis e senza registrazione.'],
+      ['Come funziona il match con il mio partner?', 'Mandi al tuo partner un link di invito dall’app. Quando lo apre, le vostre due liste sono collegate: ognuno scorre sul proprio telefono e ogni nome che piace a entrambi compare in Matches, su tutti e due i telefoni.'],
+      ['BabyMatch è gratis?', 'Si inizia gratis, senza registrazione e senza installare nulla: funziona nel browser del telefono o del computer. Il piano gratuito ha {likes} «mi piace» e {supers} superlike al giorno. BabyMatch Premium toglie questi limiti con un solo pagamento di 9,99 €, senza abbonamento, e vale per entrambi i partner.'],
       ['Quanti nomi ha BabyMatch?', 'BabyMatch raccoglie {count} nomi femminili, maschili e unisex di {cultures} culture, ciascuno con significato e origine, organizzati in {lists} liste.'],
       ['In quali lingue è disponibile BabyMatch?', 'In {langs} lingue: spagnolo, inglese, francese, tedesco, italiano e portoghese. Il significato di ogni nome è scritto in ciascuna lingua.'],
-      ['Dove vengono salvati i nomi che scelgo?', 'Nel tuo browser e in una copia sul nostro server, per non perderli se cambi telefono o se i dati del browser vengono cancellati. Non c’è registrazione: la copia è associata a un identificativo casuale, senza email né password, e puoi eliminarla dal menu dell’app.'],
-      ['In cosa è diverso da una lista di nomi o da un’app dello store?', 'Una lista si legge dall’alto in basso; BabyMatch mostra a ciascuno un nome alla volta e mette in evidenza solo quelli scelti da entrambi, così la conversazione parte da ciò su cui siete d’accordo. Niente da installare, nessun account. In cambio non c’è sincronizzazione in tempo reale: i preferiti si condividono con un link.'],
+      ['Dove vengono salvati i nomi che scelgo?', 'Nel tuo browser e in una copia sul nostro server, per non perderli se cambi telefono o se i dati del browser vengono cancellati. Per provarlo non serve registrarsi. Se vuoi, crei un account con la tua email, senza password, e apri la tua lista da qualsiasi dispositivo. Puoi eliminare tutto dal menu dell’app.'],
+      ['In cosa è diverso da una lista di nomi o da un’app dello store?', 'Una lista si legge dall’alto in basso; BabyMatch mostra a ciascuno un nome alla volta e mette in evidenza solo quelli scelti da entrambi, così la conversazione parte da ciò su cui siete d’accordo. Niente da installare: si apre nel browser, e le due liste si sincronizzano da sole. In cambio, il piano gratuito ha un limite giornaliero di «mi piace».'],
     ],
   },
   common: {
@@ -215,7 +215,7 @@ const it: Dict = {
   consent: { text: 'Usiamo Google Analytics per sapere quante persone visitano BabyMatch e quali pagine leggono. Si attiva solo se accetti.', accept: 'Accetta', decline: 'Rifiuta', more: 'Privacy' },
   privacy: {
     h1: 'Privacy',
-    p1: 'BabyMatch non chiede registrazione né password. I nomi che ti piacciono, salti o segni con un superlike, e i tuoi duelli della finale, sono salvati nel tuo browser e, per non perderli, in una copia sul nostro server associata a un identificativo casuale. Se scrivi il tuo nome o il tuo cognome, vengono salvati anche quelli. Non conserviamo altro su di te.',
+    p1: 'BabyMatch si può usare senza registrarsi, e l’account, se lo crei, non ha password. I nomi che ti piacciono, salti o segni con un superlike, e i tuoi duelli della finale, sono salvati nel tuo browser e, per non perderli, in una copia sul nostro server associata a un identificativo casuale. Se scrivi il tuo nome o il tuo cognome, vengono salvati anche quelli. Se crei un account, conserviamo anche la tua email, e se compri Premium, la conferma del pagamento.',
     p2: 'Per riconoscere il tuo browser usiamo un cookie proprio, necessario per salvare la tua lista. Quando inviti il tuo partner, il link contiene un codice che unisce le due liste: ognuno vede i nomi che piacciono all’altro. Condividilo solo con quella persona.',
     p3: 'Con «Cancella tutto», nel menu dell’app, la tua lista viene eliminata dal telefono e dal nostro server per sempre, insieme alle votazioni che hai aperto; la copia di backup la dimentica entro un’ora.',
     p5: 'L’email è facoltativa. Se la indichi, la usiamo solo per mandarti il link che apre la tua lista e per avvisarti quando il tuo partner si unisce o ci sono nuovi match; puoi toglierla dal menu o da qualsiasi nostra email. Le email vengono inviate tramite Resend. Se apri una votazione per parenti e amici, ogni voto viene salvato con un identificativo casuale del browser di chi vota e con il nome che sceglie di indicare, e solo tu e il tuo partner vedete chi ha votato cosa.',
@@ -258,7 +258,7 @@ const it: Dict = {
     results: 'La votazione finora',
     total: '{count} {count|voto|voti}',
     ctaH: 'Anche tu cerchi un nome?',
-    ctaP: 'Scorri tra migliaia di nomi e scopri quali piacciono a te e al tuo partner. Gratis, senza registrazione.',
+    ctaP: 'Scorri tra migliaia di nomi e scopri quali piacciono a te e al tuo partner. Gratis per iniziare, niente da installare.',
     cta: 'Prova BabyMatch',
     goneH: 'Questa votazione è chiusa',
     goneP: 'Il link non funziona più. Chiedine uno nuovo.',

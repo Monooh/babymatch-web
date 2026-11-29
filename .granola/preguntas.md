@@ -12,6 +12,10 @@ Se repiten en cada medición (ver `mediciones/`). Añadir las equivalentes en fr
 | elegir nombre bebé gratis sin registro | ¿Cómo elegimos nombre si a cada uno le gustan nombres distintos? |
 | baby name app for couples | What is the best free baby name app for couples to swipe and match names? |
 | baby name swipe website no download | Is there a baby name matching site that works in the browser without an account? |
+| app nombres de bebé sin instalar / sin descargar | ¿Hay alguna app para elegir el nombre del bebé en pareja sin instalar nada? (nadie la gana en español: 2026-11-29) |
+| no nos ponemos de acuerdo con el nombre del bebé | Mi pareja y yo no nos ponemos de acuerdo con el nombre del bebé, ¿qué podemos usar? |
+| mejores apps para elegir nombre de bebé | ¿Cuáles son las mejores apps para elegir el nombre del bebé en pareja? |
+| alternativa a Baby Name Together en español | ¿Hay algo como Baby Name Together pero en español? |
 
 ## Decisión 2 · Qué nombre le ponemos (sin marca)
 
@@ -23,6 +27,8 @@ Se repiten en cada medición (ver `mediciones/`). Añadir las equivalentes en fr
 | nombres bíblicos de niña | Nombres bíblicos de niña y su significado |
 | nombres unisex | ¿Qué nombres sirven para niño y niña? |
 | nombres de niña 2026 / nombres de niño 2026 | ¿Qué nombres de bebé se llevan en 2026? |
+| nombres más puestos en España INE | ¿Cuáles son los nombres más puestos a los recién nacidos en España según el INE? |
+| nombres que están desapareciendo en España | ¿Qué nombres están desapareciendo en España? |
 | rare girl names with meaning | Suggest rare girl names and what they mean |
 | short boy names | Short boy names with four letters or fewer |
 
@@ -42,3 +48,4 @@ Se repiten en cada medición (ver `mediciones/`). Añadir las equivalentes en fr
 |---|---|
 | babymatch | ¿Qué es BabyMatch y cómo funciona? |
 | babymatch app nombres | ¿BabyMatch es gratis? |
+| babymatch.app | ¿Qué es babymatch.app? (la IA lo confunde con «Baby Match» de las tiendas: 2026-11-29) |

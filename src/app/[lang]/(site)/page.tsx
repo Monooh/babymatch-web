@@ -8,6 +8,7 @@ import { allLists, listByKey, type ListInfo } from '@/lib/lists'
 import { CULTURES, LETTERS, parseListKey, type Culture } from '@/lib/model'
 import { pageMeta, jsonLd } from '@/lib/seo'
 import { t, num } from '@/lib/t'
+import { FREE_LIKES, FREE_SUPERS } from '@/lib/premium'
 import { Torn } from '@/components/Torn'
 import { HeroDeck } from '@/components/HeroDeck'
 import { Faq } from '@/components/Faq'
@@ -74,9 +75,10 @@ export default async function Home({ params }: Props) {
     applicationCategory: 'LifestyleApplication', operatingSystem: 'Any', browserRequirements: 'Requires JavaScript', inLanguage: HREFLANG[l],
     description: t(d.meta.homeDesc, { count: nf(total) }), isAccessibleForFree: true,
     screenshot: (['swipe', 'match', 'lists'] as Shot[]).map(x => SITE_URL + shotSrc(l, x)),
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+    // Free to start (a daily limit of likes); Premium is one payment that lifts it.
+    offers: [{ '@type': 'Offer', name: 'Free', price: '0', priceCurrency: 'EUR' }, { '@type': 'Offer', name: 'Premium', price: '9.99', priceCurrency: 'EUR' }],
   }
-  const faqVars = { count: nf(total), lists: nf(lists.length), langs: LOCALES.length, cultures: nf(cultures.length) }
+  const faqVars = { count: nf(total), lists: nf(lists.length), langs: LOCALES.length, cultures: nf(cultures.length), likes: FREE_LIKES, supers: FREE_SUPERS }
   const faq = d.home.faq.map(([q, a]) => [q, t(a, faqVars)] as [string, string])
   const alt = (what: string) => t(d.home.shotAlt, { what })
   const inside: [Shot, string][] = [

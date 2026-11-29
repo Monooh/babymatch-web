@@ -3,7 +3,7 @@
 const en = {
   meta: {
     homeTitle: 'BabyMatch: swipe baby names and match with your partner',
-    homeDesc: 'Swipe through {count} baby names with meanings and origins, save the ones you like and see which names you and your partner both chose. Free, no account.',
+    homeDesc: 'Swipe through {count} baby names with meanings and origins and see which names you and your partner both chose. Free to start, nothing to install.',
     appTitle: 'Swipe baby names',
     appDesc: 'Like or skip baby names one card at a time, filter by origin and style, and compare your favourites with your partner.',
     namesTitle: 'Baby names A to Z with meanings',
@@ -58,13 +58,13 @@ const en = {
     shotAlt: 'BabyMatch app screenshot: {what}',
     faqH2: 'Common questions',
     faq: [
-      ['What is BabyMatch?', 'BabyMatch is a free website for choosing a baby name as a couple. Each of you swipes through names on your own phone, liking or skipping them, and then you see which names you both chose.'],
-      ['How does matching with my partner work?', 'You like the names you want and create a link that carries your favourites. Your partner opens it and swipes their own; every name you both like shows up under Matches. If they send their link back, you see the matches too.'],
-      ['Is BabyMatch free?', 'Yes. BabyMatch is free, needs no sign-up and nothing to install: it runs in the browser on a phone or a computer.'],
+      ['What is BabyMatch?', 'BabyMatch is a website for choosing a baby name as a couple, with nothing to install. Each of you swipes through names on your own phone, liking or skipping them, and then you see which names you both chose. It is free to start, with no sign-up.'],
+      ['How does matching with my partner work?', 'You send your partner an invitation link from the app. Once they open it, your two lists are joined: each of you swipes on your own phone, and every name you both like shows up under Matches, on both phones.'],
+      ['Is BabyMatch free?', 'It is free to start, with no sign-up and nothing to install: it runs in the browser on a phone or a computer. The free plan has {likes} likes and {supers} {supers|superlike|superlikes} a day. BabyMatch Premium removes those limits for a single payment of €9.99, with no subscription, and covers both partners.'],
       ['How many names does BabyMatch have?', 'BabyMatch has {count} girl, boy and unisex names from {cultures} cultures, each with its meaning and origin, arranged in {lists} lists.'],
       ['Which languages is BabyMatch in?', 'In {langs} languages: Spanish, English, French, German, Italian and Portuguese. Every name’s meaning is written in each language.'],
-      ['Where are the names I pick stored?', 'In your browser and in a copy on our server, so you do not lose them if you change phones or your browser data is cleared. There is no sign-up: the copy is tied to a random identifier, with no email or password, and you can delete it from the app menu.'],
-      ['How is it different from a name list or an app-store app?', 'A list is read top to bottom; BabyMatch shows each person one name at a time and surfaces only the names both chose, so the conversation starts from what you agree on. There is nothing to install and no account. The trade-off: it does not sync live, favourites are shared with a link.'],
+      ['Where are the names I pick stored?', 'In your browser and in a copy on our server, so you do not lose them if you change phones or your browser data is cleared. You need no sign-up to try it. If you want, you create an account with your email, with no password, and open your list on any device. You can delete everything from the app menu.'],
+      ['How is it different from a name list or an app-store app?', 'A list is read top to bottom; BabyMatch shows each person one name at a time and surfaces only the names both chose, so the conversation starts from what you agree on. There is nothing to install: it opens in the browser, and the two lists sync by themselves. The trade-off: the free plan has a daily limit of likes.'],
     ],
   },
   common: {
@@ -214,7 +214,7 @@ const en = {
   consent: { text: 'We use Google Analytics to learn how many people visit BabyMatch and which pages they read. It only runs if you accept.', accept: 'Accept', decline: 'Decline', more: 'Privacy' },
   privacy: {
     h1: 'Privacy',
-    p1: 'BabyMatch asks for no sign-up or password. The names you like, skip or superlike, and your duels in the final round, are saved in your browser and, so you do not lose them, in a copy on our server tied to a random identifier. If you type your first name or your surname, they are saved too. We keep nothing else about you.',
+    p1: 'BabyMatch can be used without signing up, and the account, if you create one, has no password. The names you like, skip or superlike, and your duels in the final round, are saved in your browser and, so you do not lose them, in a copy on our server tied to a random identifier. If you type your first name or your surname, they are saved too. If you create an account, we also keep your email, and if you buy Premium, the confirmation of the payment.',
     p2: 'To recognise your browser we use one first-party cookie, needed to save your list. When you invite your partner, the link carries a code that joins the two lists: each of you sees the names the other likes. Share it only with them.',
     p3: 'Choosing “Erase everything” in the app menu deletes your list from your phone and from our server for good, along with any vote you opened; the backup copy forgets it within the hour.',
     p5: 'Email is optional. If you give it, we use it only to send you the link that opens your list and to tell you when your partner joins or you have new matches; you can remove it from the menu or from any email. Emails are sent through Resend. If you open a vote for family and friends, each vote is kept with a random identifier from the voter’s browser and the first name they choose to give, and only you and your partner see who voted for what.',
@@ -258,7 +258,7 @@ const en = {
     results: 'The vote so far',
     total: '{count} {count|vote|votes}',
     ctaH: 'Looking for a name too?',
-    ctaP: 'Swipe through thousands of names and see which ones you and your partner both like. Free, no sign-up.',
+    ctaP: 'Swipe through thousands of names and see which ones you and your partner both like. Free to start, nothing to install.',
     cta: 'Try BabyMatch',
     goneH: 'This vote is closed',
     goneP: 'The link no longer works. Ask them for a new one.',
