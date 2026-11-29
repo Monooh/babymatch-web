@@ -24,15 +24,17 @@ CONTEST (alternativas). Estado al 2026-11-29.
 | La portada, las preguntas frecuentes, `llms.txt` y los datos estructurados decían «gratis, sin cuenta» y explicaban el match con enlaces de ida y vuelta | Información que ya no era cierta | OWN | Reescritos en los 6 idiomas: gratis para empezar, límite diario, Premium de 9,99 € una vez, cuenta opcional, listas unidas por invitación. Los límites salen de `FREE_LIKES` para que no se queden viejos |
 | `llms.txt` no distinguía BabyMatch de las apps «Baby Match» de las tiendas | Confusión de marca | OWN | Línea que lo aclara |
 
+| Nadie ganaba «app para elegir nombre en pareja sin instalar nada» en español | Falta la información | OWN + CONTEST | Artículo `content/blog/es/apps-elegir-nombre-bebe-pareja-sin-instalar.md`: comparativa con Baby Name Together, Namore y la hoja compartida, con datos leídos en sus webs el 29-11-2026 |
+| «No nos ponemos de acuerdo con el nombre» lo respondían solo revistas | Falta la información | OWN | Guía `como-elegir-nombre-bebe-en-pareja-sin-discutir.md` |
+| Las preguntas de «nombres / INE» las ocupa Diez Minutos con un artículo por dato | Falta la información | OWN | Blog en `/es/blog` con tres artículos de datos del INE y un artículo diario que escribe la rutina de vídeos |
+| En la app, 1 de 23 personas creaba la invitación a la pareja | Producto | OWN | La app lo pide una vez al sexto «me gusta», con botón de WhatsApp |
+
 ## Abiertos, por lo que cuestan en usuarios
 
 | Hueco | Causa | Etiqueta | Siguiente paso |
 |---|---|---|---|
-| Nadie gana «app para elegir nombre en pareja **sin instalar nada**» en español; la IA acaba recomendando una hoja de Google | Falta la información | OWN + CONTEST | Página propia que responda a esa pregunta y compare de frente con Baby Name Together, Namore, Namio, Juntos y la hoja compartida: qué se gana y qué se pierde con cada una |
 | La IA confunde BabyMatch con «Baby Match» (App Store y Google Play), un servicio de niñeras y un juego | Nadie más lo dice + nombre compartido | CLAIM + EARN | Decir siempre «BabyMatch (babymatch.app)», `sameAs` con Instagram y TikTok en los datos estructurados, perfiles con la misma frase. Valorar el riesgo de marca con un abogado (decisión del dueño) |
-| Las preguntas de «nombres 2026 / INE» las ocupa Diez Minutos con un artículo por dato | Falta la información | OWN | Sección de artículos con un dato del INE cada uno, hechos con el mismo material que el vídeo diario y el estudio de `docs/prensa` |
-| «No nos ponemos de acuerdo con el nombre» lo responden guías de revistas (Guía Infantil) | Falta la información | OWN | Una guía propia con el método (listas por separado, coincidencias, duelos, apellidos en voz alta, votación), que es el recorrido de la app |
-| 4 páginas indexadas de 61.000 | No se puede leer (sin autoridad) | EARN | Enlaces externos: la nota de prensa del INE a medios, las comparativas de apps. Revisar los 3 errores 404 de Search Console |
+| 4 páginas indexadas de 61.000 | No se puede leer (sin autoridad) | EARN | El dueño descartó el 29-11-2026 buscar enlaces de fuera. Queda revisar los 3 errores 404 de Search Console y esperar a que el blog y los enlaces internos tiren de la indexación |
 
 ## Abiertos de la pasada anterior
 

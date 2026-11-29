@@ -9,6 +9,8 @@ import { CULTURES, LETTERS, parseListKey, type Culture } from '@/lib/model'
 import { pageMeta, jsonLd } from '@/lib/seo'
 import { t, num } from '@/lib/t'
 import { FREE_LIKES, FREE_SUPERS } from '@/lib/premium'
+import { blogPath, hasBlog, posts } from '@/lib/blog'
+import { PostList } from '@/components/Blog'
 import { Torn } from '@/components/Torn'
 import { HeroDeck } from '@/components/HeroDeck'
 import { Faq } from '@/components/Faq'
@@ -170,6 +172,15 @@ export default async function Home({ params }: Props) {
       </section>
 
       <Faq id="h-faq" title={d.home.faqH2} items={faq} />
+
+      {hasBlog(l) && posts(l).length ? (
+        <section className="section section--tight" aria-labelledby="h-blog">
+          <div className="container">
+            <div className="head head--split"><h2 id="h-blog">Del blog</h2><a className="link" href={blogPath(l)}>Todos los artículos</a></div>
+            <PostList lang={l} items={posts(l).slice(0, 3)} level={3} />
+          </div>
+        </section>
+      ) : null}
 
       <Torn seed={23} className="band band--pear">
         <section className="container" aria-labelledby="h-origins">
