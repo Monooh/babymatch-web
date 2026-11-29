@@ -34,6 +34,8 @@ CONTEST (alternativas). Estado al 2026-11-29.
 | «No nos ponemos de acuerdo con el nombre» lo responden guías de revistas (Guía Infantil) | Falta la información | OWN | Una guía propia con el método (listas por separado, coincidencias, duelos, apellidos en voz alta, votación), que es el recorrido de la app |
 | 4 páginas indexadas de 61.000 | No se puede leer (sin autoridad) | EARN | Enlaces externos: la nota de prensa del INE a medios, las comparativas de apps. Revisar los 3 errores 404 de Search Console |
 
+## Abiertos de la pasada anterior
+
 | Hueco | Causa | Etiqueta | Siguiente paso |
 |---|---|---|---|
 | La descarga de personas conocidas cubre primero los nombres más populares | Cobertura débil | OWN | Dejar terminar `npm run people` (horas) y volver a desplegar |
