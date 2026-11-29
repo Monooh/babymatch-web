@@ -338,6 +338,8 @@ const it: Dict = {
     },
     matches: {
       h: 'Matches',
+      inviteAskH: 'Quanti ne avete in comune?',
+      inviteAskP: 'Hai già {count} nomi che ti piacciono. Manda il link al tuo partner: scorre sul suo telefono e i nomi che piacciono a entrambi compaiono in Matches.',
       inviteH: 'Confronta con il tuo partner',
       inviteP: 'Manda il link al tuo partner. Ognuno scorre sul proprio telefono e, quando a entrambi piace lo stesso nome, compare qui subito.',
       yourName: 'Il tuo nome',

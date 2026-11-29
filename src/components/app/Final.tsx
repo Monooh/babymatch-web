@@ -259,7 +259,7 @@ function Vote({ ctx, names }: { ctx: Ctx; names: [number, string][] }) {
           return <li key={id} style={{ ['--w' as string]: n / most }}><span>{name}</span><i /><b>{n}</b></li>
         })}
       </ul>
-      <ShareRow ctx={ctx} link={link} message={F.voteShare} onShared={() => track('poll_shared')} />
+      <ShareRow ctx={ctx} whatsapp link={link} message={F.voteShare} onShared={() => track('poll_shared')} />
       {poll.voters?.length ? (
         <div>
           <h4 className="subhead">{F.voteVoters}</h4>

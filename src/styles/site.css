@@ -417,6 +417,8 @@ h2.h-sm { margin-bottom: var(--space-xl); }
 .panel h2, .panel h3 { font-size: var(--text-xl); }
 .panel p { color: var(--color-ink-2); }
 .share-row { display: grid; gap: var(--space-sm); }
+.share-row a.btn { text-decoration: none; }
+.sheet-head--bare { justify-content: flex-end; }
 .sync-note { display: flex; align-items: center; gap: var(--space-2xs); font-size: var(--text-sm); color: var(--color-muted); }
 .linkbox { padding: var(--space-sm) var(--space-md); border-radius: var(--radius-input); background: var(--color-card); border: 1px dashed var(--color-muted); font-size: var(--text-sm); overflow-wrap: anywhere; max-height: 4lh; overflow: hidden; color: var(--color-ink-2); }
 .listlinks { display: grid; gap: var(--space-xs); margin: 0; padding: 0; list-style: none; }

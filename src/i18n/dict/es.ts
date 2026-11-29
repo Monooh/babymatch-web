@@ -338,6 +338,8 @@ const es: Dict = {
     },
     matches: {
       h: 'Matches',
+      inviteAskH: '¿En cuántos coincides con tu pareja?',
+      inviteAskP: 'Ya tienes {count} nombres que te gustan. Envíale el enlace: desliza en su móvil y los que les gusten a los dos aparecen en Matches.',
       inviteH: 'Compara con tu pareja',
       inviteP: 'Envía el enlace a tu pareja. Cada uno desliza en su móvil y, cuando a los dos les gusta el mismo nombre, aparece aquí al momento.',
       yourName: 'Tu nombre',

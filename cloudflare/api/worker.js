@@ -28,7 +28,7 @@ const EVENTS = new Set(['app_open', 'quiz_start', 'quiz_done', 'quiz_skip', 'fir
   // the daily limit and Premium: the limit was reached, the offer was seen, the payment was started, it went through; the "save your list" nudge
   'limit_hit', 'premium_seen', 'premium_start', 'premium_paid', 'nudge_mail',
   // the account: the screen came up at the third like, a code was asked for, the code was right
-  'account_ask', 'account_start', 'account_done', 'news_yes',
+  'account_ask', 'account_start', 'account_done', 'news_yes', 'invite_ask',
   // arrivals at the site from outside it, sent by public/consent.js: where from, and on which kind of page
   'visit', 'src_search', 'src_ai', 'src_social', 'src_other', 'src_direct', 'land_home', 'land_name', 'land_list', 'land_saints', 'land_app', 'land_data', 'land_other'])
 const BOTS = /bot|crawl|spider|slurp|headless|lighthouse|preview|monitor|python|curl|wget|scan/i

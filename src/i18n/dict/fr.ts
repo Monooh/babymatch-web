@@ -338,6 +338,8 @@ const fr: Dict = {
     },
     matches: {
       h: 'Matches',
+      inviteAskH: 'Combien en avez-vous en commun ?',
+      inviteAskP: 'Tu as déjà {count} prénoms qui te plaisent. Envoie le lien à ton ou ta partenaire : il ou elle fait défiler sur son téléphone et les prénoms aimés par vous deux apparaissent dans Matches.',
       inviteH: 'Compare avec ton partenaire',
       inviteP: 'Envoie le lien à ton ou ta partenaire. Chacun swipe sur son téléphone et, dès que vous aimez le même prénom, il apparaît ici.',
       yourName: 'Ton prénom',

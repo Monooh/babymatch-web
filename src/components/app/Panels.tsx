@@ -5,7 +5,7 @@ import { actions, getState, setState, useStore, EMPTY_FILTERS, type Filters } fr
 import { createInvite, deviceKey, leavePartner, track, useSyncStatus } from '@/lib/sync'
 import { askWall, limitsOf } from '@/lib/premium'
 import { t } from '@/lib/t'
-import { IconCheck, IconCopy, IconShare, IconStar, IconTrash, IconX } from '../Icons'
+import { IconChat, IconCheck, IconCopy, IconShare, IconStar, IconTrash, IconX } from '../Icons'
 import { passes } from './deck'
 import { FinalCard } from './Final'
 import type { Ctx } from './types'
@@ -145,7 +145,8 @@ export function LikesTab({ ctx, onSwipe, onFinal }: { ctx: Ctx; onSwipe: () => v
 }
 
 // ───────────────────────── Matches ─────────────────────────
-export function ShareRow({ ctx, link, message, onShared }: { ctx: Ctx; link: string; message: string; onShared?: () => void }) {
+/** `whatsapp`: a button that opens WhatsApp with the message written. Inside Instagram and TikTok the phone's own share sheet is often missing. */
+export function ShareRow({ ctx, link, message, onShared, whatsapp }: { ctx: Ctx; link: string; message: string; onShared?: () => void; whatsapp?: boolean }) {
   const { c } = ctx
   const [copied, copy] = useCopy()
   const share = () => {
@@ -157,15 +158,19 @@ export function ShareRow({ ctx, link, message, onShared }: { ctx: Ctx; link: str
     <>
       <div className="linkbox">{link}</div>
       <div className="share-row">
-        <button type="button" className="btn btn--primary" onClick={share}><IconShare size={20} />{c.share}</button>
+        {whatsapp ? <a className="btn btn--primary" href={'https://wa.me/?text=' + encodeURIComponent(`${message} ${link}`.trim())} target="_blank" rel="noopener" onClick={() => onShared?.()}><IconChat size={20} />WhatsApp</a> : null}
+        <button type="button" className={whatsapp ? 'btn' : 'btn btn--primary'} onClick={share}><IconShare size={20} />{c.share}</button>
         <button type="button" className="btn" onClick={() => { onShared?.(); copy(link) }}>{copied ? <IconCheck size={20} /> : <IconCopy size={20} />}{copied ? c.copied : c.copy}</button>
       </div>
     </>
   )
 }
 
-/** One link, sent once: the partner opens it and from then on both lists are compared on the server as they change. */
-function InvitePanel({ ctx }: { ctx: Ctx }) {
+/**
+ * One link, sent once: the partner opens it and from then on both lists are compared on the server as they change.
+ * `title` and `text` replace the heading where the panel is shown by itself (the sheet that asks for it while swiping).
+ */
+export function InvitePanel({ ctx, title, text }: { ctx: Ctx; title?: string; text?: string }) {
   const { d, hrefs } = ctx
   const M = d.matches
   const s = useStore()
@@ -181,11 +186,11 @@ function InvitePanel({ ctx }: { ctx: Ctx }) {
   }
   return (
     <section className="panel panel--sugar">
-      <div><h2>{M.inviteH}</h2><p>{M.inviteP}</p></div>
+      <div><h2 id="invite-h">{title || M.inviteH}</h2><p>{text || M.inviteP}</p></div>
       {link ? (
         <>
           <strong>{M.linkReady}</strong>
-          <ShareRow ctx={ctx} link={link} message={me ? t(M.shareText, { name: me }) : M.shareTextAnon} onShared={() => track('invite_shared')} />
+          <ShareRow ctx={ctx} whatsapp link={link} message={me ? t(M.shareText, { name: me }) : M.shareTextAnon} onShared={() => track('invite_shared')} />
           <p role="status">{M.linkWait}</p>
         </>
       ) : (

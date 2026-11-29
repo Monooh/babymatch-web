@@ -11,12 +11,14 @@ import { IconCards, IconCopy, IconHeart, IconHome, IconLayers, IconMore, IconRef
 import { activeCount, buildDeck } from './deck'
 import { Quiz } from './Quiz'
 import { FinalSheet } from './Final'
-import { BackupSheet, FiltersSheet, LikesTab, ListsTab, MatchesTab } from './Panels'
+import { BackupSheet, FiltersSheet, InvitePanel, LikesTab, ListsTab, MatchesTab } from './Panels'
 import { PremiumSheet } from './Premium'
 import { AccountScreen } from './Account'
 import type { AppProps, Ctx } from './types'
 
 type Tab = 'swipe' | 'lists' | 'likes' | 'matches'
+/** With this many likes and nobody to compare them with, the app asks once to send the invitation: the list is worth sharing by then. */
+const INVITE_AT = 6
 /** The account screen comes up by itself at this many likes. */
 const ACCOUNT_AT = 3
 
@@ -43,6 +45,7 @@ export function BabyApp(props: AppProps) {
   const [wall, setWall] = useState<Wall | null>(null)                 // the Premium offer, and why it came up
   const [account, setAccount] = useState<'ask' | 'open' | 'pay' | null>(null) // the account screen: it came up by itself, from the menu, or on the way to pay
   const [paid, setPaid] = useState<'wait' | 'yes' | 'no' | null>(null) // back from the payment page
+  const [inviteAsk, setInviteAsk] = useState(false)                    // "send this to your partner", once, while swiping
   const [mounted, setMounted] = useState(false)
   const restoring = useRestoring()
   const seed = useRef(1)
@@ -187,6 +190,10 @@ export function BabyApp(props: AppProps) {
         // There is now a list to lose: offer the account that keeps it. Once, skippable, and never on top of a match.
         track('account_ask', true)
         setAccount('ask')
+      } else if (!s.partner && !s.invite && !s.once.invite_ask && likeIds.length + 1 >= INVITE_AT) {
+        // The whole point is the two lists together, and nobody finds the invitation by themselves: ask for it once.
+        track('invite_ask', true)
+        setInviteAsk(true)
       }
     }
     setProg({ deck, pos: p.pos + 1, hist: [...p.hist, card.id] })
@@ -403,6 +410,17 @@ export function BabyApp(props: AppProps) {
       {showBackup && ctx ? <BackupSheet ctx={ctx} onClose={() => setShowBackup(false)} /> : null}
       {showFinal && ctx ? <FinalSheet ctx={ctx} onClose={() => setShowFinal(false)} /> : null}
       {account && ctx ? <AccountScreen ctx={ctx} ask={account === 'ask'} pay={account === 'pay'} onClose={() => setAccount(null)} /> : null}
+      {inviteAsk && ctx ? (
+        <div className="sheet-back" onClick={e => { if (e.target === e.currentTarget) setInviteAsk(false) }}>
+          <div className="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="invite-h">
+            <div className="sheet-head sheet-head--bare"><button type="button" className="icon-btn" onClick={() => setInviteAsk(false)} aria-label={c.close}><IconX /></button></div>
+            <div className="sheet-scroll">
+              <InvitePanel ctx={ctx} title={d.matches.inviteAskH} text={t(d.matches.inviteAskP, { count: likeIds.length })} />
+              <button type="button" className="btn" onClick={() => setInviteAsk(false)}>{d.account.later}</button>
+            </div>
+          </div>
+        </div>
+      ) : null}
       {wall && ctx ? <PremiumSheet ctx={ctx} why={wall} onClose={() => setWall(null)} onAccount={() => { setWall(null); setAccount('pay') }} /> : null}
 
       {paid ? (

@@ -338,6 +338,8 @@ const en = {
     },
     matches: {
       h: 'Matches',
+      inviteAskH: 'How many will you both like?',
+      inviteAskP: 'You already like {count} names. Send your partner the link: they swipe on their own phone and the names you both like show up under Matches.',
       inviteH: 'Compare with your partner',
       inviteP: 'Send the link to your partner. You each swipe on your own phone and, when you both like the same name, it shows up here right away.',
       yourName: 'Your first name',

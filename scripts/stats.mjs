@@ -38,6 +38,7 @@ line('Llegan a 50 deslizamientos', e('swipes_50'), pct(e('swipes_50'), e('first_
 line('Primer «me gusta»', e('first_like'))
 line('Llegan a 10 «me gusta»', e('likes_10'), pct(e('likes_10'), e('first_like')))
 line('Superlikes dados', e('superlike'))
+line('Se les propone invitar a la pareja', e('invite_ask'))
 line('Invitaciones creadas', e('invite_created'), pct(e('invite_created'), e('first_like')) + ' de quienes dan un like')
 line('Invitaciones compartidas o copiadas', e('invite_shared'))
 line('Invitaciones abiertas por la pareja', e('invite_opened'))

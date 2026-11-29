@@ -33,9 +33,10 @@ const like = async (page, n = 1, dismiss = false) => {
     await page.click('.deck-actions .btn--primary'); await sleep(500)
     if (dismiss && await page.$('.overlay')) { await page.click('.overlay .btn--primary'); await sleep(300) } // a match: keep swiping
     if (await page.$('.acct')) { asked++; await page.click('.acct .acct-x'); await sleep(300) }                // the account screen: not now
+    if (await page.$('.sheet-head--bare')) { invited++; await page.click('.sheet-head--bare .icon-btn'); await sleep(300) } // "send it to your partner": not now
   }
 }
-let asked = 0
+let asked = 0, invited = 0
 const until = async (fn, ms = 30000) => { const end = Date.now() + ms; for (;;) { const v = await fn(); if (v) return v; if (Date.now() > end) return null; await sleep(400) } }
 
 // ── Lucía starts on her own ──
@@ -183,6 +184,24 @@ await F.page.type('.acct-code', await until(() => codeFor(payMail), 10000))
 let f = await until(async () => { const st = await state(F.page); return st.payAt > 0 && /#paid$/.test(F.page.url()) ? st : null }, 20000)
 ok(f && f.email?.[0] === payMail && f.email?.[1] === 1 && f.plan === 'free', 'with the code, the account is made and the person goes straight on to pay', f && { email: f.email, payAt: f.payAt })
 
+// ── nobody to compare with yet: at the sixth like the app asks, once, to send the invitation ──
+const G = await phone()
+await G.page.goto(`${APP}/${L}/app`, { waitUntil: 'networkidle2' })
+await skipQuiz(G.page)
+invited = 0
+await like(G.page, 5)
+ok(invited === 0, 'five likes: the invitation is not asked for yet', invited)
+await G.page.click('.deck-actions .btn--primary'); await sleep(600)
+ok(!!(await G.page.$('.sheet-panel #invite-h')), 'at the sixth like the app asks to send the list to the partner')
+await G.page.click('.sheet-panel .panel .btn--primary')
+await G.page.waitForSelector('.sheet-panel .share-row a')
+const wa = await G.page.$eval('.sheet-panel .share-row a', e => e.href)
+ok(/^https:\/\/wa\.me\/\?text=/.test(wa) && decodeURIComponent(wa).includes('#j=') && (await G.page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)) === 0, 'one tap makes the link, with a WhatsApp button that carries it', wa.slice(0, 80))
+await G.page.click('.sheet-head--bare .icon-btn'); await sleep(300)
+invited = 0
+await like(G.page, 2)
+ok(invited === 0, 'and it is asked only once', invited)
+
 // ── delete everything ──
 C.page.on('dialog', dlg => dlg.accept())
 await C.page.bringToFront(); await sleep(2500)
@@ -197,7 +216,7 @@ await B.page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')
 b = await until(async () => { const s = await state(B.page); return s.partner ? null : s }, 40000)
 ok(!!b, 'and her partner is simply unpaired')
 
-const errs = [...A.errors, ...B.errors, ...C.errors, ...D.errors, ...E.errors, ...F.errors]
+const errs = [...A.errors, ...B.errors, ...C.errors, ...D.errors, ...E.errors, ...F.errors, ...G.errors]
 ok(errs.length === 0, 'no errors in any browser console', errs.slice(0, 5))
 console.log(`${passed} passed, ${failed} failed`)
 // Against the live site, the one person this run leaves behind (the partner) can be removed by this id.

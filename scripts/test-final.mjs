@@ -38,6 +38,7 @@ const skipQuiz = async page => { await page.waitForSelector('.quiz-foot .btn'); 
 const dismiss = async page => {
   if (await page.$('.overlay')) { await page.click('.overlay .btn--primary'); await sleep(300) }
   if (await page.$('.acct')) { await page.click('.acct .acct-x'); await sleep(300) } // the account screen that comes up at the third like: not now
+  if (await page.$('.sheet-head--bare')) { await page.click('.sheet-head--bare .icon-btn'); await sleep(300) } // "send it to your partner", at the sixth: not now
 }
 const like = async (page, n) => { for (let i = 0; i < n; i++) { await page.click('.deck-actions .btn--primary'); await sleep(500); await dismiss(page) } }
 const until = async (fn, ms = 30000) => { const end = Date.now() + ms; for (;;) { const v = await fn(); if (v) return v; if (Date.now() > end) return null; await sleep(400) } }
@@ -120,7 +121,7 @@ let moved = await shown(A.page), a2 = await synced(A.page)
 ok(moved[0] === before[1] && moved[1] === before[0] && a2 && Array.isArray(a2.final.top) && a2.final.top.length === before.length, 'a finalist can be moved up, and the order she made is saved', { before, moved })
 await (await A.page.$$('.finalists li:last-child .moves .icon-btn'))[2].click(); await sleep(300)
 ok((await shown(A.page)).length === before.length - 1 && (await A.page.$$('.picks .chip')).length >= 1, 'one can be taken out, and it goes back to the names to choose from')
-await A.page.click('.picks .chip'); await sleep(300)
+await A.page.evaluate(() => document.querySelector('.picks .chip').click()); await sleep(400)
 ok((await shown(A.page)).length === before.length, 'and another put in')
 await A.page.evaluate(() => [...document.querySelectorAll('.sheet-scroll > .btn--small')].pop().click()); await sleep(300)
 a2 = await synced(A.page)
