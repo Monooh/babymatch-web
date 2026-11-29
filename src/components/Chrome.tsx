@@ -1,6 +1,6 @@
 import { LOCALES, LOCALE_NAMES, SITE_NAME, SOCIAL, SOCIAL_LIVE, STUDY, paths, type Locale } from '@/i18n/config'
 import type { Dict } from '@/i18n/dict'
-import { BLOG, blogPath, hasBlog } from '@/lib/blog'
+import { blogPath, blogWords, hasBlog } from '@/lib/blog'
 import { IconInstagram, IconSearch, IconTikTok, IconYouTube } from './Icons'
 
 export function SiteNav({ lang, d }: { lang: Locale; d: Dict }) {
@@ -56,7 +56,7 @@ export function SiteFooter({ lang, d }: { lang: Locale; d: Dict }) {
             <li><a href={paths.names(lang)}>{d.nav.names}</a></li>
             <li><a href={paths.lists(lang)}>{d.nav.lists}</a></li>
             <li><a href={paths.saints(lang)}>{d.saints.nav}</a></li>
-            {hasBlog(lang) ? <li><a href={blogPath(lang)}>{BLOG.nav}</a></li> : null}
+            {hasBlog(lang) ? <li><a href={blogPath(lang)}>{blogWords(lang).nav}</a></li> : null}
             {lang === 'es' ? <li><a href={STUDY.path}>{STUDY.nav}</a></li> : null}
             <li><a href={paths.app(lang)}>{d.nav.openApp}</a></li>
           </ul>

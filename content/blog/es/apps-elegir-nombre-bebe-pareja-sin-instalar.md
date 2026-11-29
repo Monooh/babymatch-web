@@ -3,9 +3,16 @@ title: Apps para elegir el nombre del bebé en pareja sin instalar nada
 description: Qué opciones hay para elegir el nombre del bebé entre los dos desde el navegador, sin descargar una app, y en qué se diferencian de las apps de las tiendas.
 date: 2026-11-29
 kind: comparativa
+hero: 4 | maneras de elegir el nombre del bebé entre los dos, comparadas
 ---
 
 **Para elegir el nombre del bebé en pareja sin instalar nada hay dos opciones que funcionan en el navegador: BabyMatch, en español, y la versión web de Baby Name Together, en inglés. En las dos cada uno desliza nombres en su móvil y solo se ven los que gustan a los dos. La tercera vía es una hoja de cálculo compartida.**
+
+::key
+- Sin instalar nada funcionan dos: BabyMatch, en español, y la versión web de Baby Name Together, en inglés.
+- Namore está en español, pero es una app de iPhone y de Android.
+- Una hoja compartida es gratis, pero cada uno ve lo que vota el otro.
+- Datos comprobados el 29 de noviembre de 2026 en la web de cada opción.
 
 Casi todas las apps de este tipo funcionan igual: una tarjeta con un nombre, a la derecha si te gusta y a la izquierda si no, y un aviso cuando los dos elegís el mismo. Lo que cambia es dónde se usan, en qué idioma están y cuánto dejan hacer sin pagar. Esta comparativa se comprobó el 29 de noviembre de 2026 en la web de cada una.
 
@@ -26,7 +33,9 @@ Casi todas las apps de este tipo funcionan igual: una tarjeta con un nombre, a l
 
 Para compararos, uno envía al otro un enlace de invitación. Desde ese momento las dos listas quedan unidas y los nombres que os gustan a los dos aparecen en los dos móviles. Con la lista de coincidencias hay una ronda final: duelos de dos en dos, los finalistas dichos en voz alta junto a los apellidos y una votación que la familia responde desde un enlace.
 
-Lo que hay que saber: el plan gratuito tiene 15 «me gusta» y 1 superlike al día. Quitar ese límite cuesta 9,99 € una sola vez, sin suscripción, y vale para los dos. Decir que no a un nombre nunca tiene límite.
+::stats +9.500 = nombres con significado y origen | 15 = «me gusta» al día en el plan gratuito | 9,99 € = una sola vez para quitar el límite
+
+> **Lo que hay que saber.** El plan gratuito tiene 15 «me gusta» y 1 superlike al día. Quitar ese límite cuesta 9,99 € una sola vez, sin suscripción, y vale para los dos. Decir que no a un nombre nunca tiene límite.
 
 ## Baby Name Together: la otra que tiene versión web
 
@@ -38,7 +47,9 @@ Namore está en español y no pide cuenta: la pareja se une con un código. Es u
 
 ## La hoja de cálculo compartida
 
-Una hoja de Google con dos columnas de votos no cuesta nada y no hay que instalarla. Tiene dos pegas. La primera, que los nombres los tenéis que traer vosotros. La segunda, que cada uno ve lo que vota el otro, y eso cambia los votos: es más fácil decir que no a un nombre cuando ya sabes que al otro le encanta.
+Una hoja de Google con dos columnas de votos no cuesta nada y no hay que instalarla. Tiene dos pegas. La primera, que los nombres los tenéis que traer vosotros. La segunda, que cada uno ve lo que vota el otro.
+
+> **Por qué importa.** Ver el voto del otro cambia el tuyo: es más difícil decir que no a un nombre cuando ya sabes que al otro le encanta.
 
 ## Cuál conviene a cada pareja
 
@@ -47,7 +58,7 @@ Una hoja de Google con dos columnas de votos no cuesta nada y no hay que instala
 - **Preferís una app instalada en el móvil y en español:** Namore.
 - **Ya tenéis una lista corta y solo falta votarla:** una hoja compartida os basta.
 
-## Preguntas frecuentes
+## Preguntas frecuentes sobre las apps de nombres en pareja
 
 ### ¿Hay alguna app para elegir el nombre del bebé en pareja sin descargar nada?
 

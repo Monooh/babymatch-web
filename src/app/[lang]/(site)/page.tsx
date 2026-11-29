@@ -9,7 +9,7 @@ import { CULTURES, LETTERS, parseListKey, type Culture } from '@/lib/model'
 import { pageMeta, jsonLd } from '@/lib/seo'
 import { t, num } from '@/lib/t'
 import { FREE_LIKES, FREE_SUPERS } from '@/lib/premium'
-import { blogPath, hasBlog, posts } from '@/lib/blog'
+import { blogPath, blogWords, hasBlog, posts } from '@/lib/blog'
 import { PostList } from '@/components/Blog'
 import { Torn } from '@/components/Torn'
 import { HeroDeck } from '@/components/HeroDeck'
@@ -176,7 +176,7 @@ export default async function Home({ params }: Props) {
       {hasBlog(l) && posts(l).length ? (
         <section className="section section--tight" aria-labelledby="h-blog">
           <div className="container">
-            <div className="head head--split"><h2 id="h-blog">Del blog</h2><a className="link" href={blogPath(l)}>Todos los artículos</a></div>
+            <div className="head head--split"><h2 id="h-blog">{blogWords(l).fromBlog}</h2><a className="link" href={blogPath(l)}>{blogWords(l).all}</a></div>
             <PostList lang={l} items={posts(l).slice(0, 3)} level={3} />
           </div>
         </section>

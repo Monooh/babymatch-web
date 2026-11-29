@@ -4,7 +4,7 @@ import { allNames } from '@/lib/names'
 import { allLists, listByKey } from '@/lib/lists'
 import { dayPages, daySlug, hasDayPage, monthSlug } from '@/lib/saints'
 import { STUDY } from '@/lib/study'
-import { blogPath, hasBlog, posts } from '@/lib/blog'
+import { blogPath, hasBlog, posts, versionPath } from '@/lib/blog'
 
 export const dynamic = 'force-static'
 
@@ -35,8 +35,8 @@ export default async function sitemap({ id }: { id: string }): Promise<MetadataR
     { url: u(paths.terms(l)), lastModified: now, changeFrequency: 'yearly', priority: 0.1, alternates: langs(paths.terms) },
     ...(l === 'es' ? [{ url: u(STUDY.path), lastModified: now, changeFrequency: 'monthly' as const, priority: 0.8 }] : []),
     ...(hasBlog(l) ? [
-      { url: u(blogPath(l)), lastModified: now, changeFrequency: 'daily' as const, priority: 0.8 },
-      ...posts(l).map(p => ({ url: u(blogPath(l, p.slug)), lastModified: new Date(p.updated + 'T08:00:00Z'), changeFrequency: 'monthly' as const, priority: 0.8 })),
+      { url: u(blogPath(l)), lastModified: now, changeFrequency: 'daily' as const, priority: 0.8, alternates: langs(o => (hasBlog(o) ? blogPath(o) : null)) },
+      ...posts(l).map(p => ({ url: u(blogPath(l, p.slug)), lastModified: new Date(p.updated + 'T08:00:00Z'), changeFrequency: 'monthly' as const, priority: 0.8, alternates: langs(versionPath(p)) })),
     ] : []),
     ...Array.from({ length: 12 }, (_, i) => ({
       url: u(paths.saintsMonth(l, monthSlug(l, i + 1))), lastModified: now, changeFrequency: 'monthly' as const, priority: 0.6,

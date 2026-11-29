@@ -1,82 +1,96 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { SITE_NAME, STUDY, paths } from '@/i18n/config'
+import { LOCALES, SITE_NAME, isLocale, paths } from '@/i18n/config'
 import { getDict } from '@/i18n/dict'
-import { BLOG, KIND_LABEL, blogPath, longDate, post, posts } from '@/lib/blog'
+import { INE_URL, blogPath, blogWords, longDate, post, postNames, posts, versionPath } from '@/lib/blog'
 import { abs, breadcrumbLd, jsonLd, pageMeta } from '@/lib/seo'
+import { t } from '@/lib/t'
 import { shotSrc } from '@/components/Phone'
 import { Crumbs } from '@/components/Chrome'
 import { Faq } from '@/components/Faq'
-import { PostBody, PostList } from '@/components/Blog'
+import { Cover, NameStrip, PostBody, PostList, SourceBox, Toc } from '@/components/Blog'
 
-// One article of the blog. Spanish only for now (see src/lib/blog.tsx).
+// One article of the blog. The page is laid out for the two readers it has: a person on a phone, who gets the answer,
+// the figure and a chart before any long text, and an assistant, which gets the same answer as plain text under
+// headings that say what each part is about.
 type Props = { params: Promise<{ lang: string; slug: string }> }
 
 export const dynamicParams = false
 export function generateStaticParams() {
-  return BLOG.langs.flatMap(lang => posts(lang).map(p => ({ lang, slug: p.slug })))
+  return LOCALES.flatMap(lang => posts(lang).map(p => ({ lang, slug: p.slug })))
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang, slug } = await params
-  const p = lang === 'es' ? post('es', slug) : undefined
-  if (!p) return {}
-  const meta = pageMeta('es', { title: p.title, description: p.description, path: l => (l === 'es' ? blogPath('es', p.slug) : null) })
+  const p = isLocale(lang) ? post(lang, slug) : undefined
+  if (!p || !isLocale(lang)) return {}
+  const meta = pageMeta(lang, { title: p.title, description: p.description, path: versionPath(p) })
   return { ...meta, openGraph: { ...meta.openGraph, type: 'article', publishedTime: p.date, modifiedTime: p.updated } }
 }
 
 export default async function BlogPost({ params }: Props) {
   const { lang, slug } = await params
-  const p = lang === 'es' ? post('es', slug) : undefined
-  if (!p) notFound()
-  const d = getDict('es')
-  const url = abs(blogPath('es', p.slug))
-  const publisher = { '@type': 'Organization', name: SITE_NAME, url: abs('/es'), logo: abs('/icon-512.png') }
+  const p = isLocale(lang) ? post(lang, slug) : undefined
+  if (!p || !isLocale(lang)) notFound()
+  const d = getDict(lang)
+  const W = blogWords(lang)
+  const url = abs(blogPath(lang, p.slug))
+  const publisher = { '@type': 'Organization', name: SITE_NAME, url: abs(paths.home(lang)), logo: abs('/icon-512.png') }
   const ld = [
-    breadcrumbLd([{ name: SITE_NAME, path: paths.home('es') }, { name: BLOG.nav, path: blogPath('es') }, { name: p.title, path: blogPath('es', p.slug) }]),
+    breadcrumbLd([{ name: SITE_NAME, path: paths.home(lang) }, { name: W.nav, path: blogPath(lang) }, { name: p.title, path: blogPath(lang, p.slug) }]),
     {
-      '@context': 'https://schema.org', '@type': 'Article', headline: p.title, description: p.description, inLanguage: 'es',
-      datePublished: p.date, dateModified: p.updated, mainEntityOfPage: url, author: publisher, publisher, image: abs('/icon-512.png'), wordCount: p.words,
+      '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.title, description: p.description, abstract: p.lead, inLanguage: lang,
+      datePublished: p.date, dateModified: p.updated, mainEntityOfPage: url, author: publisher, publisher, image: abs('/icon-512.png'),
+      wordCount: p.words, timeRequired: `PT${p.minutes}M`, articleSection: W.kinds[p.kind],
+      ...(p.kind === 'dato' ? { isBasedOn: INE_URL } : null),
       ...(p.video ? { video: { '@type': 'VideoObject', name: p.title, description: p.description, uploadDate: p.date, contentUrl: p.video, thumbnailUrl: abs('/icon-512.png') } } : null),
     },
   ]
   // Three more to read: the same kind first, then the newest.
-  const more = posts('es').filter(x => x.slug !== p.slug).sort((a, b) => Number(b.kind === p.kind) - Number(a.kind === p.kind)).slice(0, 3)
+  const more = posts(lang).filter(x => x.slug !== p.slug).sort((a, b) => Number(b.kind === p.kind) - Number(a.kind === p.kind)).slice(0, 3)
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(ld)} />
-      <article>
-        <section className="page-hero page-hero--study">
-          <div className="container">
-            <Crumbs items={[{ name: SITE_NAME, href: paths.home('es') }, { name: BLOG.nav, href: blogPath('es') }, { name: KIND_LABEL[p.kind] }]} />
-            <h1>{p.title}</h1>
-            <p className="lead">{p.lead}</p>
-            <p className="study-meta">
-              <time dateTime={p.date}>{longDate(p.date)}</time>
-              {p.updated !== p.date ? <> · Actualizado el <time dateTime={p.updated}>{longDate(p.updated)}</time></> : null}
-              {p.kind === 'dato' ? <> · Cifras del INE: <a href={STUDY.path}>tablas y método</a></> : null}
-            </p>
+      <article className="post">
+        <section className="page-hero page-hero--study page-hero--post">
+          <div className="container post-hero">
+            <div>
+              <Crumbs items={[{ name: SITE_NAME, href: paths.home(lang) }, { name: W.nav, href: blogPath(lang) }, { name: W.kinds[p.kind] }]} />
+              <p className="post-kicker"><span className={`chip chip--${p.kind}`}>{W.kinds[p.kind]}</span><span>{t(W.minutes, { n: p.minutes })}</span></p>
+              <h1>{p.title}</h1>
+              <p className="lead">{p.lead}</p>
+              <p className="study-meta">
+                {W.by} · <time dateTime={p.date}>{longDate(lang, p.date)}</time>
+                {p.updated !== p.date ? <> · <time dateTime={p.updated}>{t(W.updated, { date: longDate(lang, p.updated) })}</time></> : null}
+              </p>
+            </div>
+            <Cover post={p} />
           </div>
         </section>
 
         <section className="section section--tight">
-          <div className="container">
-            <PostBody blocks={p.blocks} />
-            {p.video ? <p className="post-video"><a href={p.video} rel="noopener">Ver este dato en vídeo en YouTube</a></p> : null}
+          <div className="container post-grid">
+            <Toc lang={lang} post={p} />
+            <div className="post-main">
+              <PostBody lang={lang} blocks={p.blocks} />
+              <NameStrip lang={lang} names={postNames(p)} />
+              {p.video ? <p className="post-video"><a href={p.video} rel="noopener">{W.video}</a></p> : null}
+              <SourceBox lang={lang} post={p} />
+            </div>
           </div>
         </section>
 
-        <Faq id="h-preguntas" title="Preguntas frecuentes" items={p.faq} small />
+        <Faq id="h-preguntas" title={p.faqTitle} items={p.faq} small />
 
         <section className="section section--tight">
           <div className="container">
             <div className="cta cta--shot">
-              <div className="cta-shot"><img src={shotSrc('es', 'swipe')} alt="" width={780} height={1688} loading="lazy" decoding="async" /></div>
+              <div className="cta-shot"><img src={shotSrc(lang, 'swipe')} alt="" width={780} height={1688} loading="lazy" decoding="async" /></div>
               <div>
                 <h2>{d.vote.ctaH}</h2>
                 <p>{d.vote.ctaP}</p>
               </div>
-              <a className="btn" href={paths.app('es')}>{d.vote.cta}</a>
+              <a className="btn" href={paths.app(lang)}>{d.vote.cta}</a>
             </div>
           </div>
         </section>
@@ -85,8 +99,8 @@ export default async function BlogPost({ params }: Props) {
       {more.length ? (
         <section className="section section--tight" aria-labelledby="h-mas">
           <div className="container">
-            <h2 id="h-mas" className="h-sm">Más artículos</h2>
-            <PostList lang="es" items={more} level={3} />
+            <h2 id="h-mas" className="h-sm">{W.more}</h2>
+            <PostList lang={lang} items={more} level={3} />
           </div>
         </section>
       ) : null}

@@ -3,9 +3,16 @@ title: Cómo elegir el nombre del bebé en pareja sin discutir
 description: Un método en seis pasos para ponerse de acuerdo en el nombre del bebé: listas por separado, solo las coincidencias, duelos y la prueba de los apellidos.
 date: 2026-11-29
 kind: guia
+hero: 6 | pasos para poneros de acuerdo en el nombre sin discutir
 ---
 
 **Para elegir el nombre del bebé en pareja sin discutir, cada uno hace su lista por separado y solo se ponen en común los nombres que están en las dos. Así la conversación empieza por lo que ya os gusta a los dos, y no por defender cada uno su favorito.**
+
+::key
+- Cada uno hace su lista por separado, sin enseñarla.
+- Solo se ponen en común los nombres que están en las dos listas.
+- Los finalistas se enfrentan de dos en dos y se dicen en voz alta con los apellidos.
+- A la familia se le pregunta al final y por algo cerrado.
 
 Una discusión por el nombre suele empezar igual: uno propone, el otro dice que no, y el primero siente que le han tumbado algo suyo. El método de abajo quita ese momento, porque nadie propone y nadie rechaza delante del otro.
 
@@ -24,17 +31,23 @@ Que no haya coincidencias a la primera es normal: cada uno ha mirado nombres dis
 
 ## Cómo saber si un nombre «envejece» bien
 
-Un nombre se pone a un bebé, pero lo lleva un adulto. Ayuda mirar quién lo lleva hoy. En España viven 225.853 Josefas con 71,6 años de media, y 23.691 Enzos con 6,8. Ninguno de los dos datos dice si el nombre es bueno, pero sí con quién va a compartirlo. En cada [ficha de nombre](/es/nombres) están esas cifras del INE, y en [el estudio de nombres y edad](/es/datos/nombres-ine) están las tablas completas.
+Un nombre se pone a un bebé, pero lo lleva un adulto. Ayuda mirar quién lo lleva hoy.
+
+::stats 71,6 = años de media tienen las Josefas | 6,8 = años de media tienen los Enzos
+
+En España viven 225.853 Josefas con 71,6 años de media, y 23.691 Enzos con 6,8. Ninguno de los dos datos dice si el nombre es bueno, pero sí con quién va a compartirlo. En cada [ficha de nombre](/es/nombres) están esas cifras del INE, y en [el estudio de nombres y edad](/es/datos/nombres-ine) están las tablas completas.
 
 ## Y la familia
 
-La familia opina aunque no se le pregunte. Funciona mejor preguntarle al final y por algo cerrado: no «¿qué nombre le pondríais?», sino «¿cuál de estos tres os gusta más?». Así el nombre lo seguís eligiendo vosotros.
+La familia opina aunque no se le pregunte. Funciona mejor preguntarle al final y por algo cerrado. Así el nombre lo seguís eligiendo vosotros.
+
+> **La pregunta que funciona.** No «¿qué nombre le pondríais?», sino «¿cuál de estos tres os gusta más?».
 
 ## Hacerlo con el móvil
 
 [BabyMatch](/es/app) hace estos pasos por vosotros. Cada uno desliza nombres en su móvil, solo veis los que os gustan a los dos, y la ronda final tiene los duelos, la prueba de los apellidos en voz alta y una votación para la familia. Se abre en el navegador, sin instalar nada, y se empieza gratis.
 
-## Preguntas frecuentes
+## Preguntas frecuentes sobre cómo elegir el nombre en pareja
 
 ### ¿Qué hacemos si a mi pareja y a mí nos gustan nombres muy distintos?
 
