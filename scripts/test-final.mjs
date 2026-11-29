@@ -35,7 +35,10 @@ const state = page => page.evaluate(() => JSON.parse(localStorage.getItem('babym
 const text = (page, sel) => page.$eval(sel, e => e.innerText).catch(() => null)
 const tab = async (page, i) => { await (await page.$$('.tabs .tab'))[i].click(); await sleep(300) }
 const skipQuiz = async page => { await page.waitForSelector('.quiz-foot .btn'); await page.click('.quiz-foot .btn'); await page.waitForSelector('.card--top') }
-const dismiss = async page => { if (await page.$('.overlay')) { await page.click('.overlay .btn--primary'); await sleep(300) } }
+const dismiss = async page => {
+  if (await page.$('.overlay')) { await page.click('.overlay .btn--primary'); await sleep(300) }
+  if (await page.$('.acct')) { await page.click('.acct .acct-x'); await sleep(300) } // the account screen that comes up at the third like: not now
+}
 const like = async (page, n) => { for (let i = 0; i < n; i++) { await page.click('.deck-actions .btn--primary'); await sleep(500); await dismiss(page) } }
 const until = async (fn, ms = 30000) => { const end = Date.now() + ms; for (;;) { const v = await fn(); if (v) return v; if (Date.now() > end) return null; await sleep(400) } }
 const overflow = page => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
@@ -73,6 +76,12 @@ ok(matches.length >= 3, 'the couple has at least three names in common', matches
 // ── duels on Dani's phone ──
 await openFinal(B.page)
 ok(!!(await B.page.$('.duel-card')) && (await overflow(B.page)) === 0, 'the final round opens on a duel, with nothing wider than the phone')
+// Before anyone has chosen anything there are no finalists: the app does not make an order up.
+await seg(B.page, 1)
+ok(!(await B.page.$('.finalists li')) && (await B.page.$$('.picks .chip')).length === matches.length, 'with no duel settled, nobody is a finalist yet: only the names to choose from', (await B.page.$$('.finalists li')).length)
+await seg(B.page, 2)
+ok(!(await B.page.$('.sheet-scroll .btn--primary')), 'and there is nothing to vote on')
+await seg(B.page, 0)
 for (let i = 0; i < 8; i++) { await (await B.page.$$('.duel-card'))[i % 2].click(); await sleep(250) }
 b = await synced(B.page)
 const games = b ? Object.values(b.final.duel).reduce((n, e) => n + e[1], 0) : 0
@@ -103,6 +112,19 @@ ok(!!(await A.page.$('.finalists li:first-child .chip--super')), 'she sees which
 await (await A.page.$$('.finalists .acts .btn:last-child'))[0].click(); await sleep(300)
 ok(!!(await A.page.$('.sheet-scroll > .panel--mint')), 'when both choose the same name, the app says they have a name')
 await synced(A.page)
+// The order can be changed by hand: the second goes first, and it is her list from then on; one tap gives it back to the duels.
+const shown = page => page.$$eval('.finalists li .who b', els => els.map(e => e.innerText.split(' ')[0]))
+const before = await shown(A.page)
+await (await A.page.$$('.finalists li:nth-child(2) .moves .icon-btn'))[0].click(); await sleep(300)
+let moved = await shown(A.page), a2 = await synced(A.page)
+ok(moved[0] === before[1] && moved[1] === before[0] && a2 && Array.isArray(a2.final.top) && a2.final.top.length === before.length, 'a finalist can be moved up, and the order she made is saved', { before, moved })
+await (await A.page.$$('.finalists li:last-child .moves .icon-btn'))[2].click(); await sleep(300)
+ok((await shown(A.page)).length === before.length - 1 && (await A.page.$$('.picks .chip')).length >= 1, 'one can be taken out, and it goes back to the names to choose from')
+await A.page.click('.picks .chip'); await sleep(300)
+ok((await shown(A.page)).length === before.length, 'and another put in')
+await A.page.evaluate(() => [...document.querySelectorAll('.sheet-scroll > .btn--small')].pop().click()); await sleep(300)
+a2 = await synced(A.page)
+ok((await shown(A.page)).join() === before.join() && a2 && !a2.final.top, 'going back to the order of the duels undoes it', await shown(A.page))
 
 // ── the vote ──
 await seg(B.page, 2)
@@ -136,12 +158,12 @@ if (LOCAL) {
   const mail = `final${Date.now()}@example.test`
   await A.page.click('.sheet-head .icon-btn'); await sleep(300)
   await A.page.click('.app-bar .icon-btn'); await sleep(200)
-  await (await A.page.$$('.menu button'))[1].click()
-  await A.page.waitForSelector('#mail')
-  await A.page.type('#mail', mail)
-  await A.page.click('.sheet-panel form .btn--primary')
-  const sent = await until(async () => { const t = await text(A.page, '.sheet-panel .panel--sugar'); return t && t.includes(mail) ? t : null }, 15000)
-  ok(!!sent, 'saving an email says a link was sent to it', await text(A.page, '.sheet-panel .panel--sugar'))
+  await (await A.page.$$('.menu button'))[0].click()
+  await A.page.waitForSelector('.acct-form .input')
+  await A.page.type('.acct-form .input', mail)
+  await A.page.click('.acct-form .btn--primary')
+  const sent = await until(async () => { const t = await text(A.page, '.acct-body'); return t && t.includes(mail) && (await A.page.$('.acct-code')) ? t : null }, 15000)
+  ok(!!sent, 'giving an email for the account says a code was sent to it', await text(A.page, '.acct-body'))
   const box2 = (await fetch(API + '/api/_outbox').then(r => r.json())).mail.filter(m => m.to === mail).pop()
   const mlink = box2 && (box2.text.match(/https?:\/\/\S+#m=[\w-]+/) || [])[0]
   ok(!!mlink, 'the email carries the link', box2)

@@ -31,7 +31,8 @@ function parseFinal(text: string | undefined): Final {
     for (const [id, e] of Object.entries(v.duel || {})) {
       if (Array.isArray(e) && Number.isFinite(e[0]) && Number.isFinite(e[1])) duel[Number(id)] = [Math.round(e[0] as number), e[1] as number]
     }
-    return { duel, pick: Number.isInteger(v.pick) ? v.pick : null }
+    const top = Array.isArray(v.top) ? [...new Set((v.top as unknown[]).filter((id): id is number => Number.isInteger(id)))].slice(0, 8) : undefined
+    return { duel, pick: Number.isInteger(v.pick) ? v.pick : null, ...(top ? { top } : null) }
   } catch { return EMPTY_FINAL }
 }
 

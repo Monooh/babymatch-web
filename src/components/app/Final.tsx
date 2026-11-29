@@ -3,15 +3,14 @@ import { useEffect, useMemo, useState } from 'react'
 import type { N } from '@/lib/model'
 import { getState, setState, useStore, type State } from '@/lib/store'
 import { closePoll, myPoll, openPoll, track, type Poll } from '@/lib/sync'
-import { duelsPlayed, enoughDuels, initialsOf, nextPair, play, ranking, soundNotes } from '@/lib/final'
+import { duelsPlayed, enoughDuels, finalists, FINALISTS, initialsOf, nextPair, play, ranking, soundNotes } from '@/lib/final'
 import { t } from '@/lib/t'
-import { IconCheck, IconX } from '../Icons'
+import { IconCheck, IconDown, IconUp, IconX } from '../Icons'
 import { ShareRow } from './Panels'
 import type { Ctx } from './types'
 
 // From "names we like" to one name: duels, the finalists next to the surname, and a vote for family and friends.
 
-const FINALISTS = 5
 type View = 'duel' | 'top' | 'vote'
 
 /** The names the final round is played with: what both like when there is a partner, the person's own likes otherwise. */
@@ -76,8 +75,8 @@ export function FinalSheet({ ctx, onClose }: { ctx: Ctx; onClose: () => void }) 
         <div className="sheet-scroll">
           {pool.length < 2 ? <p className="muted">{F.duelNeed}</p>
             : view === 'duel' ? <Duels ctx={ctx} pool={pool} onDone={() => setView('top')} />
-              : view === 'top' ? <Finalists ctx={ctx} order={order} pool={pool} />
-                : <Vote ctx={ctx} names={order.slice(0, FINALISTS).map(id => [id, byId.get(id)!.name])} />}
+              : view === 'top' ? <Finalists ctx={ctx} order={order} pool={pool} onDuels={() => setView('duel')} />
+                : <Vote ctx={ctx} names={finalists(pool, s.final, s.partner?.final, order).ids.map(id => [id, byId.get(id)!.name])} />}
         </div>
       </div>
     </div>
@@ -123,7 +122,9 @@ function Duels({ ctx, pool, onDone }: { ctx: Ctx; pool: number[]; onDone: () => 
 }
 
 // ───────────────────────── Finalists ─────────────────────────
-function Finalists({ ctx, order, pool }: { ctx: Ctx; order: number[]; pool: number[] }) {
+// Nobody is a finalist until someone has said so: with duels, or by putting names here by hand. Whatever the list
+// comes from, the person can move a name up or down, take it out and put another in; from then on it is their list.
+function Finalists({ ctx, order, pool, onDuels }: { ctx: Ctx; order: number[]; pool: number[]; onDuels: () => void }) {
   const { d, byId, lang } = ctx
   const F = d.final
   const s = useStore()
@@ -139,7 +140,12 @@ function Finalists({ ctx, order, pool }: { ctx: Ctx; order: number[]; pool: numb
     window.speechSynthesis.speak(u)
   }
   const chosen = chosenName(s, byId)
-  const top = order.slice(0, FINALISTS), rest = order.slice(FINALISTS)
+  const { ids: top, by } = finalists(pool, s.final, theirs, order)
+  const rest = order.filter(id => !top.includes(id))
+  const dueled = duelsPlayed(s.final, pool) > 0 || theyPlayed
+  const setTop = (next: number[]) => { const f = getState().final; setState({ final: { ...f, top: next, pick: f.pick !== null && !next.includes(f.pick) ? null : f.pick } }) }
+  const move = (i: number, by: 1 | -1) => { const next = [...top]; [next[i], next[i + by]] = [next[i + by], next[i]]; setTop(next) }
+  const byDuels = () => { const f = { ...getState().final }; delete f.top; setState({ final: f }) }
   const noteText = { rhyme: F.noteRhyme, clash: F.noteClash, same: F.noteSame }
   return (
     <>
@@ -148,14 +154,14 @@ function Finalists({ ctx, order, pool }: { ctx: Ctx; order: number[]; pool: numb
       ) : null}
       <div>
         <h3 className="app-h">{F.topH}</h3>
-        <p className="muted">{!s.partner?.id ? F.topPSolo : theyPlayed ? t(F.topPBoth, { partner }) : t(F.topPWait, { partner })}</p>
+        <p className="muted">{!top.length ? F.topEmptyP : (by === 'hand' ? F.topPHand : !s.partner?.id ? F.topPSolo : theyPlayed ? t(F.topPBoth, { partner }) : t(F.topPWait, { partner })) + ' ' + F.topEdit}</p>
       </div>
-      <div className="field">
+      {!top.length ? null : <div className="field">
         <label htmlFor="final-surname">{F.surnameLabel}</label>
         <input id="final-surname" className="input" name="family-name" autoComplete="family-name" maxLength={40} placeholder={F.surnamePh} value={s.surname}
           onChange={e => setState({ surname: e.target.value.slice(0, 40) })} onBlur={() => { if (getState().surname.trim()) track('surname_set', true) }} />
-      </div>
-      <ol className="finalists">
+      </div>}
+      {!top.length ? null : <ol className="finalists">
         {top.map((id, i) => {
           const n = byId.get(id)!
           const surname = s.surname.trim()
@@ -168,7 +174,12 @@ function Finalists({ ctx, order, pool }: { ctx: Ctx; order: number[]; pool: numb
                 <b>{full}</b>
                 <span>{surname ? `${initialsOf(n.name, surname)} · ` : ''}{n.meaning}</span>
                 {surname ? soundNotes(n.name, surname).map(k => <span key={k}>{noteText[k]}</span>) : null}
-                {also ? <em className="chip chip--super">{t(F.pickTheirs, { partner })}</em> : null}
+                {also ? <em className="chip chip--super">{t(F.pickTheirs, { partner })}</em> : theirs?.top?.includes(id) ? <em className="chip">{t(F.alsoTheirs, { partner })}</em> : null}
+              </div>
+              <div className="moves">
+                <button type="button" className="icon-btn" disabled={i === 0} onClick={() => move(i, -1)} aria-label={t(F.up, { name: n.name })}><IconUp size={20} /></button>
+                <button type="button" className="icon-btn" disabled={i === top.length - 1} onClick={() => move(i, 1)} aria-label={t(F.down, { name: n.name })}><IconDown size={20} /></button>
+                <button type="button" className="icon-btn" onClick={() => setTop(top.filter(x => x !== id))} aria-label={t(F.remove, { name: n.name })}><IconX size={20} /></button>
               </div>
               <div className="acts">
                 {canSpeak ? <button type="button" className="btn btn--small" onClick={() => say(full)}>{F.listen}</button> : null}
@@ -180,8 +191,18 @@ function Finalists({ ctx, order, pool }: { ctx: Ctx; order: number[]; pool: numb
             </li>
           )
         })}
-      </ol>
-      {rest.length ? <p className="muted">{rest.map(id => byId.get(id)!.name).join(' · ')}</p> : null}
+      </ol>}
+      {by === 'hand' && dueled ? <button type="button" className="btn btn--small" onClick={byDuels}>{F.byDuels}</button> : null}
+      {!top.length && !dueled ? <button type="button" className="btn btn--primary" onClick={onDuels}>{F.goDuels}</button> : null}
+      {rest.length ? (
+        <div>
+          <h4 className="subhead">{top.length ? F.restH : s.partner ? d.tabMatches : d.tabLikes}</h4>
+          <p className="muted">{top.length >= FINALISTS ? t(F.restFull, { count: FINALISTS }) : F.restP}</p>
+          <div className="picks">
+            {rest.map(id => <button key={id} type="button" className="chip" disabled={top.length >= FINALISTS} onClick={() => setTop([...top, id])} aria-label={t(F.add, { name: byId.get(id)!.name })}>{byId.get(id)!.name}</button>)}
+          </div>
+        </div>
+      ) : null}
     </>
   )
 }
@@ -210,6 +231,7 @@ function Vote({ ctx, names }: { ctx: Ctx; names: [number, string][] }) {
   if (poll === undefined) return <div className="empty" role="status"><div className="spinner keep-motion" aria-hidden="true" /></div>
   if (poll === 'error') return <><p role="alert">{F.voteError}</p><button type="button" className="btn" onClick={() => { setPoll(undefined); void myPoll().then(p => setPoll(p === undefined ? 'error' : p)) }}>{d.retry}</button></>
   if (!poll) {
+    if (names.length < 2) return <><div><h3 className="app-h">{F.voteH}</h3><p className="muted">{F.voteP}</p></div><p>{F.voteNeed}</p></>
     return (
       <>
         <div><h3 className="app-h">{F.voteH}</h3><p className="muted">{F.voteP}</p></div>

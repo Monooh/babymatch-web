@@ -54,6 +54,19 @@ export function ranking(pool: number[], mine: Final, theirs: Final | undefined, 
   return [...pool].sort((a, b) => score(b) - score(a) || label(a).localeCompare(label(b)))
 }
 
+export const FINALISTS = 5
+
+/**
+ * The finalists a person sees, and where they come from: put there by hand (`hand`), the top of the order the duels
+ * gave (`duels`), or nobody yet (`none`): before anyone has chosen anything there is no order to show, and the app
+ * does not make one up.
+ */
+export function finalists(pool: number[], mine: Final, theirs: Final | undefined, order: number[]): { ids: number[]; by: 'hand' | 'duels' | 'none' } {
+  if (mine.top) { const inPool = new Set(pool); return { ids: mine.top.filter(id => inPool.has(id)).slice(0, FINALISTS), by: 'hand' } }
+  if (duelsPlayed(mine, pool) > 0 || (!!theirs && duelsPlayed(theirs, pool) > 0)) return { ids: order.slice(0, FINALISTS), by: 'duels' }
+  return { ids: [], by: 'none' }
+}
+
 // ───────── how a name sounds with the family name ─────────
 
 const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z ]/g, '')

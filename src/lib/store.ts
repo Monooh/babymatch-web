@@ -15,8 +15,11 @@ export type Filters = {
 }
 /** `id` is set when the partner is joined through the server (live); without it, it is a list imported from an old link. */
 export type Partner = { name: string; likes: number[]; supers?: number[]; at: number; id?: string; rev?: number; final?: Final }
-/** The final round, one per person: how each name fared head to head ([rating, duels played]) and the one they would pick. */
-export type Final = { duel: Record<number, [number, number]>; pick: number | null }
+/**
+ * The final round, one per person: how each name fared head to head ([rating, duels played]), the one they would pick,
+ * and `top`, the finalists the person has put in place by hand (absent while the order is left to the duels).
+ */
+export type Final = { duel: Record<number, [number, number]>; pick: number | null; top?: number[] }
 export const EMPTY_FINAL: Final = { duel: {}, pick: null }
 export type State = {
   v: 1

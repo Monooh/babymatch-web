@@ -446,7 +446,15 @@ h2.h-sm { margin-bottom: var(--space-xl); }
 .finalists .who { display: grid; gap: var(--space-2xs); min-width: 0; }
 .finalists .who b { font-size: var(--text-xl); font-weight: 600; line-height: 1.15; overflow-wrap: anywhere; }
 .finalists .who span { font-size: var(--text-sm); color: var(--color-muted); }
+.finalists li { grid-template-columns: auto minmax(0, 1fr) auto; }
 .finalists .acts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--space-sm); }
+.finalists .moves { display: flex; align-items: flex-start; margin: calc(var(--space-xs) * -1) calc(var(--space-xs) * -1) 0 0; }
+.finalists .moves .icon-btn { width: 40px; color: var(--color-ink-2); }
+.finalists .moves .icon-btn:disabled { opacity: 0.3; cursor: default; }
+.picks { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-top: var(--space-sm); }
+.picks .chip { min-height: 44px; padding: 0 var(--space-md); border: 0; font: inherit; font-size: var(--text-base); font-weight: 600; background: var(--grain), var(--color-card); color: var(--color-ink); box-shadow: inset 0 0 0 1px var(--color-rule); cursor: pointer; }
+.picks .chip:disabled { opacity: 0.5; cursor: default; }
+.picks .chip:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .duel-card--row { min-height: 72px; padding: var(--space-sm) var(--space-md); }
 .duel-card--row b { font-size: var(--text-2xl); }
 .duel-card--row[aria-pressed="true"] { background: var(--color-ink); color: var(--color-paper); box-shadow: none; }
