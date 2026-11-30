@@ -410,6 +410,11 @@ if (/localhost|127\.0\.0\.1/.test(BASE)) {
   r = await device().call('/api/admin/stats', { days: 7 }, admin)
   ok(todayOf('visit') === seen, 'crawlers are not counted as visits', [seen, todayOf('visit')])
   ok(r.users && typeof r.users.total === 'number' && r.depth && Array.isArray(r.cohorts) && r.couples && !JSON.stringify(r).includes('@'), 'people come as totals only: no address, no list', Object.keys(r))
+  const sl = r.sales || {}
+  ok(sl.on === true && sl.price === 999 && sl.currency === 'eur' && sl.sold >= 2 && sl.soldNow === sl.sold && sl.started >= sl.sold && sl.unpaid === sl.started - sl.sold
+    && sl.byDay.reduce((a, d) => a + d[1], 0) === sl.sold && sl.startedByDay.reduce((a, d) => a + d[1], 0) === sl.started && sl.langs.reduce((a, d) => a + d[1], 0) === sl.sold
+    && sl.last.length >= 2 && sl.last.every(x => x.at > 0 && x.days >= 0 && Object.keys(x).join() === 'at,lang,days'),
+  'sales come as counts: paid sessions, payment pages opened, by day and by language, and nobody\'s name', sl)
   r = await device().call('/api/admin/stats', { days: 1 }, admin)
   const thisHour = new Date().toISOString().slice(0, 13)
   ok(r.ok && r.days === 1 && r.hourly === true && /^\d{4}-\d\d-\d\dT\d\d$/.test(r.from) && r.today >= thisHour && typeof r.hourlySince === 'string'

@@ -15,10 +15,18 @@ type Stats = {
   events: [string, string, number][]; langs: [string, string, number][]; users: Users; depth: Record<string, number>
   fresh: [string, number][]; cohorts: { first: number; n: number; back1: number; back7: number; liked10: number; paired: number }[]
   polls: { polls?: number; votes?: number }; couples: { couples: number; withMatch: number; matches: number }
+  sales?: Sales
+}
+/** Sales of Premium, counted by paid Checkout session. `started` are people who opened the payment page; `unpaid`, those who left it. */
+type Sales = {
+  on: boolean; price: number; currency: string
+  sold?: number; soldNow?: number; soldBefore?: number; started?: number; startedNow?: number; startedBefore?: number; unpaid?: number; unpaidNow?: number; wait?: number | null
+  byDay: [string, number][]; startedByDay: [string, number][]; langs: [string, number][]; last: { at: number; lang: string; days: number }[]
 }
 
 const nf = new Intl.NumberFormat('es-ES')
 const num = (n: number | undefined | null) => nf.format(n || 0)
+const money = (cents: number, currency = 'eur') => new Intl.NumberFormat('es-ES', { style: 'currency', currency: currency.toUpperCase() }).format(cents / 100)
 const pct = (a: number, b: number, digits = 0) => (b > 0 ? `${new Intl.NumberFormat('es-ES', { maximumFractionDigits: digits }).format((a / b) * 100)} %` : 'sin datos')
 const dayLabelOf = (iso: string) => new Date(iso + 'T12:00:00Z').toLocaleDateString('es-ES', { day: 'numeric', month: 'short', timeZone: 'UTC' })
 /** An hour as the panel receives it ('YYYY-MM-DDTHH', UTC), said in the reader's own time: «vie, 14 h». */
@@ -83,12 +91,12 @@ function Daily({ title, days, values, hourly }: { title: string; days: string[];
   )
 }
 
-function Tile({ label, value, before, hint }: { label: string; value: number; before?: number; hint?: string }) {
+function Tile({ label, value, before, hint, text }: { label: string; value: number; before?: number; hint?: string; text?: string }) {
   const change = before === undefined ? null : before > 0 ? Math.round(((value - before) / before) * 100) : null
   return (
     <li className="panel-tile">
       <span>{label}</span>
-      <b className="num">{num(value)}</b>
+      <b className="num">{text ?? num(value)}</b>
       <small>{hint ?? (change === null ? 'sin periodo anterior para comparar' : `${change > 0 ? '+' : ''}${nf.format(change)} % frente al periodo anterior (${num(before)})`)}</small>
     </li>
   )
@@ -135,7 +143,8 @@ export function Panel() {
     const fresh = Object.fromEntries(stats.fresh)
     const langs: Record<string, Record<string, number>> = {}
     for (const [lang, name, n] of stats.langs) (langs[lang] ||= {})[name] = n
-    return { e: (k: string) => cur[k] || 0, p: (k: string) => prev[k] || 0, dayList, series, freshSeries: dayList.map(d => fresh[d] || 0), langs }
+    const spread = (rows: [string, number][] | undefined) => { const by = Object.fromEntries(rows || []); return dayList.map(d => by[d] || 0) }
+    return { e: (k: string) => cur[k] || 0, p: (k: string) => prev[k] || 0, dayList, series, spread, freshSeries: dayList.map(d => fresh[d] || 0), langs }
   }, [stats])
 
   if (!ready) return <div className="container panel"><p className="panel-empty">Cargando…</p></div>
@@ -177,6 +186,17 @@ export function Panel() {
     ['15 % de quienes dan un «me gusta» crea la invitación', pct(e('invite_created'), e('first_like')), e('first_like') ? e('invite_created') / e('first_like') >= 0.15 : null],
     ['40 % de las invitaciones acaba en pareja unida', pct(e('partner_joined'), e('invite_created')), e('invite_created') ? e('partner_joined') / e('invite_created') >= 0.4 : null],
   ]
+  // Sales. The steps before the payment page are counted as events (times it happened); from the payment page on they
+  // are people, read from what is kept on each one, so the last two bars are exact.
+  const sales = stats.sales, price = sales?.price || 999, cur = sales?.currency || 'eur'
+  const soldNow = sales?.soldNow || 0, startedNow = sales?.startedNow || 0
+  const paySteps: [string, number, string][] = [
+    ['Llegan al límite del día', e('limit_hit'), 'veces'], ['Ven la oferta de Premium', e('premium_seen'), 'veces; también se abre desde el menú'],
+    ['Pulsan el botón de comprar', e('premium_start'), `veces; ${pct(e('premium_start'), e('premium_seen'))} de las veces que se ve la oferta`],
+    ['Abren la página de pago', startedNow, 'personas'], ['Pagan', soldNow, `${pct(soldNow, startedNow)} de quienes abren la página de pago`],
+  ]
+  const payFunnel: Row[] = paySteps.map(([label, value, note]) => ({ label, value, note }))
+  const waitDays = sales?.wait ? sales.wait / 86400_000 : null
   const langRows = Object.entries(view.langs).sort((a, b) => (b[1].visit || 0) + (b[1].app_open || 0) - ((a[1].visit || 0) + (a[1].app_open || 0)))
 
   return (
@@ -207,6 +227,51 @@ export function Panel() {
         <Bars rows={funnel} max={Math.max(1, ...steps.map(s => s[1]))} />
         <p className="panel-foot">De quienes abren la app, llega al primer deslizamiento el {pct(e('first_swipe'), e('quiz_start'))} de las personas nuevas. Avisos de match en el periodo: {num(e('match'))}.</p>
       </section>
+
+      {sales ? (
+        <section aria-labelledby="p-ventas">
+          <h2 id="p-ventas">Ventas</h2>
+          {sales.on ? (
+            <>
+              <p className="panel-lede">BabyMatch Premium, {money(price, cur)} una sola vez. Una venta es un pago que Stripe ha confirmado. Los ingresos son ventas por precio: antes de la comisión de Stripe y sin descontar devoluciones, que aquí no se ven.</p>
+              <ul className="panel-tiles">
+                <Tile label="Ventas" value={soldNow} before={sales.soldBefore || 0} />
+                <Tile label="Ingresos" value={soldNow * price} text={money(soldNow * price, cur)} hint={`${money((sales.sold || 0) * price, cur)} desde el principio, con ${num(sales.sold)} ${sales.sold === 1 ? 'venta' : 'ventas'}`} />
+                <Tile label="Abren la página de pago" value={startedNow} before={sales.startedBefore || 0} />
+                <Tile label="Pagan de quienes la abren" value={soldNow} text={pct(soldNow, startedNow)} hint={`${num(sales.unpaidNow)} la ${sales.unpaidNow === 1 ? 'abrió y no pagó' : 'abrieron y no pagaron'} en el periodo; ${num(sales.unpaid)} desde el principio`} />
+              </ul>
+              <div className="panel-grid">
+                <div>
+                  <h3>Del límite al pago</h3>
+                  <Bars rows={payFunnel} max={Math.max(1, ...paySteps.map(x => x[1]))} empty="Nadie ha llegado al límite del día en este periodo." />
+                </div>
+                <div>
+                  <h3>Desde el principio</h3>
+                  <Bars empty="Aún no hay ninguna venta." rows={[
+                    { label: 'Personas que abrieron el pago', value: sales.started || 0 },
+                    { label: 'Ventas', value: sales.sold || 0, note: `${pct(sales.sold || 0, sales.started || 0)} de quienes abrieron el pago` },
+                    { label: 'Abrieron el pago y no pagaron', value: sales.unpaid || 0 },
+                    ...sales.langs.slice().sort((a, b) => b[1] - a[1]).map(([lang, n]) => ({ label: `Ventas en ${(LANGS[lang] || lang).toLowerCase()}`, value: n })),
+                  ]} />
+                </div>
+                <Daily title="Ventas" days={view.dayList} values={view.spread(sales.byDay)} hourly={hourly} />
+                <Daily title="Abren la página de pago" days={view.dayList} values={view.spread(sales.startedByDay)} hourly={hourly} />
+              </div>
+              {sales.last.length ? (
+                <>
+                  <h3>Últimas ventas</h3>
+                  <ul className="panel-links">
+                    {sales.last.map(x => (
+                      <li key={x.at}><b>{new Date(x.at).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</b><small>{LANGS[x.lang] || x.lang} · {x.days === 0 ? 'pagó el mismo día en que llegó' : `pagó ${num(x.days)} ${x.days === 1 ? 'día' : 'días'} después de llegar`}</small></li>
+                    ))}
+                  </ul>
+                </>
+              ) : null}
+              <p className="panel-foot">{waitDays === null ? 'Aún no hay ventas para saber cuánto se tarda en pagar.' : `De media, quien paga lo hace ${waitDays < 1 ? 'el mismo día en que llega' : `${new Intl.NumberFormat('es-ES', { maximumFractionDigits: 1 }).format(waitDays)} días después de llegar`}.`} Cada persona cuenta una vez aunque abra el pago varias veces. Importes cobrados, comisiones y devoluciones: <a href="https://dashboard.stripe.com/payments" rel="noopener">pagos en Stripe</a>.</p>
+            </>
+          ) : <p className="panel-empty">El pago no está activado en el servidor: la app no tiene límite y no ofrece Premium.</p>}
+        </section>
+      ) : null}
 
       <section aria-labelledby="p-dias">
         <h2 id="p-dias">{hourly ? 'Hora a hora' : 'Día a día'}</h2>
