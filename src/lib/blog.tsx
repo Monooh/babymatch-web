@@ -67,5 +67,8 @@ export function postNames(p: Post, limit = 12): N[] {
   return [...out.values()].slice(0, limit)
 }
 
+/** The picture an article shares: its cover, drawn by scripts/blog-covers.mjs before the build. Null where it was not drawn. */
+export const coverImage = (p: Post) => (existsSync(join(process.cwd(), 'public', 'og', 'blog', p.lang, p.slug + '.png')) ? `/og/blog/${p.lang}/${p.slug}.png` : null)
+
 /** "29 de noviembre de 2026", "29 November 2026", "29. November 2026" */
 export const longDate = (l: Locale, iso: string) => new Intl.DateTimeFormat(l === 'en' ? 'en-GB' : l, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(iso + 'T12:00:00Z'))

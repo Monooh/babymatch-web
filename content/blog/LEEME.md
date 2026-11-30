@@ -106,7 +106,7 @@ si es de datos, un gráfico (`::bars`) o unas cifras en grande (`::stats`).
 - **No reírse de un nombre** ni de quien lo lleva. Un nombre puede ser «de abuela»; no «feo».
 - **La app, una vez y al final**, como la continuación natural del dato. Lo que se puede decir de ella: se abre en el
   navegador sin instalar nada, se empieza gratis y sin registro, cada uno desliza en su móvil y solo se ven los nombres
-  que gustan a los dos. No está en las tiendas de apps.
+  que gustan a los dos. No está en las tiendas de apps. Tiene más de 9.500 nombres (no «más de 10.000»).
 - **Español de España**, frases cortas, sin relleno de inicio («En el mundo de los nombres…») ni de cierre.
 - Entre 300 y 700 palabras para un dato; una guía o una comparativa pueden ser más largas.
 - Un artículo no repite otro: antes de escribir, mirar los títulos que ya hay en esta carpeta.

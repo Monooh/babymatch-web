@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { LOCALES, SITE_NAME, isLocale, paths } from '@/i18n/config'
 import { getDict } from '@/i18n/dict'
-import { INE_URL, blogPath, blogWords, longDate, post, postNames, posts, versionPath } from '@/lib/blog'
+import { INE_URL, blogPath, blogWords, coverImage, longDate, post, postNames, posts, versionPath } from '@/lib/blog'
 import { abs, breadcrumbLd, jsonLd, pageMeta } from '@/lib/seo'
 import { t } from '@/lib/t'
 import { shotSrc } from '@/components/Phone'
@@ -25,7 +25,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = isLocale(lang) ? post(lang, slug) : undefined
   if (!p || !isLocale(lang)) return {}
   const meta = pageMeta(lang, { title: p.title, description: p.description, path: versionPath(p) })
-  return { ...meta, openGraph: { ...meta.openGraph, type: 'article', publishedTime: p.date, modifiedTime: p.updated } }
+  const cover = coverImage(p)
+  return {
+    ...meta,
+    openGraph: { ...meta.openGraph, type: 'article', publishedTime: p.date, modifiedTime: p.updated, ...(cover ? { images: [{ url: abs(cover), width: 1200, height: 630, alt: `${p.hero[0]}: ${p.hero[1]}` }] } : null) },
+    ...(cover ? { twitter: { card: 'summary_large_image', title: p.title, description: p.description, images: [abs(cover)] } } : null),
+  }
 }
 
 export default async function BlogPost({ params }: Props) {
@@ -40,7 +45,7 @@ export default async function BlogPost({ params }: Props) {
     breadcrumbLd([{ name: SITE_NAME, path: paths.home(lang) }, { name: W.nav, path: blogPath(lang) }, { name: p.title, path: blogPath(lang, p.slug) }]),
     {
       '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.title, description: p.description, abstract: p.lead, inLanguage: lang,
-      datePublished: p.date, dateModified: p.updated, mainEntityOfPage: url, author: publisher, publisher, image: abs('/icon-512.png'),
+      datePublished: p.date, dateModified: p.updated, mainEntityOfPage: url, author: publisher, publisher, image: abs(coverImage(p) || '/icon-512.png'),
       wordCount: p.words, timeRequired: `PT${p.minutes}M`, articleSection: W.kinds[p.kind],
       ...(p.kind === 'dato' ? { isBasedOn: INE_URL } : null),
       ...(p.video ? { video: { '@type': 'VideoObject', name: p.title, description: p.description, uploadDate: p.date, contentUrl: p.video, thumbnailUrl: abs('/icon-512.png') } } : null),

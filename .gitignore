@@ -53,3 +53,6 @@ next-env.d.ts
 /docs/prensa/difusion.md
 /docs/prensa/medios/
 /docs/prensa/envios.mjs
+
+# drawn at build time by scripts/blog-covers.mjs
+/public/og/
