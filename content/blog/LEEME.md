@@ -64,11 +64,14 @@ Otra respuesta.
 
 - `kind`: `dato` (una cifra sobre nombres), `guia` (cómo hacer algo) o `comparativa` (opciones frente a frente).
   Se escribe así, en español, en todos los idiomas.
-- `date`: el día en que se publica. Con una fecha futura, el artículo espera al despliegue de ese día.
+- `date`: el día en que se publica. Con una fecha futura, el artículo espera al despliegue de ese día: el sitio se
+  vuelve a construir solo cada mañana hacia las 6:40, y también cada vez que se sube un artículo.
 - `updated`: opcional, cuando se corrige algo después. Se enseña en la página.
 - `hero`: la portada del artículo. Una cifra de 9 caracteres como mucho, una barra y de 12 a 80 caracteres que digan
   qué cuenta: `45 | Concepciones nacidas desde 2020, de las 123.055 que viven en España`. Sale en grande arriba del
   artículo y en su tarjeta del índice. En una guía o una comparativa vale un número de pasos o de opciones.
+  De ella sale también la imagen que se ve al compartir el artículo (WhatsApp, redes): la dibuja
+  `scripts/blog-covers.mjs` al construir el sitio, no hay que hacer nada.
 - `video`: opcional, la dirección del vídeo de YouTube que cuenta el mismo dato, cuando ya es público.
 - `ref`: solo en las traducciones. El nombre del archivo español que traduce, sin `.md`. Así el sitio sabe que son el
   mismo artículo y enlaza cada idioma con los demás.
