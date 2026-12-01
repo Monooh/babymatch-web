@@ -56,3 +56,7 @@ next-env.d.ts
 
 # drawn at build time by scripts/blog-covers.mjs
 /public/og/
+
+# made by social/instagram/capturar.mjs and hacer.mjs
+/social/instagram/capturas/
+/social/instagram/salida/
