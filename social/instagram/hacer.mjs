@@ -3,7 +3,7 @@
 //   node social/instagram/hacer.mjs            todas
 //   node social/instagram/hacer.mjs precio     solo ese destacado
 // Cada destacado es una carpeta de social/instagram/salida/ con sus historias en orden (01.png, 02.png...) y su
-// portada (portada.png), a 1080 × 1920. Las pantallas son capturas de la app real (capturar.mjs). Los textos dicen lo
+// portada (portada.png), a 1080 × 1920, más la tarjeta que hace de portada (00.png, o la última si cierra). Las pantallas son capturas de la app real (capturar.mjs). Los textos dicen lo
 // que dicen la web y la app: si cambia el precio o el límite diario, se cambia aquí (PRECIO, LIKES) y se rehacen.
 import puppeteer from 'puppeteer-core'
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs'
@@ -26,6 +26,7 @@ const CTA = { tipo: 'cta', titulo: 'Probadlo hoy', texto: 'Se abre en el navegad
 const DESTACADOS = [
   {
     clave: 'como-va', nombre: 'Cómo va', etiqueta: 'Cómo funciona', color: 'verde', icono: 'corazon',
+    tarjeta: { titulo: '¡Que encontréis el nombre!', pie: 'babymatch.app', final: true },
     historias: [
       { tipo: 'pantalla', titulo: 'Elegid el nombre de vuestro bebé deslizando', texto: 'Como una app de citas, pero con nombres. Y solo veis los que os gustan a los dos.', captura: 'deslizar' },
       { tipo: 'pantalla', paso: 1, titulo: 'Seis preguntas rápidas', texto: 'Niña, niño o aún no lo sabéis, qué estilo os gusta… Deciden qué nombres veis primero.', captura: 'preguntas' },
@@ -38,6 +39,7 @@ const DESTACADOS = [
   },
   {
     clave: 'ronda-final', nombre: 'Ronda final', etiqueta: 'La ronda final', color: 'azul', icono: 'copa',
+    tarjeta: { titulo: 'La ronda final', pie: 'Cómo quedaros con un solo nombre' },
     historias: [
       { tipo: 'pantalla', titulo: '¿Muchos nombres y ninguno decidido?', texto: 'La ronda final os deja con uno. Son tres pasos.', captura: 'megustan' },
       { tipo: 'pantalla', paso: 1, titulo: 'Duelos', texto: 'De dos en dos. Tocáis el que más os gusta y la lista se ordena sola.', captura: 'duelo' },
@@ -48,6 +50,7 @@ const DESTACADOS = [
   },
   {
     clave: 'precio', nombre: 'Precio', etiqueta: 'Precio', color: 'pera', icono: 'euro',
+    tarjeta: { titulo: 'El precio', pie: 'Qué es gratis y qué se paga' },
     historias: [
       { tipo: 'cifras', titulo: '¿Cuánto cuesta?', texto: 'Empezar es gratis. Sin registro, sin instalar nada y sin anuncios.', cifras: [['0 €', 'para empezar'], [String(LIKES), '«me gusta» al día'], [String(SUPERS), 'superlike al día']], nota: 'Decir que no a un nombre nunca tiene límite. Y al día siguiente vuelves a tener los ' + LIKES + '.' },
       { tipo: 'lista', titulo: 'Premium: ' + PRECIO, texto: 'Un solo pago. No es una suscripción.', puntos: ['«Me gusta» sin límite', 'Superlikes sin límite', 'Vale para los dos: paga uno y lo tenéis tú y tu pareja', 'Pago seguro con Stripe'] },
@@ -57,6 +60,7 @@ const DESTACADOS = [
   },
   {
     clave: 'nombres', nombre: 'Nombres', etiqueta: 'Los nombres', color: 'lila', icono: 'letras',
+    tarjeta: { titulo: 'Los nombres', pie: 'Cuántos hay y cómo buscarlos' },
     historias: [
       { tipo: 'pantalla', titulo: `Más de ${NOMBRES} nombres`, texto: 'De niña, de niño y unisex. Cada uno con su significado y su origen.', captura: 'deslizar' },
       { tipo: 'pantalla', titulo: 'Filtros', texto: 'Por origen, por estilo, por letra, cortos o largos, muy puestos o raros.', captura: 'filtros' },
@@ -68,6 +72,7 @@ const DESTACADOS = [
   },
   {
     clave: 'dudas', nombre: 'Dudas', etiqueta: 'Dudas', color: 'rosa', icono: 'duda',
+    tarjeta: { titulo: 'Dudas', pie: 'Respuestas rápidas' },
     historias: [
       { tipo: 'duda', titulo: '¿Hay que instalar algo?', texto: 'No. BabyMatch es una web: se abre en el navegador del móvil o del ordenador. No está en las tiendas de apps.' },
       { tipo: 'duda', titulo: '¿Hay que registrarse?', texto: 'Para empezar, no. Si quieres guardar tu lista y abrirla en otro móvil, creas una cuenta con tu correo y un código. Sin contraseña.' },
@@ -131,6 +136,8 @@ h1.largo{font-size:72px}
 .disco{width:560px;height:560px;border-radius:50%;background:#fcfbf6;display:grid;place-items:center;box-shadow:0 40px 80px -40px rgba(18,22,28,.45)}
 .disco svg{width:300px;height:300px}
 .disco span{font-weight:600;font-size:280px;line-height:1;letter-spacing:-.04em}
+.tarjeta h1{position:absolute;left:72px;right:72px;bottom:1486px;text-align:center;font-size:92px}
+.tarjeta .pie{position:absolute;left:72px;right:72px;top:1500px;margin:0;text-align:center;font-size:48px;font-weight:600;line-height:1.25}
 `
 
 function cuerpo(h) {
@@ -156,6 +163,10 @@ const LETRA = await letra()
 const pagina = (d, dentro) => `<!doctype html><html lang="es"><head><meta charset="utf-8"><style>${LETRA}${CSS}</style></head><body style="--c:${COLOR[d.color]}"><div class="grano"></div>${dentro}</body></html>`
 const historia = (d, h, i) => pagina(d, `<div class="cab"><div class="marca"><img src="${LOGO}" alt="">BabyMatch</div><div class="chip">${d.etiqueta} · ${i + 1}/${d.historias.length}</div></div><div class="cuerpo${h.tipo === 'cifras' || h.tipo === 'lista' ? ' centro' : ''}">${cuerpo(h)}</div>`)
 const portada = (d) => pagina(d, `<div class="portada"><div class="disco">${ICONOS[d.icono]}</div></div>`)
+// La tarjeta es una historia más, con el dibujo de la portada justo en el centro: la web de Instagram solo deja
+// elegir la portada de un destacado entre sus historias y la recorta por el centro. El título y el pie quedan
+// fuera de ese recorte. Abre el destacado (00.png) o, si `final`, lo cierra (la última).
+const tarjeta = (d) => pagina(d, `<div class="portada tarjeta"><h1>${d.tarjeta.titulo}</h1><div class="disco">${ICONOS[d.icono]}</div><p class="pie">${d.tarjeta.pie}</p></div>`)
 
 const solo = process.argv[2]
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ['--hide-scrollbars'] })
@@ -173,8 +184,9 @@ for (const [n, d] of DESTACADOS.entries()) {
   mkdirSync(dir, { recursive: true })
   for (const [i, h] of d.historias.entries()) await pinta(historia(d, h, i), join(dir, `${String(i + 1).padStart(2, '0')}.png`))
   await pinta(portada(d), join(dir, 'portada.png'))
+  await pinta(tarjeta(d), join(dir, `${String(d.tarjeta.final ? d.historias.length + 1 : 0).padStart(2, '0')}.png`))
   guion.push(`## ${n + 1}. ${d.nombre} (${d.historias.length} historias)\n\n${d.historias.map((h, i) => `${i + 1}. **${h.titulo}** ${h.texto || ''}${h.puntos ? ' ' + h.puntos.join(' · ') : ''}${h.cifras ? ' ' + h.cifras.map(c => c.join(' ')).join(' · ') + '. ' + h.nota : ''}`).join('\n')}`)
   console.log(`${d.nombre}: ${d.historias.length} historias y la portada → ${dir.replace(RAIZ + '/', '')}`)
 }
 await browser.close()
-if (!solo) writeFileSync(join(OUT, 'textos.md'), `# Los destacados de Instagram\n\nEl nombre de cada destacado es el del título. En el perfil, el último que se crea queda el primero: se crean del 5 al 1.\n\n${guion.join('\n\n')}\n`)
+if (!solo) writeFileSync(join(OUT, 'textos.md'), `# Los destacados de Instagram\n\nEl nombre de cada destacado es el del título. Cómo se publican y se crean: social/instagram/LEEME.md.\n\n${guion.join('\n\n')}\n`)

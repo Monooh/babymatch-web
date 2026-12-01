@@ -1,0 +1,70 @@
+# Los destacados de Instagram
+
+Los destacados del perfil `@babymatch.app` hacen de páginas de entrada: quien llega desde un vídeo ve ahí cómo va la
+app, la ronda final, el precio, los nombres y las dudas. Cada destacado es una tanda de historias.
+
+| Destacado | Color | Historias | Tarjeta de portada |
+|---|---|---|---|
+| Cómo va | verde | 7 + la tarjeta al final | corazón |
+| Ronda final | azul | la tarjeta + 5 | copa |
+| Precio | amarillo | la tarjeta + 4 | € |
+| Nombres | lila | la tarjeta + 6 | Aa |
+| Dudas | rosa | la tarjeta + 6 | ? |
+
+En el perfil tienen que quedar en ese orden, de izquierda a derecha.
+
+## Hacer las imágenes
+
+```bash
+node social/instagram/capturar.mjs
+```
+
+Saca las pantallas de la app publicada (con datos inventados que no llegan al servidor) a `capturas/`.
+
+```bash
+node social/instagram/hacer.mjs
+```
+
+Dibuja las historias en `salida/<n>-<clave>/`: `01.png`, `02.png`… en orden, `00.png` (la tarjeta que abre el
+destacado; en «Cómo va» es la última, `08.png`, y lo cierra) y `portada.png`. Con una clave (`hacer.mjs precio`) rehace
+solo ese. El precio, el límite diario y el número de nombres están arriba del archivo (`PRECIO`, `LIKES`, `SUPERS`,
+`NOMBRES`): si cambian en la app, se cambian ahí y se rehace.
+
+Las dos carpetas (`capturas/` y `salida/`) no se suben al repositorio.
+
+## Publicar las historias
+
+Instagram en el ordenador no deja subir historias. Se hace en Meta Business Suite, en «Crear historia»:
+
+- En «Compartir en» se deja solo `babymatch.app` (Instagram). La página de Facebook se desmarca.
+- Se suben las imágenes de la tanda en orden, con la tarjeta donde le toca.
+- **Compartir ahora** las publica una detrás de otra y respeta el orden.
+- **Programar** les pone a todas la misma hora y entonces el orden no está garantizado. Después de programar hay que
+  ir a Contenido → Historias → Programadas y reprogramar cada una con un minuto más que la anterior (20:00 la tarjeta,
+  20:01 la primera, 20:02 la segunda…). La lista no se actualiza sola al cambiar una: se recarga la página para
+  comprobarlo, y antes de cambiar cada una se mira en el panel de la derecha cuál es.
+- El enlace tocable a `babymatch.app` dentro de una historia no se puede poner desde el ordenador. Las historias dicen
+  «El enlace está en el perfil».
+
+## Crear el destacado
+
+En la web de Instagram solo se puede crear un destacado con historias que ya han caducado. En Meta Business Suite se
+puede con las que están activas: Contenido → Historias → «Historias destacadas de Instagram» → «Nuevo».
+
+1. Se marcan las historias de la tanda, con su tarjeta. Cada miniatura lleva la fecha en que se publicó.
+2. Título: el nombre de la tabla de arriba.
+3. «Editar portada» → se elige la tarjeta (el círculo blanco con el dibujo) → «Guardar portada». La portada solo se
+   puede elegir entre las historias del destacado, por eso existe la tarjeta: su dibujo cae justo en el recorte.
+4. «Crear historia destacada», y se comprueba en `instagram.com/babymatch.app`.
+
+Dentro del destacado las historias salen por orden de publicación, no por el orden en que se marcan.
+
+En el perfil, el destacado más nuevo queda el primero. Para cambiar una historia de un destacado que ya existe, se
+publica la nueva y se edita el destacado (clic en su círculo en Business Suite): se marca la nueva y se desmarca la
+vieja.
+
+## Lo que no se hace
+
+- No se borra ninguna historia ni ningún destacado sin que Bruno lo diga.
+- No se publica nada en la página de Facebook desde aquí.
+- Lo que dicen las historias tiene que estar en la app: mismo precio, mismo límite, mismas pantallas.
