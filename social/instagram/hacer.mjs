@@ -2,6 +2,7 @@
 // Las historias de los destacados de Instagram: las «páginas» que ve quien llega al perfil desde un vídeo.
 //   node social/instagram/hacer.mjs            todas
 //   node social/instagram/hacer.mjs precio     solo ese destacado
+//   node social/instagram/hacer.mjs fijadas    solo las tres publicaciones fijadas (salida/fijadas/)
 // Cada destacado es una carpeta de social/instagram/salida/ con sus historias en orden (01.png, 02.png...) y su
 // portada (portada.png), a 1080 × 1920, más la tarjeta que hace de portada (00.png, o la última si cierra). Las pantallas son capturas de la app real (capturar.mjs). Los textos dicen lo
 // que dicen la web y la app: si cambia el precio o el límite diario, se cambia aquí (PRECIO, LIKES) y se rehacen.
@@ -84,6 +85,42 @@ const DESTACADOS = [
   },
 ]
 
+// Las tres publicaciones fijadas: la primera fila de la cuadrícula del perfil. Son carruseles de 1080 × 1350 y
+// cuentan lo mismo que los destacados, para quien mira el feed y no los abre. La tapa es lo que se ve en la
+// cuadrícula, que la recorta a 3:4 por el centro: el título va en grande y lejos de los bordes.
+const PASOS = DESTACADOS[0].historias, PRECIOS = DESTACADOS[2].historias, DUDAS = DESTACADOS[4].historias
+const FIJADAS = [
+  {
+    clave: 'que-es', nombre: '¿Qué es BabyMatch?', etiqueta: 'Qué es', color: 'verde',
+    tapa: { titulo: '¿Qué es BabyMatch?', texto: 'El nombre de vuestro bebé, deslizando', captura: 'deslizar' },
+    historias: [
+      { tipo: 'pantalla', titulo: 'Nombres, de uno en uno', texto: 'Corazón si os gusta, equis si no. Cada nombre lleva su significado y su origen.', captura: 'deslizar', foco: 'abajo' },
+      { tipo: 'pantalla', titulo: 'Cada uno en su móvil', texto: 'Invitas a tu pareja con un enlace y desliza cuando quiera. Lo que descartáis no lo ve el otro.', captura: 'invitar' },
+      { tipo: 'pantalla', titulo: 'Solo veis las coincidencias', texto: 'Cuando un nombre os gusta a los dos, hay match. De esa lista sale el nombre.', captura: 'match' },
+      { tipo: 'lista', titulo: 'Lo que lleva dentro', puntos: [`Más de ${NOMBRES} nombres`, 'Significado y origen de cada uno', 'Las cifras del INE de cada nombre', 'En seis idiomas'] },
+      CTA,
+    ],
+    pie: 'BabyMatch es una web para elegir el nombre de vuestro bebé entre los dos. Cada uno desliza nombres en su móvil y solo veis los que os gustan a los dos.\n\nSe abre en el navegador, sin instalar nada, y es gratis para empezar 👉 babymatch.app (el enlace está en el perfil).\n\n#nombresdebebe #nombresbonitos #embarazo #futurospapas',
+  },
+  {
+    clave: 'como-se-usa', nombre: 'Cómo se usa', etiqueta: 'Cómo se usa', color: 'azul',
+    tapa: { titulo: 'Cómo<br>se usa', texto: 'Cinco pasos, del primer nombre al definitivo', captura: 'preguntas' },
+    historias: [
+      PASOS[1], PASOS[2], PASOS[3],
+      { ...PASOS[5], paso: 4 },
+      { tipo: 'pantalla', paso: 5, titulo: 'La ronda final', texto: 'Duelos de dos en dos, los finalistas con vuestros apellidos y el voto de la familia. Os quedáis con uno.', captura: 'duelo' },
+      CTA,
+    ],
+    pie: 'Del primer nombre al definitivo en cinco pasos: respondéis seis preguntas, deslizáis, invitas a tu pareja, veis en cuáles coincidís y la ronda final os deja con uno.\n\nGratis para empezar en babymatch.app (el enlace está en el perfil).\n\n#nombresdebebe #elegirnombre #embarazo #futurospapas',
+  },
+  {
+    clave: 'cuanto-cuesta', nombre: '¿Cuánto cuesta?', etiqueta: 'Precio', color: 'pera',
+    tapa: { titulo: '¿Cuánto cuesta?', texto: 'Empezar es gratis. Y hay un Premium de un solo pago.', sello: ['0 €', 'para empezar'] },
+    historias: [PRECIOS[0], PRECIOS[1], DUDAS[0], DUDAS[1], CTA],
+    pie: `Empezar es gratis: sin registro, sin instalar nada y sin anuncios. Tenéis ${LIKES} «me gusta» y ${SUPERS} superlike al día, y decir que no a un nombre nunca tiene límite.\n\nSi queréis seguir sin límite, Premium cuesta ${PRECIO} una sola vez (no es una suscripción) y vale para los dos.\n\nbabymatch.app (el enlace está en el perfil).\n\n#nombresdebebe #embarazo #futurospapas`,
+  },
+]
+
 const ICONOS = {
   corazon: '<svg viewBox="0 0 100 100"><path d="M50 84 C10 58 14 22 38 22 C46 22 50 28 50 32 C50 28 54 22 62 22 C86 22 90 58 50 84 Z" fill="#12161c"/></svg>',
   copa: '<svg viewBox="0 0 100 100"><path d="M30 18h40v22a20 20 0 0 1-40 0z" fill="#12161c"/><path d="M30 24H16c0 16 6 24 18 26M70 24h14c0 16-6 24-18 26" fill="none" stroke="#12161c" stroke-width="7" stroke-linecap="round"/><rect x="45" y="58" width="10" height="14" fill="#12161c"/><rect x="32" y="72" width="36" height="10" rx="5" fill="#12161c"/></svg>',
@@ -138,6 +175,27 @@ h1.largo{font-size:72px}
 .disco span{font-weight:600;font-size:280px;line-height:1;letter-spacing:-.04em}
 .tarjeta h1{position:absolute;left:72px;right:72px;bottom:1486px;text-align:center;font-size:92px}
 .tarjeta .pie{position:absolute;left:72px;right:72px;top:1500px;margin:0;text-align:center;font-size:48px;font-weight:600;line-height:1.25}
+body.post{height:1350px}
+.post .cab{top:60px}
+.post .cuerpo{top:168px;bottom:64px;gap:36px}
+.post h1{font-size:78px} .post h1.largo{font-size:66px}
+.post .texto{margin-top:20px;font-size:38px}
+.post .paso{width:72px;height:72px;margin-bottom:16px;font-size:40px}
+.post .cuerpo.centro{gap:38px} .post .cuerpo.centro h1{font-size:92px} .post .cuerpo.centro .texto{font-size:40px}
+.post .cifras{gap:22px} .post .cifra{padding:28px 36px;border-radius:40px} .post .cifra b{font-size:148px} .post .cifra:not(:first-child) b{font-size:122px} .post .cifra small{margin-top:8px;font-size:38px}
+.post .nota{padding:28px 36px;font-size:35px}
+.post .lista{padding:52px 48px;gap:36px} .post .lista li{padding-left:82px;font-size:46px} .post .lista li::before{width:56px;height:56px}
+.post .duda{gap:40px} .post .duda h1{font-size:96px} .post .resp{padding:48px;font-size:48px}
+.post .cta{gap:30px} .post .cta img{width:180px;height:180px;border-radius:44px} .post .cta h1{font-size:92px} .post .url{padding:22px 48px;font-size:54px}
+.tapa{position:absolute;inset:0;overflow:hidden;background:var(--c)}
+.tapa .chip{background:#12161c;color:#fcfbf6}
+.tapa .titular{position:absolute;left:72px;right:72px;top:184px}
+.tapa h1{font-size:150px;line-height:.98;letter-spacing:-.04em}
+.tapa .texto{max-width:860px;margin-top:30px;font-size:46px;font-weight:600;color:#12161c}
+.tapa .movil{top:742px;width:540px;rotate:-3deg}
+.tapa .sello{position:absolute;left:72px;right:72px;bottom:72px;height:440px;border-radius:60px;background:#fcfbf6;display:grid;place-content:center;text-align:center;box-shadow:0 40px 80px -40px rgba(18,22,28,.45)}
+.tapa .sello b{font-weight:600;font-size:250px;line-height:1;letter-spacing:-.04em}
+.tapa .sello small{font-weight:600;font-size:54px}
 `
 
 function cuerpo(h) {
@@ -160,8 +218,13 @@ async function letra() {
   return out
 }
 const LETRA = await letra()
-const pagina = (d, dentro) => `<!doctype html><html lang="es"><head><meta charset="utf-8"><style>${LETRA}${CSS}</style></head><body style="--c:${COLOR[d.color]}"><div class="grano"></div>${dentro}</body></html>`
-const historia = (d, h, i) => pagina(d, `<div class="cab"><div class="marca"><img src="${LOGO}" alt="">BabyMatch</div><div class="chip">${d.etiqueta} · ${i + 1}/${d.historias.length}</div></div><div class="cuerpo${h.tipo === 'cifras' || h.tipo === 'lista' ? ' centro' : ''}">${cuerpo(h)}</div>`)
+const pagina = (d, dentro, clase = '') => `<!doctype html><html lang="es"><head><meta charset="utf-8"><style>${LETRA}${CSS}</style></head><body class="${clase}" style="--c:${COLOR[d.color]}"><div class="grano"></div>${dentro}</body></html>`
+const marca = `<div class="marca"><img src="${LOGO}" alt="">BabyMatch</div>`
+const hoja = (d, h, chip, clase) => pagina(d, `<div class="cab">${marca}<div class="chip">${chip}</div></div><div class="cuerpo${h.tipo === 'cifras' || h.tipo === 'lista' ? ' centro' : ''}">${cuerpo(h)}</div>`, clase)
+const historia = (d, h, i) => hoja(d, h, `${d.etiqueta} · ${i + 1}/${d.historias.length}`)
+// En una publicación la tapa es la primera imagen, así que sus páginas se cuentan desde la 2.
+const hojaPost = (d, h, i) => hoja(d, h, `${d.etiqueta} · ${i + 2}/${d.historias.length + 1}`, 'post')
+const tapa = (d) => pagina(d, `<div class="tapa"><div class="cab">${marca}<div class="chip">Desliza →</div></div><div class="titular"><h1>${d.tapa.titulo}</h1><p class="texto">${d.tapa.texto}</p></div>${d.tapa.sello ? `<div class="sello"><b>${d.tapa.sello[0]}</b><small>${d.tapa.sello[1]}</small></div>` : `<div class="movil"><img src="${captura(d.tapa.captura)}" alt=""></div>`}</div>`, 'post')
 const portada = (d) => pagina(d, `<div class="portada"><div class="disco">${ICONOS[d.icono]}</div></div>`)
 // La tarjeta es una historia más, con el dibujo de la portada justo en el centro: la web de Instagram solo deja
 // elegir la portada de un destacado entre sus historias y la recorta por el centro. El título y el pie quedan
@@ -180,6 +243,7 @@ async function pinta(html, destino) {
 const guion = []
 for (const [n, d] of DESTACADOS.entries()) {
   if (solo && solo !== d.clave) continue
+  await page.setViewport({ width: 1080, height: 1920, deviceScaleFactor: 1 })
   const dir = join(OUT, `${n + 1}-${d.clave}`)
   mkdirSync(dir, { recursive: true })
   for (const [i, h] of d.historias.entries()) await pinta(historia(d, h, i), join(dir, `${String(i + 1).padStart(2, '0')}.png`))
@@ -188,5 +252,17 @@ for (const [n, d] of DESTACADOS.entries()) {
   guion.push(`## ${n + 1}. ${d.nombre} (${d.historias.length} historias)\n\n${d.historias.map((h, i) => `${i + 1}. **${h.titulo}** ${h.texto || ''}${h.puntos ? ' ' + h.puntos.join(' · ') : ''}${h.cifras ? ' ' + h.cifras.map(c => c.join(' ')).join(' · ') + '. ' + h.nota : ''}`).join('\n')}`)
   console.log(`${d.nombre}: ${d.historias.length} historias y la portada → ${dir.replace(RAIZ + '/', '')}`)
 }
+const pies = []
+for (const [n, d] of FIJADAS.entries()) {
+  if (solo && solo !== 'fijadas' && solo !== d.clave) continue
+  await page.setViewport({ width: 1080, height: 1350, deviceScaleFactor: 1 })
+  const dir = join(OUT, 'fijadas', `${n + 1}-${d.clave}`)
+  mkdirSync(dir, { recursive: true })
+  await pinta(tapa(d), join(dir, '01.png'))
+  for (const [i, h] of d.historias.entries()) await pinta(hojaPost(d, h, i), join(dir, `${String(i + 2).padStart(2, '0')}.png`))
+  pies.push(`## ${n + 1}. ${d.nombre} (${d.historias.length + 1} imágenes)\n\n${d.pie}`)
+  console.log(`${d.nombre}: ${d.historias.length + 1} imágenes → ${dir.replace(RAIZ + '/', '')}`)
+}
 await browser.close()
+if (pies.length === FIJADAS.length) writeFileSync(join(OUT, 'fijadas', 'textos.md'), `# Las tres publicaciones fijadas\n\nEl texto que acompaña a cada carrusel. En el perfil van en este orden, de izquierda a derecha.\n\n${pies.join('\n\n')}\n`)
 if (!solo) writeFileSync(join(OUT, 'textos.md'), `# Los destacados de Instagram\n\nEl nombre de cada destacado es el del título. Cómo se publican y se crean: social/instagram/LEEME.md.\n\n${guion.join('\n\n')}\n`)

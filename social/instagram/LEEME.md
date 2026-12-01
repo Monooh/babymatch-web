@@ -63,6 +63,22 @@ En el perfil, el destacado más nuevo queda el primero. Para cambiar una histori
 publica la nueva y se edita el destacado (clic en su círculo en Business Suite): se marca la nueva y se desmarca la
 vieja.
 
+## Las tres publicaciones fijadas
+
+Son la primera fila de la cuadrícula del perfil y cuentan lo mismo que los destacados a quien mira el feed y no los
+abre: «¿Qué es BabyMatch?» (verde), «Cómo se usa» (azul) y «¿Cuánto cuesta?» (amarillo), en ese orden de izquierda a
+derecha.
+
+```bash
+node social/instagram/hacer.mjs fijadas
+```
+
+Dibuja los tres carruseles en `salida/fijadas/<n>-<clave>/`, a 1080 × 1350 (4:5), y el texto de cada uno en
+`salida/fijadas/textos.md`. La `01.png` es la tapa: lo que se ve en la cuadrícula, que la recorta a 3:4 por el centro.
+Reutilizan las historias de los destacados, así que al cambiar un precio o un paso allí cambian también aquí.
+
+En el perfil la última que se fija queda la primera: se fijan de la 3 a la 1.
+
 ## Lo que no se hace
 
 - No se borra ninguna historia ni ningún destacado sin que Bruno lo diga.
