@@ -77,7 +77,10 @@ Dibuja los tres carruseles en `salida/fijadas/<n>-<clave>/`, a 1080 × 1350 (4:5
 `salida/fijadas/textos.md`. La `01.png` es la tapa: lo que se ve en la cuadrícula, que la recorta a 3:4 por el centro.
 Reutilizan las historias de los destacados, así que al cambiar un precio o un paso allí cambian también aquí.
 
-En el perfil la última que se fija queda la primera: se fijan de la 3 a la 1.
+Se publican en la web de Instagram (Crear → Publicación), de la 3 a la 1, eligiendo el recorte 4:5 en el primer
+paso: por defecto las recorta en cuadrado. Fijarlas solo se puede desde la app del móvil (⋯ → «Fijar en tu perfil»):
+ni la web ni Meta Business Suite tienen la opción. La última que se fija queda la primera, así que también se fijan
+de la 3 a la 1.
 
 ## Lo que no se hace
 
