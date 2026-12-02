@@ -21,6 +21,7 @@ const KEY = (readdirSync(join(ROOT, 'public')).find(f => /^[0-9a-f]{32}\.txt$/.t
 const BEFORE = join(tmpdir(), 'babymatch-sitemaps-before.json')
 const ENDPOINT = 'https://api.indexnow.org/indexnow'
 const BATCH = 10000
+const sleep = ms => new Promise(r => setTimeout(r, ms))
 
 const get = async (url) => {
   const r = await fetch(url, { headers: { 'cache-control': 'no-cache' } })
@@ -49,7 +50,12 @@ async function main() {
   }
   if (cmd !== 'submit') throw new Error('use: indexnow.mjs snapshot | submit [--all]')
   if (!KEY) throw new Error('no key file in public/ (32 hex characters + .txt)')
-  const key = (await get(`https://${HOST}/${KEY}.txt`)).trim()
+  // A file deployed seconds ago can still answer 404 from the edge: give it two minutes.
+  let key = ''
+  for (let i = 0; i < 8 && key !== KEY; i++) {
+    if (i) await sleep(15000)
+    key = await get(`https://${HOST}/${KEY}.txt?t=${Date.now()}`).then(t => t.trim(), () => '')
+  }
   if (key !== KEY) throw new Error(`https://${HOST}/${KEY}.txt does not answer with the key: nothing sent`)
   const now = await live()
   const all = flag === '--all'
@@ -59,10 +65,13 @@ async function main() {
   console.log(`indexnow: ${Object.keys(now).length} pages live, ${changed.length} new or changed`)
   for (let i = 0; i < changed.length; i += BATCH) {
     const urlList = changed.slice(i, i + BATCH)
-    const r = await fetch(ENDPOINT, {
+    const send = () => fetch(ENDPOINT, {
       method: 'POST', headers: { 'content-type': 'application/json; charset=utf-8' },
       body: JSON.stringify({ host: HOST, key: KEY, keyLocation: `https://${HOST}/${KEY}.txt`, urlList }),
     })
+    // 403 is "the key is not checked yet": it happens the first time a key is used and clears within a minute.
+    let r = await send()
+    for (let again = 0; again < 3 && r.status === 403; again++) { await sleep(45000); r = await send() }
     console.log(`indexnow: sent ${urlList.length} (${i + 1}–${i + urlList.length}) → ${r.status}`)
     if (r.status !== 200 && r.status !== 202) throw new Error(`the endpoint answered ${r.status}: ${(await r.text()).slice(0, 200)}`)
   }

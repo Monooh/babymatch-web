@@ -20,8 +20,9 @@ const PARTS = {
   names: ['data', 'src/data', ...SAINTS.slice(0, 2).map(p => `:(exclude)${p}`)],
   // The name days.
   saints: SAINTS,
-  // Home, hubs and lists: the texts of the site and the definitions of the lists.
-  site: ['src/i18n', 'src/lib/lists.ts'],
+  // Home, hubs and lists: the texts of the site and the definitions of the lists. Not the rest of src/i18n, which
+  // is code: a change there does not change what a page says.
+  site: ['src/i18n/dict', 'src/lib/lists.ts'],
 }
 
 const git = (...args) => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
