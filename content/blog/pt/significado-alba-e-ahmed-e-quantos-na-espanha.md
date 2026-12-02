@@ -4,6 +4,7 @@ description: Alba, do latim, significa "amanhecer, branca": 126.045 mulheres na 
 date: 2026-12-01
 kind: dato
 hero: 126.045 | mulheres se chamam Alba na Espanha, com 21,6 anos de média
+video: https://www.youtube.com/shorts/tM7uIHyAZJM
 ref: que-significan-alba-y-ahmed-y-cuantos-hay-en-espana
 ---
 

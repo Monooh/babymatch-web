@@ -4,6 +4,7 @@ description: Alba, lateinisch, bedeutet „Morgendämmerung, weiß“: 126.045 F
 date: 2026-12-01
 kind: dato
 hero: 126.045 | Frauen heißen in Spanien Alba, im Schnitt 21,6 Jahre alt
+video: https://www.youtube.com/shorts/tM7uIHyAZJM
 ref: que-significan-alba-y-ahmed-y-cuantos-hay-en-espana
 ---
 

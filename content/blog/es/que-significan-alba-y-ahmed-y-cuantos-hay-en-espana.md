@@ -4,6 +4,7 @@ description: Alba viene del latín y significa «amanecer, blanca»; la llevan 1
 date: 2026-12-01
 kind: dato
 hero: 126.045 | mujeres se llaman Alba en España, con 21,6 años de media
+video: https://www.youtube.com/shorts/tM7uIHyAZJM
 ---
 
 **Alba viene del latín y significa «amanecer, blanca». En España la llevan 126.045 mujeres, con una edad media de 21,6 años. Ahmed viene del árabe y significa «el más alabado»: lo llevan 27.516 hombres, con 44 años de media, según el INE a 1 de enero de 2025.**

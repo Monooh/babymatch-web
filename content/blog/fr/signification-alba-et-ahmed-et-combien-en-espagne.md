@@ -4,6 +4,7 @@ description: Alba, du latin, signifie « aube, blanche » : 126 045 femmes en Es
 date: 2026-12-01
 kind: dato
 hero: 126 045 | femmes s’appellent Alba en Espagne, avec 21,6 ans de moyenne
+video: https://www.youtube.com/shorts/tM7uIHyAZJM
 ref: que-significan-alba-y-ahmed-y-cuantos-hay-en-espana
 ---
 

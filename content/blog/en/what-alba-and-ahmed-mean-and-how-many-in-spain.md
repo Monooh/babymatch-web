@@ -4,6 +4,7 @@ description: Alba, from Latin, means "dawn, white": 126,045 women in Spain, aver
 date: 2026-12-01
 kind: dato
 hero: 126,045 | women are called Alba in Spain, with an average age of 21.6
+video: https://www.youtube.com/shorts/tM7uIHyAZJM
 ref: que-significan-alba-y-ahmed-y-cuantos-hay-en-espana
 ---
 
