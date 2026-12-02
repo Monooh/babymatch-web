@@ -31,7 +31,8 @@ rmSync(DIST, { recursive: true, force: true })
 
 // React Server Component payloads (.txt beside each .html) are only fetched by next/link navigation.
 // The site uses plain links, so they are dead weight: skip them and halve the upload.
-const isRscPayload = (name) => name.endsWith('.txt') && name !== 'robots.txt' && name !== 'llms.txt'
+// The IndexNow key (public/<32 hex>.txt) is a .txt that has to be served: scripts/indexnow.mjs.
+const isRscPayload = (name) => name.endsWith('.txt') && name !== 'robots.txt' && name !== 'llms.txt' && !/^[0-9a-f]{32}\.txt$/.test(name)
 // Name, list and hub pages have no client components: the only scripts they need are /search.js and /consent.js. Removing the
 // framework runtime and the inlined RSC payload takes each of them from about 38 KB to about 10 KB.
 const NEXT_SCRIPT = /<script\b(?![^>]*type="application\/ld\+json")(?![^>]*src="\/(?:search|consent)\.js")[^>]*>[\s\S]*?<\/script>/g
@@ -93,9 +94,14 @@ for (const l of LOCALES) {
   mkdirSync(assets, { recursive: true })
   addShared(assets, { everything: true })
   copyFileSync(join(CF, '_redirects'), join(assets, '_redirects'))
-  // Next writes one sitemap per language (/sitemap/es.xml …) and no index. Crawlers that are not told where to look
-  // try /sitemap.xml first, so it lists the six.
-  writeFileSync(join(assets, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${LOCALES.map(l => `  <sitemap><loc>https://${DOMAIN}/sitemap/${l}.xml</loc><lastmod>${new Date().toISOString()}</lastmod></sitemap>`).join('\n')}\n</sitemapindex>\n`)
+  // Next writes three sitemaps per language (/sitemap/es.xml, es-top.xml, es-names.xml: src/i18n/config.ts) and no
+  // index. Crawlers that are not told where to look try /sitemap.xml first, so it lists them all, each with the
+  // newest date it declares.
+  const maps = LOCALES.flatMap(l => ['', '-top', '-names'].map(part => `${l}${part}.xml`))
+  const missing = maps.filter(f => !existsSync(join(OUT, 'sitemap', f)))
+  if (missing.length) { console.error(`sitemaps missing from out/sitemap: ${missing.join(', ')}`); process.exit(1) }
+  const newest = f => (readFileSync(join(OUT, 'sitemap', f), 'utf8').match(/<lastmod>[^<]+/g) || []).map(m => m.slice(9)).sort().at(-1)
+  writeFileSync(join(assets, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${maps.map(f => `  <sitemap><loc>https://${DOMAIN}/sitemap/${f}</loc><lastmod>${newest(f)}</lastmod></sitemap>`).join('\n')}\n</sitemapindex>\n`)
   copyFileSync(join(CF, 'root-worker.js'), join(dir, 'worker.js'))
   writeConfig(dir, {
     name: 'babymatch-root',

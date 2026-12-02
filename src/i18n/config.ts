@@ -74,3 +74,9 @@ export const SOCIAL = [
   { name: 'TikTok', href: 'https://www.tiktok.com/@babymatch.app' },
   { name: 'YouTube', href: 'https://www.youtube.com/@babymatchapp' },
 ] as const
+
+/** The sitemaps of each language, by kind of page, so Search Console says how each kind is doing and a crawler with
+ *  little time for a new site starts with what matters: `es` (home, hubs, lists, blog, name days), `es-top` (the
+ *  names of that language people really use) and `es-names` (every other name). Served at /sitemap/<id>.xml. */
+export const SITEMAP_PARTS = ['', '-top', '-names'] as const
+export const sitemapIds = () => LOCALES.flatMap(l => SITEMAP_PARTS.map(part => l + part))
