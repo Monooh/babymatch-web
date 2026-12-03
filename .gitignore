@@ -60,3 +60,6 @@ next-env.d.ts
 # made by social/instagram/capturar.mjs and hacer.mjs
 /social/instagram/capturas/
 /social/instagram/salida/
+
+# what scripts/indexing.mjs has asked Google for, on this machine only
+/.indexing/
