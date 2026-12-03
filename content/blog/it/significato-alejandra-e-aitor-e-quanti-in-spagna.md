@@ -4,6 +4,7 @@ description: Alejandra, dal greco, significa «difenditrice dell’umanità»: 5
 date: 2026-12-02
 kind: dato
 hero: 59.274 | donne si chiamano Alejandra in Spagna, con 25,8 anni di età media
+video: https://www.youtube.com/shorts/Z71YzcmB3Bc
 ref: que-significan-alejandra-y-aitor-y-cuantos-hay-en-espana
 ---
 

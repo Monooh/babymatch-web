@@ -4,6 +4,7 @@ description: Alejandra viene del griego y significa «defensora de la humanidad�
 date: 2026-12-02
 kind: dato
 hero: 59.274 | mujeres se llaman Alejandra en España, con 25,8 años de media
+video: https://www.youtube.com/shorts/Z71YzcmB3Bc
 ---
 
 **Alejandra viene del griego y significa «defensora de la humanidad». En España la llevan 59.274 mujeres, con una edad media de 25,8 años. Aitor viene del euskera y es el nombre del mítico patriarca vasco: lo llevan 53.446 hombres, con 27,6 años de media, según el INE a 1 de enero de 2025.**

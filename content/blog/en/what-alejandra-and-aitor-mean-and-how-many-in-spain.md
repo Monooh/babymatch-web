@@ -4,6 +4,7 @@ description: Alejandra, from Greek, means "defender of humanity": 59,274 women i
 date: 2026-12-02
 kind: dato
 hero: 59,274 | women are called Alejandra in Spain, with an average age of 25.8
+video: https://www.youtube.com/shorts/Z71YzcmB3Bc
 ref: que-significan-alejandra-y-aitor-y-cuantos-hay-en-espana
 ---
 
