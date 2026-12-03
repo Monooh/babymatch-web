@@ -48,8 +48,12 @@ Instagram en el ordenador no deja subir historias. Se hace en Meta Business Suit
 
 ## Crear el destacado
 
-En la web de Instagram solo se puede crear un destacado con historias que ya han caducado. En Meta Business Suite se
-puede con las que están activas: Contenido → Historias → «Historias destacadas de Instagram» → «Nuevo».
+En la web de Instagram no se puede: su lista de historias para destacar sale vacía. Se hace en Meta Business Suite:
+Contenido → Historias → «Historias destacadas de Instagram» → «Nuevo». Ahí salen las historias activas y también las
+que ya han caducado, así que un destacado se puede crear días después de publicar sus historias.
+
+Business Suite tiene que estar abierto con el perfil de Facebook que tiene el negocio BabyMatch. Si Chrome está con
+otro perfil, el enlace del negocio dice «Este contenido no está disponible»: no se cambia de cuenta, se le pide a Bruno.
 
 1. Se marcan las historias de la tanda, con su tarjeta. Cada miniatura lleva la fecha en que se publicó.
 2. Título: el nombre de la tabla de arriba.

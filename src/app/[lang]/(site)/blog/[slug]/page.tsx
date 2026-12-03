@@ -15,6 +15,19 @@ import { Cover, NameStrip, PostBody, PostList, SourceBox, Toc } from '@/componen
 // headings that say what each part is about.
 type Props = { params: Promise<{ lang: string; slug: string }> }
 
+/** A day of the article as a moment with its time zone: the start of that day in Spain. Google reads a bare date in
+ *  its own time zone and, for a video, reports it as a date without one. */
+function spanishDay(day: string): string {
+  const parts = new Intl.DateTimeFormat('en', { timeZone: 'Europe/Madrid', timeZoneName: 'longOffset' }).formatToParts(new Date(`${day}T12:00:00Z`))
+  const offset = (parts.find(x => x.type === 'timeZoneName')?.value || '').replace('GMT', '')
+  return `${day}T00:00:00${offset || '+00:00'}`
+}
+/** What a search engine needs to know about the YouTube video of an article: where it plays and its own still. */
+function videoLd(url: string): { embedUrl: string; thumbnailUrl: string } | null {
+  const id = (url.match(/(?:youtube\.com\/(?:shorts\/|embed\/|watch\?(?:.*&)?v=)|youtu\.be\/)([\w-]{11})/) || [])[1]
+  return id ? { embedUrl: `https://www.youtube.com/embed/${id}`, thumbnailUrl: `https://i.ytimg.com/vi/${id}/hqdefault.jpg` } : null
+}
+
 export const dynamicParams = false
 export function generateStaticParams() {
   return LOCALES.flatMap(lang => posts(lang).map(p => ({ lang, slug: p.slug })))
@@ -41,14 +54,15 @@ export default async function BlogPost({ params }: Props) {
   const W = blogWords(lang)
   const url = abs(blogPath(lang, p.slug))
   const publisher = { '@type': 'Organization', name: SITE_NAME, url: abs(paths.home(lang)), logo: abs('/icon-512.png') }
+  const video = p.video ? videoLd(p.video) : null
   const ld = [
     breadcrumbLd([{ name: SITE_NAME, path: paths.home(lang) }, { name: W.nav, path: blogPath(lang) }, { name: p.title, path: blogPath(lang, p.slug) }]),
     {
       '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.title, description: p.description, abstract: p.lead, inLanguage: lang,
-      datePublished: p.date, dateModified: p.updated, mainEntityOfPage: url, author: publisher, publisher, image: abs(coverImage(p) || '/icon-512.png'),
+      datePublished: spanishDay(p.date), dateModified: spanishDay(p.updated), mainEntityOfPage: url, author: publisher, publisher, image: abs(coverImage(p) || '/icon-512.png'),
       wordCount: p.words, timeRequired: `PT${p.minutes}M`, articleSection: W.kinds[p.kind],
       ...(p.kind === 'dato' ? { isBasedOn: INE_URL } : null),
-      ...(p.video ? { video: { '@type': 'VideoObject', name: p.title, description: p.description, uploadDate: p.date, contentUrl: p.video, thumbnailUrl: abs('/icon-512.png') } } : null),
+      ...(video ? { video: { '@type': 'VideoObject', name: p.title, description: p.description, uploadDate: spanishDay(p.date), url: p.video, ...video } } : null),
     },
   ]
   // Three more to read: the same kind first, then the newest.
