@@ -43,6 +43,8 @@ Instagram en el ordenador no deja subir historias. Se hace en Meta Business Suit
   ir a Contenido → Historias → Programadas y reprogramar cada una con un minuto más que la anterior (20:00 la tarjeta,
   20:01 la primera, 20:02 la segunda…). La lista no se actualiza sola al cambiar una: se recarga la página para
   comprobarlo, y antes de cambiar cada una se mira en el panel de la derecha cuál es.
+- Una historia programada se puede adelantar: en Programadas, clic en la historia → «…» → «Compartir ahora». Se hace
+  de una en una y en el orden en que tienen que verse, mirando antes en el panel cuál es.
 - El enlace tocable a `babymatch.app` dentro de una historia no se puede poner desde el ordenador. Las historias dicen
   «El enlace está en el perfil».
 
@@ -63,7 +65,9 @@ otro perfil, el enlace del negocio dice «Este contenido no está disponible»: 
 
 Dentro del destacado las historias salen por orden de publicación, no por el orden en que se marcan.
 
-En el perfil, el destacado más nuevo queda el primero. Para cambiar una historia de un destacado que ya existe, se
+En el perfil queda primero el último destacado al que se le ha añadido una historia; recién creados, el más nuevo.
+Para subir uno al primer puesto no basta con volver a guardar su portada: se le quita una historia, se guarda, se le
+vuelve a añadir (sigue en «Todas las historias», con su fecha) y se guarda otra vez. Para cambiar una historia de un destacado que ya existe, se
 publica la nueva y se edita el destacado (clic en su círculo en Business Suite): se marca la nueva y se desmarca la
 vieja.
 
