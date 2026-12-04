@@ -5,6 +5,7 @@ date: 2026-12-03
 kind: dato
 hero: 97,4 % | des Margalida d’Espagne vivent aux Baléares : 1 946 sur 1 998
 ref: nombres-que-casi-solo-existen-en-una-provincia-de-espana
+video: https://www.youtube.com/shorts/BaAXE5VqC5Y
 ---
 
 **Certains prénoms ne se portent presque que dans une seule province. Sur les 1 998 Margalida qui vivent en Espagne, 1 946 habitent aux Baléares (97,4 %). Sur les 1 049 Pino, 987 vivent à Las Palmas, et sur les 1 663 Peio, 1 134 vivent en Biscaye, selon l’INE, l’institut de statistique espagnol, au 1er janvier 2025.**

@@ -4,6 +4,7 @@ description: 1.946 de las 1.998 Margalidas de España viven en Baleares, y 1.134
 date: 2026-12-03
 kind: dato
 hero: 97,4 % | de las Margalidas de España viven en Baleares: 1.946 de 1.998
+video: https://www.youtube.com/shorts/BaAXE5VqC5Y
 ---
 
 **Hay nombres que casi solo se llevan en una provincia. De las 1.998 Margalidas que viven en España, 1.946 están en Baleares (el 97,4 %). De las 1.049 Pino, 987 viven en Las Palmas, y de los 1.663 Peios, 1.134 viven en Bizkaia, según el INE a 1 de enero de 2025.**

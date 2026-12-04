@@ -5,6 +5,7 @@ date: 2026-12-03
 kind: dato
 hero: 97,4 % | der Margalidas in Spanien leben auf den Balearen: 1.946 von 1.998
 ref: nombres-que-casi-solo-existen-en-una-provincia-de-espana
+video: https://www.youtube.com/shorts/BaAXE5VqC5Y
 ---
 
 **Manche Namen trägt man fast nur in einer einzigen Provinz. Von den 1.998 Margalidas, die in Spanien leben, wohnen 1.946 auf den Balearen (97,4 %). Von den 1.049 Frauen namens Pino leben 987 in Las Palmas, und von den 1.663 Peios leben 1.134 in Bizkaia, laut dem INE, dem spanischen Statistikamt, zum 1. Januar 2025.**

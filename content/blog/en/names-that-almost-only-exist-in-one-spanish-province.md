@@ -5,6 +5,7 @@ date: 2026-12-03
 kind: dato
 hero: 97.4% | of the Margalidas in Spain live in the Balearic Islands: 1,946 of 1,998
 ref: nombres-que-casi-solo-existen-en-una-provincia-de-espana
+video: https://www.youtube.com/shorts/BaAXE5VqC5Y
 ---
 
 **Some names are almost only found in one province. Of the 1,998 Margalidas living in Spain, 1,946 are in the Balearic Islands (97.4%). Of the 1,049 women called Pino, 987 live in Las Palmas, and of the 1,663 Peios, 1,134 live in Bizkaia, according to the INE, Spain's statistics institute, on 1 January 2025.**
