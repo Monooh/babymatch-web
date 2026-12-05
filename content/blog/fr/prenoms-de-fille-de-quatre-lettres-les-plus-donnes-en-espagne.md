@@ -4,6 +4,7 @@ description: Emma est le prénom de fille de quatre lettres le plus porté par l
 date: 2026-12-05
 kind: dato
 hero: 9 607 | Emma nées depuis 2020 : le prénom de fille de quatre lettres le plus donné
+video: https://www.youtube.com/shorts/utjDm7rKxbs
 ref: nombres-de-nina-de-cuatro-letras-mas-puestos-desde-2020
 ---
 

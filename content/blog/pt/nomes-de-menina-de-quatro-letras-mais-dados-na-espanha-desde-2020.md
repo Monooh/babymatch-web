@@ -4,6 +4,7 @@ description: Emma é o nome de menina de quatro letras com mais nascidas desde 2
 date: 2026-12-05
 kind: dato
 hero: 9.607 | Emmas nascidas desde 2020: o nome de menina de quatro letras mais dado
+video: https://www.youtube.com/shorts/utjDm7rKxbs
 ref: nombres-de-nina-de-cuatro-letras-mas-puestos-desde-2020
 ---
 

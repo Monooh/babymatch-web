@@ -4,6 +4,7 @@ description: Emma es el nombre de niña de cuatro letras con más nacidas desde 
 date: 2026-12-05
 kind: dato
 hero: 9.607 | Emmas nacidas desde 2020: el nombre de niña de cuatro letras más puesto
+video: https://www.youtube.com/shorts/utjDm7rKxbs
 ---
 
 **Emma es el nombre de niña de cuatro letras que más se ha puesto en España desde 2020: 9.607 niñas nacidas entre 2020 y 2024 se llaman así. Le siguen Vega (8.756), Alma (8.257), Sara (7.699) y Lara (7.495), según los datos del INE a 1 de enero de 2025.**

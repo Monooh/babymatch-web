@@ -4,6 +4,7 @@ description: Emma è il nome femminile di quattro lettere con più bambine nate 
 date: 2026-12-05
 kind: dato
 hero: 9.607 | Emma nate dal 2020: il nome femminile di quattro lettere più dato
+video: https://www.youtube.com/shorts/utjDm7rKxbs
 ref: nombres-de-nina-de-cuatro-letras-mas-puestos-desde-2020
 ---
 

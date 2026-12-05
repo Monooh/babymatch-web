@@ -4,6 +4,7 @@ description: Emma is the four-letter girl name with the most births since 2020 i
 date: 2026-12-05
 kind: dato
 hero: 9,607 | girls called Emma born since 2020: the top four-letter girl name
+video: https://www.youtube.com/shorts/utjDm7rKxbs
 ref: nombres-de-nina-de-cuatro-letras-mas-puestos-desde-2020
 ---
 

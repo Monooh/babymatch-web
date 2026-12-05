@@ -4,6 +4,7 @@ description: Emma ist der Mädchenname mit vier Buchstaben, den in Spanien seit 
 date: 2026-12-05
 kind: dato
 hero: 9.607 | Emmas seit 2020 geboren: der häufigste Mädchenname mit vier Buchstaben
+video: https://www.youtube.com/shorts/utjDm7rKxbs
 ref: nombres-de-nina-de-cuatro-letras-mas-puestos-desde-2020
 ---
 
