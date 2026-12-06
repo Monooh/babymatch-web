@@ -4,6 +4,7 @@ description: Máximo es el nombre de niño que más sube entre los cien más pue
 date: 2026-12-06
 kind: dato
 hero: +23 | puestos sube Máximo entre los nombres de niño más puestos de 2025
+video: https://www.youtube.com/shorts/X7MbiZxWfqg
 ---
 
 **Máximo es el nombre de niño que más ha subido en España: entre los bebés nacidos en 2025 es el puesto 74, y en 2024 era el 97. Le siguen Arnau y Elías, que suben 13 puestos cada uno, y Biel y Tomás, que suben 12, según el INE.**

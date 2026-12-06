@@ -4,6 +4,7 @@ description: Máximo is the boy name climbing fastest among the top 100 given to
 date: 2026-12-06
 kind: dato
 hero: +23 | places climbed by Máximo among the top boy names of 2025
+video: https://www.youtube.com/shorts/X7MbiZxWfqg
 ref: nombres-de-nino-que-mas-suben-en-espana
 ---
 

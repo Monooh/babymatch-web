@@ -4,6 +4,7 @@ description: Máximo è il nome maschile che sale di più tra i cento più dati 
 date: 2026-12-06
 kind: dato
 hero: +23 | posizioni guadagnate da Máximo tra i nomi maschili del 2025
+video: https://www.youtube.com/shorts/X7MbiZxWfqg
 ref: nombres-de-nino-que-mas-suben-en-espana
 ---
 

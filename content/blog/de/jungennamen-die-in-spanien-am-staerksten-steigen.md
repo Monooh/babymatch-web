@@ -4,6 +4,7 @@ description: Máximo steigt unter den 100 häufigsten Jungennamen der 2025 in Sp
 date: 2026-12-06
 kind: dato
 hero: +23 | Plätze steigt Máximo unter den häufigsten Jungennamen 2025
+video: https://www.youtube.com/shorts/X7MbiZxWfqg
 ref: nombres-de-nino-que-mas-suben-en-espana
 ---
 
