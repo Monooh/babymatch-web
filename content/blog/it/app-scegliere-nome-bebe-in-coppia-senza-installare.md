@@ -36,7 +36,7 @@ Per confrontarvi, uno manda all’altro un link di invito. Da quel momento le du
 
 ::stats +9.500 = nomi con significato e origine | 15 = «mi piace» al giorno nel piano gratuito | 9,99 € = una volta sola per togliere il limite
 
-> **Da sapere.** Il piano gratuito ha 15 «mi piace» e 1 superlike al giorno. Togliere questo limite costa 9,99 € una volta sola, senza abbonamento, e vale per entrambi. Dire di no a un nome non ha mai limiti.
+> **Da sapere.** Il piano gratuito ha 15 «mi piace» e 1 superlike al giorno. Togliere questo limite costa 9,99 € una volta sola, senza abbonamento, e vale per entrambi (fino al 31 dicembre 2026, prezzo di lancio di 4,99 €). Dire di no a un nome non ha mai limiti.
 
 ## Baby Name Together: l’altra con una versione web
 

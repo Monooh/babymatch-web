@@ -9,8 +9,11 @@ import type { Ctx } from './types'
 const STYLE_TAGS: Tag[] = ['classic', 'modern', 'vintage', 'trendy', 'nature', 'biblical', 'mythology', 'royal', 'literary', 'sweet', 'strong', 'celestial']
 const STEPS = 6
 
-/** The opening questions. Gender and origin become filters; style, length and popularity only bias the order. */
-export function Quiz({ ctx, onDone }: { ctx: Ctx; onDone: () => void }) {
+/**
+ * The opening questions. Gender and origin become filters; style, length and popularity only bias the order.
+ * `saved` is the name someone has just liked on its page of the site: the welcome says it is on their list.
+ */
+export function Quiz({ ctx, onDone, saved = null }: { ctx: Ctx; onDone: () => void; saved?: string | null }) {
   const { d, labels, nativeCultures } = ctx
   const q = d.quiz
   const prev = getState()
@@ -39,8 +42,8 @@ export function Quiz({ ctx, onDone }: { ctx: Ctx; onDone: () => void }) {
       <div className="quiz">
         <div className="welcome">
           <img src="/logo.png" alt="" width={96} height={96} />
-          <h1>{q.welcomeH}</h1>
-          <p className="lead">{q.welcomeP}</p>
+          <h1>{saved ? t(q.savedH, { name: saved }) : q.welcomeH}</h1>
+          <p className="lead">{saved ? q.savedP : q.welcomeP}</p>
         </div>
         <div className="quiz-foot">
           <button type="button" className="btn" onClick={() => { setState({ quizSkipped: true }); track('quiz_skip', true); onDone() }}>{q.skip}</button>

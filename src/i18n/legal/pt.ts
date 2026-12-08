@@ -162,8 +162,8 @@ const legal: Legal = {
       {
         h: 'BabyMatch Premium',
         p: [
-          'O Premium tira os limites diários de curtidas e de superlikes. Custa 9,99 € (impostos incluídos) e é pago uma única vez: não é assinatura e não se renova.',
-          'Para comprar o Premium é preciso ter uma conta do BabyMatch, criada com seu e-mail e sem senha. O Premium fica ligado a essa conta: você o tem em qualquer dispositivo em que entrar com ela.',
+          'O Premium tira os limites diários de curtidas e de superlikes. Custa 9,99 € (impostos incluídos) e é pago uma única vez: não é assinatura e não se renova. Até 31 de dezembro de 2026 há um preço de lançamento de 4,99 € (impostos incluídos); o preço cobrado é sempre o mostrado antes de pagar.',
+          'Não é preciso criar uma conta antes de comprar o Premium. Se você não tiver uma, o e-mail informado no pagamento passa a ser a sua conta do BabyMatch, sem senha, a não ser que ele já seja de outra conta. O Premium fica ligado à sua conta: você o tem em qualquer dispositivo em que entrar com ela.',
           'Vale para você e para a pessoa com quem você uniu sua lista, enquanto continuarem unidos. Se separarem as listas, o Premium fica com quem pagou.',
           'O pagamento é processado pela Stripe. O acesso é ativado assim que o pagamento é confirmado; ao pagar, você aceita que ele comece na hora e que, depois de ativado, o direito de arrependimento de 14 dias deixa de se aplicar.',
           'Se você pagou e o Premium não aparece ativo, escreva para {email}: resolvemos ou devolvemos o dinheiro.',

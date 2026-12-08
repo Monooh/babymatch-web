@@ -27,6 +27,8 @@ const EVENTS = new Set(['app_open', 'quiz_start', 'quiz_done', 'quiz_skip', 'fir
   'final_opened', 'duel', 'duels_10', 'surname_set', 'poll_created', 'poll_shared', 'vote_opened', 'vote_cast', 'email_saved', 'email_confirmed',
   // the daily limit and Premium: the limit was reached, the offer was seen, the payment was started, it went through; the "save your list" nudge
   'limit_hit', 'premium_seen', 'premium_start', 'premium_paid', 'nudge_mail',
+  // the two free ways out of the limit: more likes today for sending the invitation, and "tell me tomorrow"
+  'wall_invite', 'remind_on',
   // the account: the screen came up at the third like, a code was asked for, the code was right
   'account_ask', 'account_start', 'account_done', 'news_yes', 'invite_ask',
   // arrivals at the site from outside it, sent by public/consent.js: where from, and on which kind of page
@@ -36,7 +38,10 @@ const TOKEN_AGE = 2 * 86400_000   // links sent by email
 const CODE_AGE = 20 * 60_000      // the six-digit code in the same email
 const CODE_TRIES = 5
 const AWAY = 30 * 60_000          // no change for this long: the person is not in the app right now
-const MAIL_EVERY = 20 * 3600_000  // at most one "new matches" email in this time
+const MAIL_EVERY = 20 * 3600_000  // at most one email about the partner ("new matches", "new likes") in this time
+const LIKES_NEWS = 5              // this many names liked since the partner was last here are worth an email by themselves
+const FREE_LIKES = 15             // the free plan's likes per day, as in src/lib/premium.ts: the reminder email says it
+const SITE = 'https://babymatch.app'
 const MAX_VOTERS = 300
 
 const now = () => Date.now()
@@ -202,6 +207,7 @@ async function snapshot(env, user, body, { full = false, base = user.rev, token 
     ok: true, id: user.id, rev: user.rev, plan: user.plan === 'premium' || (p && p.plan === 'premium') ? 'premium' : 'free', invite: user.invite || null,
     partner: partnerView(p, full ? null : body.prev),
     mail: mailOn(env), email: user.email ? [user.email, user.email_ok ? 1 : 0] : null, news: user.news_at ? 1 : 0, pay: payOn(env),
+    remind: user.remind_at || 0,
   }
   if (full || Number(body.rev) !== base) {
     out.state = { swipes: asList(parseSwipes(user.swipes)), prefs: user.prefs, prefsAt: user.prefs_at, final: user.final || '', finalAt: user.final_at || 0, name: user.name }
@@ -213,18 +219,26 @@ async function snapshot(env, user, body, { full = false, base = user.rev, token 
 const appLink = (meta, lang, hash = '') => `${meta.base}/${/^(es|en|fr|de|it|pt)$/.test(lang) ? lang : 'en'}/app${hash}`
 const offLink = (meta, person) => (person.mail_key ? appLink(meta, person.lang, '#u=' + person.mail_key) : '')
 
-/** The partner is away and this request gave the two of them new names in common: tell them, once a day at most. */
+/**
+ * The partner is away and this request gave them something to come back for: new names in common or, failing that,
+ * a handful of names liked since they were last here. One email a day at most, whichever it is.
+ */
 async function tellMatches(env, meta, user, p, gained) {
   if (!gained.length || !p || !p.email || !p.email_ok || !mailOn(env)) return
   const t = now()
   if (t - p.updated_at < (meta.away ?? AWAY) || t - p.mail_at < MAIL_EVERY) return
   const theirs = parseSwipes(p.swipes)
-  const n = gained.filter(id => theirs[id] && isLike(theirs[id][0])).length
-  if (!n) return
+  let kind = 'matches', n = gained.filter(id => theirs[id] && isLike(theirs[id][0])).length
+  if (!n) {
+    const mine = parseSwipes(user.swipes)
+    for (const id in mine) if (isLike(mine[id][0]) && mine[id][1] > p.updated_at && !theirs[id]) n++
+    if (n < LIKES_NEWS) return
+    kind = 'likes'
+  }
   // Whoever moves mail_at first sends; a second request racing this one finds it moved and stays quiet.
   const won = await env.DB.prepare('UPDATE users SET mail_at = ? WHERE id = ? AND mail_at = ?').bind(t, p.id, p.mail_at).run()
   if (won.meta.changes !== 1) return
-  meta.ctx.waitUntil(send(env, p.email, compose('matches', p.lang, { name: p.name, partner: user.name, count: n, link: appLink(meta, p.lang), off: offLink(meta, p) })))
+  meta.ctx.waitUntil(send(env, p.email, compose(kind, p.lang, { name: p.name, partner: user.name, count: n, link: appLink(meta, p.lang), off: offLink(meta, p) })))
 }
 
 async function sync(env, body, auth, meta) {
@@ -351,9 +365,8 @@ async function forget(env, body, auth) {
 /** "Go Premium": save what the device carries, start a Stripe Checkout for this person and hand back its address. */
 async function pay(env, body, auth, meta) {
   if (!payOn(env)) return { data: { ok: false, error: 'off' } }
-  // Premium belongs to an account: nobody is sent to pay before their address is proved. (Where the Worker cannot
-  // send the code there are no accounts, and the payment is open to anyone.)
-  if (mailOn(env) && !(auth.user && auth.user.email_ok)) return { data: { ok: false, error: 'account' } }
+  // Nobody is asked for an account before paying: the payment page asks for an address anyway, and that address
+  // becomes the person's account when the payment goes through (payCheck).
   let { user } = auth, token = null
   if (!user) ({ user, token } = await createUser(env, body))
   const saved = await save(env, user, { ops: cleanOps(body.ops, now()), prefs: body.prefs, final: body.final, name: cleanName(body.name), lang: cleanLang(body.lang) })
@@ -508,6 +521,37 @@ async function news(env, body, auth) {
   return { data: await snapshot(env, await getUser(env, user.id), body) }
 }
 
+/**
+ * "Tell me tomorrow", asked for at the day's limit: one email when the likes are back. Only an account (a proved
+ * address) can ask; `at` is the morning after on the person's own clock, kept within the next day and a half.
+ */
+async function remind(env, body, auth) {
+  const { user } = auth
+  if (!user) return { data: { ok: false, error: 'auth' }, status: 401 }
+  if (!mailOn(env)) return { data: { ok: false, error: 'off' } }
+  if (!user.email_ok) return { data: { ok: false, error: 'account' } }
+  const t = now()
+  const at = body.on === false ? 0 : Math.min(Math.max(Number.isFinite(body.at) ? Math.floor(body.at) : 0, t + 3600_000), t + 36 * 3600_000)
+  await env.DB.prepare('UPDATE users SET remind_at = ? WHERE id = ?').bind(at, user.id).run()
+  return { data: await snapshot(env, await getUser(env, user.id), body) }
+}
+
+/** The reminders that are due. Each is sent once: the time is cleared first, and whoever clears it sends. */
+async function sendReminders(env, base, t = now()) {
+  const due = (await env.DB.prepare('SELECT * FROM users WHERE remind_at > 0 AND remind_at <= ? LIMIT 40').bind(t).all()).results
+  let sent = 0
+  for (const u of due) {
+    const won = await env.DB.prepare('UPDATE users SET remind_at = 0 WHERE id = ? AND remind_at = ?').bind(u.id, u.remind_at).run()
+    if (won.meta.changes !== 1 || !u.email || !u.email_ok) continue
+    // Nothing to tell someone who is Premium by now (no limit), or who came back by themselves that morning.
+    const p = u.partner_id ? await getUser(env, u.partner_id) : null
+    if (u.plan === 'premium' || (p && p.plan === 'premium') || u.updated_at > u.remind_at - 6 * 3600_000) continue
+    const meta = { base }
+    if (await send(env, u.email, compose('remind', u.lang, { name: u.name, count: FREE_LIKES, link: appLink(meta, u.lang), off: offLink(meta, u) }))) sent++
+  }
+  return sent
+}
+
 /** "Sign out" on this device: its session ends; the list stays in the account. */
 async function logout(env, body, auth) {
   if (auth.hash) await env.DB.prepare('DELETE FROM sessions WHERE hash = ?').bind(auth.hash).run()
@@ -534,7 +578,7 @@ async function emailOff(env, body, auth) {
   const user = key ? await env.DB.prepare('SELECT * FROM users WHERE mail_key = ?').bind(key).first() : auth.user
   if (!user) return { data: { ok: false, error: key ? 'unknown' : 'auth' }, status: key ? 404 : 401 }
   await env.DB.batch([
-    env.DB.prepare('UPDATE users SET email = NULL, email_ok = 0, news_at = 0, updated_at = ? WHERE id = ?').bind(now(), user.id),
+    env.DB.prepare('UPDATE users SET email = NULL, email_ok = 0, news_at = 0, remind_at = 0, updated_at = ? WHERE id = ?').bind(now(), user.id),
     env.DB.prepare('DELETE FROM mail_tokens WHERE user_id = ?').bind(user.id),
   ])
   if (auth.user && auth.user.id === user.id) return { data: await snapshot(env, await getUser(env, user.id), body) }
@@ -654,7 +698,7 @@ const ROUTES = {
   '/api/poll': poll, '/api/poll/mine': pollMine, '/api/poll/close': pollClose, '/api/poll/get': pollGet, '/api/vote': vote,
   '/api/admin/login': adminLogin, '/api/admin/open': adminOpen, '/api/admin/out': adminOut, '/api/admin/stats': adminStats,
   '/api/pay': pay, '/api/pay/check': payCheck,
-  '/api/account': account, '/api/account/code': accountCode, '/api/logout': logout, '/api/news': news,
+  '/api/account': account, '/api/account/code': accountCode, '/api/logout': logout, '/api/news': news, '/api/remind': remind,
 }
 const PUBLIC = new Set([track, pollGet, vote, adminLogin, adminOpen, adminOut, adminStats]) // no person behind these: nothing to look up
 
@@ -678,6 +722,9 @@ export default {
       const copy = id ? await env.BACKUP.prepare('SELECT data FROM users_copy WHERE id = ?').bind(id).first() : null
       const sessions = id ? (await env.BACKUP.prepare('SELECT COUNT(*) AS n FROM sessions_copy WHERE user_id = ?').bind(id).first()).n : 0
       return reply({ ...done, copy: copy ? JSON.parse(copy.data) : null, sessions }, { cors })
+    }
+    if (env.DEV_ORIGIN && url.pathname === '/api/_remind') { // local development only: send the reminders as if it were `at`
+      return reply({ ok: true, sent: await sendReminders(env, env.DEV_ORIGIN, Number(url.searchParams.get('at')) || Date.now()) }, { cors })
     }
     if (env.DEV_ORIGIN && url.pathname === '/api/_outbox') return reply({ ok: true, mail: globalThis.__outbox || [] }, { cors })
     if (env.DEV_ORIGIN && url.pathname === '/api/_admin') { // who owns the panel, for the tests: in production it is set by hand
@@ -713,12 +760,14 @@ export default {
     }
   },
 
-  /** Every 20 minutes: refresh the backup copy and drop email links that have expired. */
+  /** Every 20 minutes: refresh the backup copy, drop email links that have expired and send the reminders that are due. */
   async scheduled(event, env, ctx) {
     ctx.waitUntil((async () => {
       try {
         await env.DB.prepare('DELETE FROM mail_tokens WHERE created_at < ?').bind(Date.now() - TOKEN_AGE).run()
         await adminSweep(env)
+        // On its own: a reminder that fails must not keep the backup from running.
+        if (mailOn(env)) await sendReminders(env, env.DEV_ORIGIN || SITE).catch(e => console.error('remind', e && e.stack ? e.stack : e))
         const r = await runBackup(env)
         if (!r.ok) console.error('backup', JSON.stringify(r))
       } catch (e) { console.error('backup', e && e.stack ? e.stack : e) }

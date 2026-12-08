@@ -18,7 +18,7 @@ type Answer = {
   state?: { swipes: Op[]; prefs: string; prefsAt: number; final?: string; finalAt?: number; name: string }
   own?: boolean; joined?: boolean; claimed?: boolean; confirmed?: boolean; host?: string
   mail?: boolean; email?: [string, 0 | 1] | null; news?: 0 | 1; poll?: Poll | null
-  plan?: string; pay?: boolean; url?: string
+  plan?: string; pay?: boolean; url?: string; remind?: number
 }
 /** The vote a couple opened for family and friends. `counts` and `voters` only come once there is something to show. */
 export type Poll = { code: string; names: [number, string][]; who: string[]; lang: string; counts?: Record<number, number>; total?: number; voters?: [string, number][] }
@@ -120,6 +120,7 @@ function take(data: Answer, sent: Op[], sentPrefsAt: number, sentFinalAt: number
     if (data.news !== undefined) patch.news = !!data.news
     if (data.plan !== undefined) patch.plan = data.plan === 'premium' ? 'premium' : 'free'
     if (data.pay !== undefined) patch.pay = !!data.pay
+    if (data.remind !== undefined) patch.remind = data.remind || 0
     if (data.state) {
       patch = { ...patch, ...mergeRemote({ ...s, dirty }, data.state.swipes) }
       if (data.state.prefsAt > s.prefsAt && data.state.prefs) {
@@ -301,11 +302,22 @@ export async function signOut(): Promise<void> {
   actions.reset()
   setStatus('idle')
 }
-/** Premium is bought from an account: without one (and with a way to make it), the account screen comes first. */
+/** Someone with no account yet, where one can be made: "tell me tomorrow" asks for it first. */
 export const needsAccount = (s: Pick<State, 'mail' | 'email'>) => s.mail && !(s.email && s.email[1])
 /**
- * Start the Premium payment: the server opens a Stripe Checkout for this person and answers with its address.
- * 'account' when the server wants an account first; null when it could not be started.
+ * "Tell me tomorrow": one email when the day's likes are back, at half past eight the next morning on this device's
+ * clock. 'account' when there is no proved address to write to.
+ */
+export async function setReminder(): Promise<'ok' | 'account' | 'network'> {
+  const day = new Date()
+  day.setHours(24, 0, 0, 0)
+  const data = await ask('/api/remind', { at: day.getTime() + 8.5 * 3600_000 })
+  return data.ok ? 'ok' : data.error === 'account' ? 'account' : 'network'
+}
+/**
+ * Start the Premium payment: the server opens a Stripe Checkout for this person and answers with its address. No
+ * account is needed first: the address given on the payment page becomes the account. 'account' is what an older
+ * server answered when it wanted one; null when the payment could not be started.
  */
 export async function startCheckout(): Promise<string | 'account' | null> {
   const data = await ask('/api/pay')

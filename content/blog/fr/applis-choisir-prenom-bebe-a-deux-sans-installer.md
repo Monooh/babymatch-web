@@ -36,7 +36,7 @@ Pour comparer vos choix, l’un envoie à l’autre un lien d’invitation. Dès
 
 ::stats +9 500 = prénoms avec sens et origine | 15 = « j’aime » par jour dans la version gratuite | 9,99 € = une seule fois pour lever la limite
 
-> **À savoir.** La version gratuite donne 15 « j’aime » et 1 superlike par jour. Lever cette limite coûte 9,99 € une seule fois, sans abonnement, et vaut pour vous deux. Dire non à un prénom n’est jamais limité.
+> **À savoir.** La version gratuite donne 15 « j’aime » et 1 superlike par jour. Lever cette limite coûte 9,99 € une seule fois, sans abonnement, et vaut pour vous deux (jusqu’au 31 décembre 2026, prix de lancement de 4,99 €). Dire non à un prénom n’est jamais limité.
 
 ## Baby Name Together : l’autre option avec une version web
 

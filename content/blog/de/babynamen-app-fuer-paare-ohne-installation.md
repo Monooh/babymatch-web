@@ -36,7 +36,7 @@ Zum Vergleichen schickt einer dem anderen einen Einladungslink. Ab da sind die b
 
 ::stats über 9.500 = Namen mit Bedeutung und Herkunft | 15 = Likes pro Tag in der kostenlosen Version | 9,99 € = einmalig, um das Limit aufzuheben
 
-> **Gut zu wissen.** Die kostenlose Version hat 15 Likes und 1 Superlike pro Tag. Das Limit aufzuheben kostet einmalig 9,99 €, ohne Abo, und gilt für euch beide. Nein zu einem Namen sagen könnt ihr immer ohne Limit.
+> **Gut zu wissen.** Die kostenlose Version hat 15 Likes und 1 Superlike pro Tag. Das Limit aufzuheben kostet einmalig 9,99 €, ohne Abo, und gilt für euch beide (bis zum 31. Dezember 2026 gilt ein Einführungspreis von 4,99 €). Nein zu einem Namen sagen könnt ihr immer ohne Limit.
 
 ## Baby Name Together: die andere Option mit Webversion
 

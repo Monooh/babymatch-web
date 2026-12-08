@@ -1,7 +1,8 @@
 'use client'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { getState, useStore } from '@/lib/store'
-import { enterCode, requestCode, setNews, signOut, startCheckout, track } from '@/lib/sync'
+import { enterCode, requestCode, setNews, setReminder, signOut, startCheckout, track } from '@/lib/sync'
+import { money, priceNow } from '@/lib/price'
 import { askWall } from '@/lib/premium'
 import { t } from '@/lib/t'
 import { IconCheck, IconHeart, IconMail, IconX } from '../Icons'
@@ -9,12 +10,14 @@ import type { Ctx } from './types'
 
 /**
  * The account: one screen to create it and to come back to it. An email address, a six-digit code sent there, no
- * password. It comes up by itself once, at the third like (`ask`), from the menu at any time, and on the way to
- * Premium (`pay`): with the address proved, the person goes straight on to the payment page. The picture at the top is
- * the person's own list: the names they have just liked, as the cards they swiped.
+ * password. It comes up by itself once, at the third like (`ask`), from the menu at any time, and from "tell me
+ * tomorrow" at the day's limit (`remind`): with the address proved, the reminder is booked. (`pay` is the old way to
+ * Premium, kept for a server that still asks for an account first.) The picture at the top is the person's own list:
+ * the names they have just liked, as the cards they swiped.
  */
-export function AccountScreen({ ctx, ask, pay = false, onClose }: { ctx: Ctx; ask: boolean; pay?: boolean; onClose: () => void }) {
-  const { d, c, hrefs } = ctx
+export function AccountScreen({ ctx, ask, pay = false, remind = false, onClose }: { ctx: Ctx; ask: boolean; pay?: boolean; remind?: boolean; onClose: () => void }) {
+  const { d, c, hrefs, lang } = ctx
+  const buyLabel = t(d.premium.buy, { price: money(priceNow(), lang) })
   const A = d.account
   const s = useStore()
   const [step, setStep] = useState<'email' | 'code' | 'pay' | 'done'>('email')
@@ -48,6 +51,7 @@ export function AccountScreen({ ctx, ask, pay = false, onClose }: { ctx: Ctx; as
     const r = await enterCode(email, value)
     if (r !== 'ok') { setSt(r); setCode(''); codeRef.current?.focus(); return }
     track('account_done'); if (news) track('news_yes')
+    if (remind && getState().plan !== 'premium' && (await setReminder()) === 'ok') track('remind_on')
     // On the way to Premium: straight on to the payment, unless the account that has just been opened already has it.
     if (pay && getState().plan !== 'premium') { setStep('pay'); void toPay() } else { setStep('done'); setSt('idle') }
   }
@@ -88,13 +92,13 @@ export function AccountScreen({ ctx, ask, pay = false, onClose }: { ctx: Ctx; as
               <div><dt>{A.plan}</dt><dd>{s.plan === 'premium' ? A.premium : A.free}</dd></div>
             </dl>
             <label className="acct-check"><input type="checkbox" checked={s.news} onChange={e => void setNews(e.target.checked)} /><span>{A.newsRow}</span></label>
-            {s.pay && s.plan !== 'premium' ? <button type="button" className="btn btn--primary btn--wide" onClick={() => { onClose(); askWall('open') }}>{d.premium.buy}</button> : null}
+            {s.pay && s.plan !== 'premium' ? <button type="button" className="btn btn--primary btn--wide" onClick={() => { onClose(); askWall('open') }}>{buyLabel}</button> : null}
             <button type="button" className="btn btn--wide" onClick={() => { if (window.confirm(A.outConfirm)) { void signOut(); onClose() } }}>{A.out}</button>
           </>
         ) : step === 'done' ? (
           <>
             <h2 id="acct-h">{A.doneH}</h2>
-            <p>{t(A.doneP, { email: address || email })}{pay && s.plan === 'premium' ? ' ' + A.already : ''}</p>
+            <p>{t(remind && s.remind ? A.remindDone : A.doneP, { email: address || email })}{pay && s.plan === 'premium' ? ' ' + A.already : ''}</p>
             <button type="button" className="btn btn--primary btn--wide" autoFocus onClick={onClose}>{A.doneGo}</button>
           </>
         ) : step === 'pay' ? (
@@ -103,7 +107,7 @@ export function AccountScreen({ ctx, ask, pay = false, onClose }: { ctx: Ctx; as
             {busy ? <div className="spinner keep-motion" aria-hidden="true" /> : (
               <>
                 <p role="alert">{d.premium.error}</p>
-                <button type="button" className="btn btn--primary btn--wide" onClick={() => void toPay()}>{d.premium.buy}</button>
+                <button type="button" className="btn btn--primary btn--wide" onClick={() => void toPay()}>{buyLabel}</button>
               </>
             )}
           </>
@@ -121,14 +125,14 @@ export function AccountScreen({ ctx, ask, pay = false, onClose }: { ctx: Ctx; as
           </>
         ) : (
           <>
-            <h2 id="acct-h">{pay ? A.payH : ask ? A.saveH : A.openH}</h2>
+            <h2 id="acct-h">{pay ? A.payH : remind ? A.remindH : ask ? A.saveH : A.openH}</h2>
             <form className="acct-form" onSubmit={e => { e.preventDefault(); if (!busy) void send() }}>
               <input className="input" type="email" name="email" autoComplete="email" inputMode="email" maxLength={120} required aria-label={d.menu.mailLabel} placeholder={d.menu.mailPh}
                 value={email} onChange={e => { setEmail(e.target.value); if (!busy) setSt('idle') }} />
               <button type="submit" className="btn btn--primary btn--wide" disabled={busy}><IconMail size={20} />{busy ? A.busy : A.go}</button>
               <label className="acct-check"><input type="checkbox" name="news" checked={news} onChange={e => setNewsBox(e.target.checked)} /><span>{A.news}</span></label>
             </form>
-            {error ? <p role="alert">{error}</p> : <p className="muted acct-hint">{pay ? A.payHint : A.hint}</p>}
+            {error ? <p role="alert">{error}</p> : <p className="muted acct-hint">{pay ? A.payHint : remind ? A.remindHint : A.hint}</p>}
             {ask ? <button type="button" className="link" onClick={onClose}>{A.later}</button> : null}
           </>
         )}

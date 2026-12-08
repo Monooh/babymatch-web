@@ -744,3 +744,17 @@ h2.h-sm { margin-bottom: var(--space-xl); }
   .sheet-panel, .overlay { animation: none; }
   .btn:hover, .key:hover, .tile:hover, .opt:hover { translate: 0 0; }
 }
+
+/* The day's limit: the offer first, then the two free ways on. */
+.wall-offer { display: grid; gap: var(--space-md); }
+.wall-free { gap: var(--space-sm); padding: var(--space-md); }
+.wall-free h3 { font-size: var(--text-lg); }
+.wall-note { display: flex; align-items: flex-start; gap: var(--space-xs); }
+.wall-note svg { flex: none; margin-top: 0.2em; color: var(--color-accent-2); }
+.wall-later { justify-self: center; min-height: 44px; border: 0; background: none; color: var(--color-ink-2); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+
+/* A name's page: "I like <name>" and what it does, one under the other. */
+.hero-actions--like { flex-direction: column; align-items: stretch; gap: var(--space-sm); }
+.hero-actions--like .btn { flex: none; }
+@media (min-width: 700px) { .hero-actions--like .btn { align-self: flex-start; } }
+.hero-actions--like .muted { font-size: var(--text-sm); max-width: 34rem; margin: 0; }

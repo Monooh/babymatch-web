@@ -36,7 +36,7 @@ Para comparar as listas, um envia ao outro um link de convite. A partir daí as 
 
 ::stats +9.500 = nomes com significado e origem | 15 = curtidas por dia no plano gratuito | 9,99 € = uma vez só para tirar o limite
 
-> **O que é bom saber.** O plano gratuito tem 15 curtidas e 1 superlike por dia. Tirar esse limite custa 9,99 € uma vez só, sem assinatura, e vale para os dois. Pular um nome nunca tem limite.
+> **O que é bom saber.** O plano gratuito tem 15 curtidas e 1 superlike por dia. Tirar esse limite custa 9,99 € uma vez só, sem assinatura, e vale para os dois (até 31 de dezembro de 2026, preço de lançamento de 4,99 €). Pular um nome nunca tem limite.
 
 ## Baby Name Together: o outro com versão web
 

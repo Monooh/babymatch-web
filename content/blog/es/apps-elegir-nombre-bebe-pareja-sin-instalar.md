@@ -35,7 +35,7 @@ Para compararos, uno envía al otro un enlace de invitación. Desde ese momento 
 
 ::stats +9.500 = nombres con significado y origen | 15 = «me gusta» al día en el plan gratuito | 9,99 € = una sola vez para quitar el límite
 
-> **Lo que hay que saber.** El plan gratuito tiene 15 «me gusta» y 1 superlike al día. Quitar ese límite cuesta 9,99 € una sola vez, sin suscripción, y vale para los dos. Decir que no a un nombre nunca tiene límite.
+> **Lo que hay que saber.** El plan gratuito tiene 15 «me gusta» y 1 superlike al día. Quitar ese límite cuesta 9,99 € una sola vez, sin suscripción, y vale para los dos (hasta el 31 de diciembre de 2026, precio de lanzamiento de 4,99 €). Decir que no a un nombre nunca tiene límite.
 
 ## Baby Name Together: la otra que tiene versión web
 

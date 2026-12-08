@@ -6,7 +6,7 @@
 // of a person leaves this file. The sales are counted the same way: how many, when and in which language, never who.
 
 import { mailOn, compose, send } from './mail.js'
-import { payOn, PRICE_CENTS, CURRENCY } from './pay.js'
+import { payOn, priceNow, CURRENCY } from './pay.js'
 
 const LINK_AGE = 20 * 60_000
 const SESSION_AGE = 60 * 86400_000
@@ -146,7 +146,7 @@ export async function adminStats(env, body, auth, meta) {
     couples: { couples, withMatch, matches },
     // `on` is false where the Worker has no Stripe key: the app then has no limits and never mentions paying.
     sales: {
-      on: payOn(env), price: PRICE_CENTS, currency: CURRENCY, ...(sales[0] || {}),
+      on: payOn(env), price: priceNow(), currency: CURRENCY, ...(sales[0] || {}),
       byDay: soldBy.map(r => [r.day, r.n]), startedByDay: startedBy.map(r => [r.day, r.n]), langs: soldLang.map(r => [r.lang, r.n]),
       last: lastSales.map(r => ({ at: r.at, lang: r.lang, days: Math.max(0, Math.floor((r.at - r.first) / DAY)) })),
     },

@@ -5,6 +5,11 @@
 // time the app asks, the Worker reads that session from Stripe and believes only what Stripe says about it.
 
 export const PRICE_CENTS = 999
+// The launch price, charged until the end of 2026 in Spain (the last second of 31 December, Madrid time). The app
+// shows the same two figures from src/lib/price.ts: change them together.
+export const LAUNCH_CENTS = 499
+export const LAUNCH_END = Date.UTC(2026, 11, 31, 23, 0, 0)
+export const priceNow = (at = Date.now()) => (at < LAUNCH_END ? LAUNCH_CENTS : PRICE_CENTS)
 export const CURRENCY = 'eur'
 const STRIPE = 'https://api.stripe.com/v1'
 const LANGS = new Set(['es', 'en', 'fr', 'de', 'it', 'pt'])
@@ -40,7 +45,7 @@ export async function checkout(env, user, { lang, back }) {
     mode: 'payment',
     'line_items[0][quantity]': '1',
     'line_items[0][price_data][currency]': CURRENCY,
-    'line_items[0][price_data][unit_amount]': String(PRICE_CENTS),
+    'line_items[0][price_data][unit_amount]': String(priceNow()),
     'line_items[0][price_data][product_data][name]': 'BabyMatch Premium',
     client_reference_id: user.id,
     'metadata[user]': user.id,
@@ -71,7 +76,7 @@ export async function paid(env, user, ref) {
   const s = await res.json().catch(() => null)
   if (!res.ok || !s) return { paid: false }
   // The session is one this Worker created (its id was kept on the person, and it carries their id twice), so the price
-  // is ours. Stripe may show and charge it in the buyer's own currency (9.50 CHF for 9.99 EUR), so the currency and the
+  // is ours. Stripe may show and charge it in the buyer's own currency (francs for euros), so the currency and the
   // amount of the session are not compared with ours.
   const ok = s.mode === 'payment' && s.payment_status === 'paid' && s.client_reference_id === user.id && !!s.metadata && s.metadata.user === user.id
   return { paid: ok, email: ok && s.customer_details && typeof s.customer_details.email === 'string' ? s.customer_details.email : null }

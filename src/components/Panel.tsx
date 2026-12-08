@@ -194,6 +194,7 @@ export function Panel() {
     ['Llegan al límite del día', e('limit_hit'), 'veces'], ['Ven la oferta de Premium', e('premium_seen'), 'veces; también se abre desde el menú'],
     ['Pulsan el botón de comprar', e('premium_start'), `veces; ${pct(e('premium_start'), e('premium_seen'))} de las veces que se ve la oferta`],
     ['Abren la página de pago', startedNow, 'personas'], ['Pagan', soldNow, `${pct(soldNow, startedNow)} de quienes abren la página de pago`],
+    ['Envían la invitación desde el límite', e('wall_invite'), 'veces; les da otros tantos «me gusta» ese día'], ['Piden el aviso de mañana', e('remind_on'), 'veces'],
   ]
   const payFunnel: Row[] = paySteps.map(([label, value, note]) => ({ label, value, note }))
   const waitDays = sales?.wait ? sales.wait / 86400_000 : null

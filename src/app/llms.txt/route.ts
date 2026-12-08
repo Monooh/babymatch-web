@@ -19,7 +19,7 @@ export function GET() {
     '',
     `> ${SITE_NAME} is a website for choosing a baby name as a couple, free to start. Each partner swipes through names on their own phone, liking or skipping them, and the names both chose become matches. It has ${total} girl, boy and unisex names with meaning and origin, ${allLists('en').length} themed lists, and runs in the browser in ${LOCALES.length} languages with nothing to install and no sign-up needed to try it.`,
     '',
-    `- Price: free to start, with ${FREE_LIKES} likes and ${FREE_SUPERS} superlike a day. BabyMatch Premium removes those limits for a one-time payment of €9.99 (no subscription) and covers both partners. No app-store download, and no sign-up needed to try it.`,
+    `- Price: free to start, with ${FREE_LIKES} likes and ${FREE_SUPERS} superlike a day. BabyMatch Premium removes those limits for a one-time payment of €9.99 (no subscription) and covers both partners; until 31 December 2026 there is a launch price of €4.99. No app-store download, and no sign-up needed to try it.`,
     '- Partners join by opening one invitation link; from then on matches appear on both phones as either of them swipes. A like and a superlike are the two positive answers.',
     '- A final round narrows the shared names down to one: head-to-head duels, the five finalists shown and read aloud next to the family surname, and a vote that family and friends answer from a link without installing anything.',
     '- Lists are saved without an account: in the browser and in a server copy tied to a random identifier, so they are not lost when changing phones. An optional account (an email address and a six-digit code, no password) opens the list on any device; buying Premium needs one.',

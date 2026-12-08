@@ -36,7 +36,7 @@ To compare, one of you sends the other an invitation link. From then on your two
 
 ::stats 9,500+ = names with meaning and origin | 15 = likes a day on the free plan | €9.99 = paid once to remove the limit
 
-> **What you need to know.** The free plan has 15 likes and 1 superlike a day. Removing that limit costs €9.99 once, with no subscription, and covers both of you. Skipping a name never has a limit.
+> **What you need to know.** The free plan has 15 likes and 1 superlike a day. Removing that limit costs €9.99 once, with no subscription, and covers both of you (until 31 December 2026 there is a launch price of €4.99). Skipping a name never has a limit.
 
 ## Baby Name Together: the other one with a web version
 

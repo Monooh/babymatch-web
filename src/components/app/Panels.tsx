@@ -170,7 +170,7 @@ export function ShareRow({ ctx, link, message, onShared, whatsapp }: { ctx: Ctx;
  * One link, sent once: the partner opens it and from then on both lists are compared on the server as they change.
  * `title` and `text` replace the heading where the panel is shown by itself (the sheet that asks for it while swiping).
  */
-export function InvitePanel({ ctx, title, text }: { ctx: Ctx; title?: string; text?: string }) {
+export function InvitePanel({ ctx, title, text, onShared }: { ctx: Ctx; title?: string; text?: string; onShared?: () => void }) {
   const { d, hrefs } = ctx
   const M = d.matches
   const s = useStore()
@@ -190,7 +190,7 @@ export function InvitePanel({ ctx, title, text }: { ctx: Ctx; title?: string; te
       {link ? (
         <>
           <strong>{M.linkReady}</strong>
-          <ShareRow ctx={ctx} whatsapp link={link} message={me ? t(M.shareText, { name: me }) : M.shareTextAnon} onShared={() => track('invite_shared')} />
+          <ShareRow ctx={ctx} whatsapp link={link} message={me ? t(M.shareText, { name: me }) : M.shareTextAnon} onShared={() => { track('invite_shared'); onShared?.() }} />
           <p role="status">{M.linkWait}</p>
         </>
       ) : (

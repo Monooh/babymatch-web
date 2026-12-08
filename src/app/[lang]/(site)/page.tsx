@@ -1,3 +1,4 @@
+import { priceNow } from '@/lib/price'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { HREFLANG, LOCALES, SITE_NAME, SITE_URL, isLocale, paths, LOCALE_CULTURES, type Locale } from '@/i18n/config'
@@ -78,7 +79,7 @@ export default async function Home({ params }: Props) {
     description: t(d.meta.homeDesc, { count: nf(total) }), isAccessibleForFree: true,
     screenshot: (['swipe', 'match', 'lists'] as Shot[]).map(x => SITE_URL + shotSrc(l, x)),
     // Free to start (a daily limit of likes); Premium is one payment that lifts it.
-    offers: [{ '@type': 'Offer', name: 'Free', price: '0', priceCurrency: 'EUR' }, { '@type': 'Offer', name: 'Premium', price: '9.99', priceCurrency: 'EUR' }],
+    offers: [{ '@type': 'Offer', name: 'Free', price: '0', priceCurrency: 'EUR' }, { '@type': 'Offer', name: 'Premium', price: (priceNow() / 100).toFixed(2), priceCurrency: 'EUR' }],
   }
   const faqVars = { count: nf(total), lists: nf(lists.length), langs: LOCALES.length, cultures: nf(cultures.length), likes: FREE_LIKES, supers: FREE_SUPERS }
   const faq = d.home.faq.map(([q, a]) => [q, t(a, faqVars)] as [string, string])

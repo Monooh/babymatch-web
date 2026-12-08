@@ -1,3 +1,4 @@
+import { IconHeart } from '@/components/Icons'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { HREFLANG, LOCALES, SEGMENTS, isLocale, paths, type Locale } from '@/i18n/config'
@@ -186,8 +187,9 @@ export default async function SlugPage({ params }: Props) {
               <div>
                 <h1>{n.name}</h1>
                 <p className="lead">{lead}{cultures ? ' ' + t(d.name.usedIn, { cultures }) : ''}</p>
-                <div className="hero-actions">
-                  <a className="btn btn--primary" href={`${paths.app(l)}?n=${n.slug}`}>{d.common.startSwiping}</a>
+                <div className="hero-actions hero-actions--like">
+                  <a className="btn btn--primary" href={`${paths.app(l)}?n=${n.slug}&like=1`}><IconHeart size={20} />{t(d.name.likeCta, { name: n.name })}</a>
+                  <p className="muted">{d.name.likeNote}</p>
                 </div>
               </div>
               <aside className="sheet" aria-labelledby="h-facts">
@@ -376,7 +378,7 @@ export default async function SlugPage({ params }: Props) {
                 <h2>{t(d.name.ctaH2, { name: n.name })}</h2>
                 <p>{d.name.ctaP}</p>
               </div>
-              <a className="btn" href={`${paths.app(l)}?n=${n.slug}`}>{d.common.startSwiping}</a>
+              <a className="btn" href={`${paths.app(l)}?n=${n.slug}&like=1`}><IconHeart size={20} />{t(d.name.likeCta, { name: n.name })}</a>
             </div>
           </div>
         </section>

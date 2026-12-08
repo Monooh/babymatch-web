@@ -43,13 +43,15 @@ export function BabyApp(props: AppProps) {
   const [takenBy, setTakenBy] = useState('')
   const [showBackup, setShowBackup] = useState(false)
   const [wall, setWall] = useState<Wall | null>(null)                 // the Premium offer, and why it came up
-  const [account, setAccount] = useState<'ask' | 'open' | 'pay' | null>(null) // the account screen: it came up by itself, from the menu, or on the way to pay
+  const [account, setAccount] = useState<'ask' | 'open' | 'pay' | 'remind' | null>(null) // the account screen: it came up by itself, from the menu, on the way to pay, or for "tell me tomorrow"
   const [paid, setPaid] = useState<'wait' | 'yes' | 'no' | null>(null) // back from the payment page
   const [inviteAsk, setInviteAsk] = useState(false)                    // "send this to your partner", once, while swiping
   const [mounted, setMounted] = useState(false)
   const restoring = useRestoring()
   const seed = useRef(1)
   const firstSlug = useRef<string | null>(null)
+  const likeFirst = useRef(false)                                      // arrived from "I like <name>" on that name's page
+  const [saved, setSaved] = useState<string | null>(null)              // …and the name is on the list now
 
   // Names for this language, fetched once.
   useEffect(() => {
@@ -69,6 +71,7 @@ export function BabyApp(props: AppProps) {
     const list = url.searchParams.get('list')
     if (list && props.lists.some(x => x.key === list)) setState({ list })
     firstSlug.current = url.searchParams.get('n')
+    likeFirst.current = !!firstSlug.current && url.searchParams.get('like') === '1'
     const mine = getState()
     const joinLink = url.hash.match(/^#j=([a-z0-9]{6,20})(?:&n=([^&]*))?$/)
     const keyLink = url.hash.match(/^#k=([\w-]{20,})$/)
@@ -123,10 +126,23 @@ export function BabyApp(props: AppProps) {
   }, [])
 
   const byId = useMemo(() => new Map((names || []).map(n => [n.id, n])), [names])
+
+  // "I like <name>" on a name's page is a like: the name goes onto the list before anything is asked. Not when the
+  // person has already answered it, or has no likes left today (then it is simply the first card).
+  useEffect(() => {
+    if (!mounted || !names || !likeFirst.current) return
+    likeFirst.current = false
+    const n = names.find(x => x.slug === firstSlug.current)
+    const st = getState()
+    if (!n || st.likes[n.id] || st.nopes[n.id] || !limitsOf(st).canLike) return
+    actions.like(n.id)
+    track('first_like', true)
+    setSaved(n.name)
+  }, [mounted, names])
   const ctx: Ctx | null = names ? { ...props, names, byId } : null
 
   // The deck is rebuilt when taste changes, never on a single swipe (that would reshuffle under the user's thumb).
-  const deckKey = JSON.stringify([s.filters, s.list, s.quiz, s.partner?.at, Object.keys(s.nopes).length === 0])
+  const deckKey = JSON.stringify([s.filters, s.list, s.quiz, s.partner?.at, Object.keys(s.nopes).length === 0, saved])
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const deck = useMemo(() => (names && mounted ? buildDeck(names, s, seed.current, firstSlug.current) : []), [names, mounted, deckKey])
   const [prog, setProg] = useState<{ deck: N[]; pos: number; hist: number[] }>({ deck, pos: 0, hist: [] })
@@ -319,7 +335,7 @@ export function BabyApp(props: AppProps) {
       </div>
     )
   } else if (needsQuiz) {
-    body = <Quiz ctx={ctx} onDone={() => { setRedoQuiz(false); setTab('swipe') }} />
+    body = <Quiz ctx={ctx} saved={redoQuiz ? null : saved} onDone={() => { setRedoQuiz(false); setTab('swipe') }} />
   } else if (tab === 'swipe') {
     body = (
       <div className="swipe">
@@ -409,7 +425,7 @@ export function BabyApp(props: AppProps) {
       {showFilters && ctx ? <FiltersSheet ctx={ctx} onClose={() => setShowFilters(false)} /> : null}
       {showBackup && ctx ? <BackupSheet ctx={ctx} onClose={() => setShowBackup(false)} /> : null}
       {showFinal && ctx ? <FinalSheet ctx={ctx} onClose={() => setShowFinal(false)} /> : null}
-      {account && ctx ? <AccountScreen ctx={ctx} ask={account === 'ask'} pay={account === 'pay'} onClose={() => setAccount(null)} /> : null}
+      {account && ctx ? <AccountScreen ctx={ctx} ask={account === 'ask'} pay={account === 'pay'} remind={account === 'remind'} onClose={() => setAccount(null)} /> : null}
       {inviteAsk && ctx ? (
         <div className="sheet-back" onClick={e => { if (e.target === e.currentTarget) setInviteAsk(false) }}>
           <div className="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="invite-h">
@@ -421,7 +437,7 @@ export function BabyApp(props: AppProps) {
           </div>
         </div>
       ) : null}
-      {wall && ctx ? <PremiumSheet ctx={ctx} why={wall} onClose={() => setWall(null)} onAccount={() => { setWall(null); setAccount('pay') }} /> : null}
+      {wall && ctx ? <PremiumSheet ctx={ctx} why={wall} onClose={() => setWall(null)} onAccount={() => { setWall(null); setAccount('pay') }} onRemind={() => { setWall(null); setAccount('remind') }} /> : null}
 
       {paid ? (
         <div className="overlay" role="dialog" aria-modal="true" aria-labelledby="paid-h">

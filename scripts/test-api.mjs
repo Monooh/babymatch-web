@@ -266,15 +266,12 @@ if (/localhost|127\.0\.0\.1/.test(BASE)) {
     const aId = r.id
     r = await a.call('/api/pay/check', {})
     ok(r.ok && r.plan === 'free', 'asking without having paid changes nothing', r.plan)
+    // No account is asked for first: the payment page takes the address.
     r = await a.call('/api/pay', { lang: 'es' })
-    ok(r.ok === false && r.error === 'account' && !r.url, 'nobody is sent to pay without an account', r)
+    ok(r.ok && typeof r.url === 'string' && /\/es\/app#paid$/.test(r.url) && r.plan === 'free' && r.email === null, 'someone without an account is sent to the payment page', [r.url, r.email])
     const fresh = device()
     r = await fresh.call('/api/pay', { ops: [[102, 1, Date.now()]], lang: 'es' })
-    ok(r.ok === false && r.error === 'account' && !fresh.token, 'nor a device the server has never seen, and nothing is made for it', r)
-    r = await signUp(a, `paga${Date.now()}@example.test`)
-    ok(r.ok && r.id === aId && r.email && r.email[1] === 1, 'with the account made…', r.email)
-    r = await a.call('/api/pay', { lang: 'es' })
-    ok(r.ok && typeof r.url === 'string' && /\/es\/app#paid$/.test(r.url) && r.plan === 'free', 'starting the payment gives the address of the payment page', r.url)
+    ok(r.ok && typeof r.url === 'string' && !!fresh.token, 'and so is a device the server has never seen: a person is made for it', r)
     r = await a.call('/api/pay/check', {})
     ok(r.plan === 'free', 'a payment that was started but not made is not Premium', r.plan)
     r = await a.call('/api/invite', {})
@@ -293,6 +290,51 @@ if (/localhost|127\.0\.0\.1/.test(BASE)) {
     ok(r.plan === 'free', 'leaving the couple, the one who did not pay is free again', r.plan)
     r = await a.call('/api/sync', {})
     ok(r.plan === 'premium', 'and the one who paid keeps Premium', r.plan)
+  }
+
+  // 20b2. "Tell me tomorrow": only an account can ask, it is sent once when due, and never to someone Premium.
+  {
+    const a = device(), to = `aviso${Date.now()}@example.test`
+    r = await a.call('/api/sync', { ops: [[111, 1, Date.now()]], lang: 'es' })
+    r = await a.call('/api/remind', { at: Date.now() + 9 * 3600_000 })
+    ok(r.ok === false && r.error === 'account', 'a reminder needs an address to write to', r)
+    await signUp(a, to)
+    r = await a.call('/api/remind', { at: Date.now() + 9 * 3600_000 })
+    ok(r.ok && r.remind > Date.now() + 8 * 3600_000 && r.remind < Date.now() + 10 * 3600_000, 'with an account, the reminder is booked for the time asked', r.remind)
+    r = await a.call('/api/remind', { at: Date.now() + 900 * 3600_000 })
+    ok(r.ok && r.remind < Date.now() + 37 * 3600_000, 'never further than a day and a half away', r.remind)
+    const due = r.remind
+    let sent = await fetch(`${BASE}/api/_remind?at=${Date.now()}`).then(res => res.json())
+    ok(sent.sent === 0 && !(await outbox()).some(x => x.to === to && /15 «me gusta»/.test(x.subject)), 'nothing is sent before its time')
+    sent = await fetch(`${BASE}/api/_remind?at=${due + 7 * 3600_000}`).then(res => res.json())
+    const m = (await outbox()).filter(x => x.to === to).pop()
+    ok(sent.sent === 1 && m && /15 «me gusta»/.test(m.subject) && /#u=[a-z0-9]{16,}/.test(m.text), 'when it is due, one email says the likes are back, with a way out', [sent, m && m.subject])
+    r = await a.call('/api/sync', {})
+    ok(r.remind === 0, 'and the reminder is spent', r.remind)
+    sent = await fetch(`${BASE}/api/_remind?at=${due + 8 * 3600_000}`).then(res => res.json())
+    ok(sent.sent === 0, 'it is not sent twice', sent)
+  }
+
+  // 20b3. The partner is away and the other one likes a handful of names: one email says so, when there is no match to tell.
+  {
+    const a = device(), b = device(), to = `pareja${Date.now()}@example.test`
+    await a.call('/api/sync', { ops: [[121, 1, T]], name: 'Alba', lang: 'es' })
+    await signUp(a, to)
+    r = await a.call('/api/invite', {})
+    await b.call('/api/join', { code: r.invite, name: 'Bea', lang: 'es', ops: [[122, 1, T]] })
+    await new Promise(res => setTimeout(res, 300))
+    const before = (await outbox()).filter(x => x.to === to).length
+    const t0 = Date.now()
+    await b.call('/api/sync', { ops: [[123, 1, t0 + 1], [124, 1, t0 + 2], [125, 1, t0 + 3], [126, 1, t0 + 4]] }, { headers: { 'X-Test-Away': '1' } })
+    await new Promise(res => setTimeout(res, 300))
+    ok((await outbox()).filter(x => x.to === to).length === before, 'four new likes are not worth an email', null)
+    await b.call('/api/sync', { ops: [[127, 1, t0 + 5]] }, { headers: { 'X-Test-Away': '1' } })
+    await new Promise(res => setTimeout(res, 300))
+    const m = (await outbox()).filter(x => x.to === to).pop()
+    ok((await outbox()).filter(x => x.to === to).length === before + 1 && m && /Bea tiene 5 nombres nuevos/.test(m.subject), 'the fifth is: the partner hears about them', m && m.subject)
+    await b.call('/api/sync', { ops: [[128, 1, t0 + 6], [129, 1, t0 + 7]] }, { headers: { 'X-Test-Away': '1' } })
+    await new Promise(res => setTimeout(res, 300))
+    ok((await outbox()).filter(x => x.to === to).length === before + 1, 'and only once a day', null)
   }
 
   // 20c. The account: an email and a six-digit code. One door for a new account and for coming back to it.
@@ -411,8 +453,9 @@ if (/localhost|127\.0\.0\.1/.test(BASE)) {
   ok(todayOf('visit') === seen, 'crawlers are not counted as visits', [seen, todayOf('visit')])
   ok(r.users && typeof r.users.total === 'number' && r.depth && Array.isArray(r.cohorts) && r.couples && !JSON.stringify(r).includes('@'), 'people come as totals only: no address, no list', Object.keys(r))
   const sl = r.sales || {}
-  ok(sl.on === true && sl.price === 999 && sl.currency === 'eur' && sl.sold >= 2 && sl.soldNow === sl.sold && sl.started >= sl.sold && sl.unpaid === sl.started - sl.sold
-    && sl.byDay.reduce((a, d) => a + d[1], 0) === sl.sold && sl.startedByDay.reduce((a, d) => a + d[1], 0) === sl.started && sl.langs.reduce((a, d) => a + d[1], 0) === sl.sold
+  ok(sl.on === true && (sl.price === 499 || sl.price === 999) && sl.currency === 'eur' && sl.sold >= 2 && sl.soldNow <= sl.sold && sl.started >= sl.sold && sl.unpaid === sl.started - sl.sold
+    // (a local database that has been tested on other weeks holds older sales too: the days only add up to the period's)
+    && sl.byDay.reduce((a, d) => a + d[1], 0) === sl.soldNow && sl.startedByDay.reduce((a, d) => a + d[1], 0) === sl.startedNow && sl.langs.reduce((a, d) => a + d[1], 0) === sl.sold
     && sl.last.length >= 2 && sl.last.every(x => x.at > 0 && x.days >= 0 && Object.keys(x).join() === 'at,lang,days'),
   'sales come as counts: paid sessions, payment pages opened, by day and by language, and nobody\'s name', sl)
   r = await device().call('/api/admin/stats', { days: 1 }, admin)

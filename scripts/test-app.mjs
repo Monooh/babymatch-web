@@ -164,7 +164,7 @@ let e = await until(async () => { const s = await state(E.page); return s.uid ==
 ok(e && Object.keys(e.likes).length === Object.keys(a.likes).length + 1 && e.partner?.name === 'Dani' && e.email?.[0] === mail,
   'the same email on a new phone opens the account: her list, her partner, and the name just liked there', e && { likes: Object.keys(e.likes).length, partner: e.partner?.name })
 
-// ── Premium is bought from an account: without one, the account screen comes first and leads on to the payment ──
+// ── Premium needs no account first: the offer leads straight on to the payment page, which asks for the address ──
 const F = await phone()
 await F.page.goto(`${APP}/${L}/app`, { waitUntil: 'networkidle2' })
 await skipQuiz(F.page)
@@ -173,16 +173,46 @@ await until(async () => (await state(F.page)).pay, 15000) // the menu offers Pre
 await F.page.click('.app-bar .icon-btn'); await sleep(200)
 await (await F.page.$$('.menu button'))[3].click()
 await F.page.waitForSelector('.sheet-panel .btn--primary')
-await F.page.click('.sheet-panel .btn--primary'); await sleep(400)
-ok(!!(await F.page.$('.acct-form .input')) && !(await F.page.$('.sheet-panel')) && !/#paid/.test(F.page.url()), 'asking for Premium without an account opens the account screen, not the payment')
-const payMail = `premium${Date.now()}@example.test`
-await F.page.type('.acct-form .input', payMail)
-await F.page.click('.acct-form .btn--primary')
-await F.page.waitForSelector('.acct-code')
-await F.page.type('.acct-code', await until(() => codeFor(payMail), 10000))
+ok(/4,99/.test(await text(F.page, '.sheet-panel .btn--primary')) && /9,99/.test(await text(F.page, '.sheet-panel .wall-offer .muted')) && !(await F.page.$('.wall-free')), 'the offer shows the launch price and the price after it; with likes left, no other way on is needed', await text(F.page, '.sheet-panel .wall-offer'))
+await F.page.click('.sheet-panel .btn--primary')
 // Locally the payment page is made up: its address is the app's own, with the mark Stripe would come back with.
 let f = await until(async () => { const st = await state(F.page); return st.payAt > 0 && /#paid$/.test(F.page.url()) ? st : null }, 20000)
-ok(f && f.email?.[0] === payMail && f.email?.[1] === 1 && f.plan === 'free', 'with the code, the account is made and the person goes straight on to pay', f && { email: f.email, payAt: f.payAt })
+ok(f && !f.email && f.plan === 'free' && !(await F.page.$('.acct-form')), 'asking for Premium without an account goes straight to the payment', f && { email: f.email, payAt: f.payAt })
+
+// ── the day's limit: the offer, and a free way on for someone with nobody joined yet ──
+const H = await phone()
+await H.page.goto(`${APP}/${L}/app`, { waitUntil: 'networkidle2' })
+await skipQuiz(H.page)
+await like(H.page, 1)
+await until(async () => (await state(H.page)).pay, 15000)
+await like(H.page, 14)
+let h = await state(H.page)
+ok(Object.keys(h.likes).length === 15 && !(await H.page.$('.sheet-panel')), 'fifteen likes go through on the free plan', Object.keys(h.likes).length)
+await H.page.click('.deck-actions .btn--primary'); await sleep(600)
+h = await state(H.page)
+ok(Object.keys(h.likes).length === 15 && !!(await H.page.$('.sheet-panel .wall-free')) && (await H.page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)) === 0, 'the sixteenth brings up the offer, with the invitation as a free way on', Object.keys(h.likes).length)
+await H.page.click('.wall-free .btn')
+await H.page.waitForSelector('.sheet-panel .panel .btn--primary')
+await H.page.click('.sheet-panel .panel .btn--primary')
+await H.page.waitForSelector('.sheet-panel .share-row .btn')
+await H.page.$$eval('.sheet-panel .share-row .btn', els => els[els.length - 1].click()); await sleep(500) // "copy the link"
+h = await state(H.page)
+ok(h.bonusAt > 0 && !!h.invite && /15/.test(await text(H.page, '#premium-h')), 'sending the invitation gives fifteen more likes that day', { bonusAt: h.bonusAt, invite: !!h.invite })
+await H.page.click('.sheet-panel .btn--primary'); await sleep(300)
+await like(H.page, 2)
+h = await state(H.page)
+ok(Object.keys(h.likes).length === 17 && !(await H.page.$('.sheet-panel')), 'and swiping goes on', Object.keys(h.likes).length)
+
+// ── "I like Julia" on the name's page of the site: the name is on the list before the opening questions ──
+if (L === 'es') {
+  const J = await phone()
+  await J.page.goto(`${APP}/es/app?n=julia&like=1`, { waitUntil: 'networkidle2' })
+  await J.page.waitForSelector('.welcome h1')
+  const jj = await until(async () => { const st = await state(J.page); return Object.keys(st.likes || {}).length === 1 ? st : null }, 10000)
+  ok(!!jj && /Julia/.test(await text(J.page, '.welcome h1')) && !/like=1/.test(J.page.url()), 'arriving from "I like Julia" puts Julia on the list and says so', await text(J.page, '.welcome h1'))
+  await skipQuiz(J.page)
+  ok((await text(J.page, '.card--top .card-name')) !== 'Julia' && /1/.test(await text(J.page, '.tabs .tab:nth-child(3) .badge')), 'and the first card is another name: Julia is already among the likes', await text(J.page, '.card--top .card-name'))
+}
 
 // ── nobody to compare with yet: at the sixth like the app asks, once, to send the invitation ──
 const G = await phone()
