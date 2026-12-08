@@ -5,6 +5,7 @@ date: 2026-12-07
 kind: guia
 hero: 19 sur 20 | prénoms de fille les plus donnés en Espagne depuis 2020 finissent par a
 ref: prueba-de-la-ultima-letra-nombre-bebe-y-apellido
+video: https://www.youtube.com/shorts/UwjboJOstQE
 ---
 
 **Le test de la dernière lettre permet de savoir si le prénom du bébé colle au nom de famille : si le prénom finit par la voyelle par laquelle commence le premier nom, les deux mots se fondent en un seul quand on les prononce. En espagnol, Hugo Ortiz se dit « Hugortiz », alors qu’on entend Hugo Martín en entier.**

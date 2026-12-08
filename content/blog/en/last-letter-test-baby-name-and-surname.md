@@ -5,6 +5,7 @@ date: 2026-12-07
 kind: guia
 hero: 19 of 20 | top girl names in Spain since 2020 end in a
 ref: prueba-de-la-ultima-letra-nombre-bebe-y-apellido
+video: https://www.youtube.com/shorts/UwjboJOstQE
 ---
 
 **The last-letter test tells you whether a baby name runs into the surname: if the first name ends in the same vowel the first surname starts with, the two words blend into one when you say them. In Spanish, Hugo Ortiz sounds like "Hugortiz", while Hugo Martín is heard in full.**

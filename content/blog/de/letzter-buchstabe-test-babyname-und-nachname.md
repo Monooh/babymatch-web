@@ -5,6 +5,7 @@ date: 2026-12-07
 kind: guia
 hero: 19 von 20 | der häufigsten Mädchennamen in Spanien seit 2020 enden auf a
 ref: prueba-de-la-ultima-letra-nombre-bebe-y-apellido
+video: https://www.youtube.com/shorts/UwjboJOstQE
 ---
 
 **Mit dem Test des letzten Buchstabens seht ihr, ob der Babyname mit dem Nachnamen verschmilzt: Endet der Vorname auf denselben Vokal, mit dem der erste Nachname beginnt, werden beim Sprechen zwei Wörter zu einem. Auf Spanisch klingt Hugo Ortiz wie „Hugortiz“, Hugo Martín dagegen hört man vollständig.**

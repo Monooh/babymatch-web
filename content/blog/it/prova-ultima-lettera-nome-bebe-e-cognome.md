@@ -5,6 +5,7 @@ date: 2026-12-07
 kind: guia
 hero: 19 su 20 | nomi femminili più dati in Spagna dal 2020 finiscono in a
 ref: prueba-de-la-ultima-letra-nombre-bebe-y-apellido
+video: https://www.youtube.com/shorts/UwjboJOstQE
 ---
 
 **La prova dell’ultima lettera serve a capire se il nome del bebè si attacca al cognome: se il nome finisce con la stessa vocale con cui inizia il primo cognome, pronunciandoli di seguito le due parole diventano una. In spagnolo Hugo Ortiz suona «Hugortiz», mentre Hugo Martín si sente per intero.**

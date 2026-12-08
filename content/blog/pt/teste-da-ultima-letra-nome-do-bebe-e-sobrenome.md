@@ -5,6 +5,7 @@ date: 2026-12-07
 kind: guia
 hero: 19 de 20 | nomes de menina mais dados na Espanha desde 2020 terminam em a
 ref: prueba-de-la-ultima-letra-nombre-bebe-y-apellido
+video: https://www.youtube.com/shorts/UwjboJOstQE
 ---
 
 **O teste da última letra serve para saber se o nome do bebê gruda no sobrenome: se o nome termina na mesma vogal com que começa o primeiro sobrenome, ao falar os dois em sequência as palavras viram uma só. Em espanhol, Hugo Ortiz soa como "Hugortiz", enquanto Hugo Martín se ouve inteiro.**

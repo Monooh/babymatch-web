@@ -4,6 +4,7 @@ description: Si el nombre acaba en la vocal con la que empieza el apellido, al d
 date: 2026-12-07
 kind: guia
 hero: 19 de 20 | nombres de niña más puestos desde 2020 acaban en a
+video: https://www.youtube.com/shorts/UwjboJOstQE
 ---
 
 **La prueba de la última letra sirve para saber si el nombre del bebé se pega al apellido: si el nombre acaba en la vocal con la que empieza el primer apellido, al decirlos seguidos las dos palabras se juntan en una. Hugo Ortiz suena «Hugortiz»; Hugo Martín se oye entero.**
