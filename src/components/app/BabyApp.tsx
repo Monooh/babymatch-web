@@ -443,7 +443,13 @@ export function BabyApp(props: AppProps) {
         <div className="overlay" role="dialog" aria-modal="true" aria-labelledby="paid-h">
           <h2 id="paid-h">{paid === 'yes' ? d.premium.paidH : paid === 'wait' ? d.premium.paidWait : d.premium.openH}</h2>
           {paid === 'wait' ? <div className="spinner keep-motion" aria-hidden="true" /> : <p className="lead">{paid === 'yes' ? d.premium.paidP + (s.email && s.email[1] ? ' ' + t(d.account.paidAs, { email: s.email[0] }) : '') : d.premium.paidNot}</p>}
-          {paid === 'wait' ? null : <div className="actions"><button type="button" className="btn btn--primary" autoFocus onClick={() => setPaid(null)}>{paid === 'yes' ? d.matches.keepSwiping : c.close}</button></div>}
+          {paid === 'wait' ? null : <div className="actions"><button type="button" className="btn btn--primary" autoFocus onClick={() => {
+            // Whoever is Premium has an account: the address given when paying made it. Where it could not (it is
+            // another account's address already), the account screen comes next, so Premium is not left on one phone.
+            const bare = paid === 'yes' && s.mail && !(s.email && s.email[1])
+            setPaid(null)
+            if (bare) setAccount('open')
+          }}>{paid === 'yes' ? d.matches.keepSwiping : c.close}</button></div>}
         </div>
       ) : null}
 
