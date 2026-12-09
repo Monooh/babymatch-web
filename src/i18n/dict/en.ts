@@ -170,6 +170,11 @@ const en = {
     source: 'Source',
     secondary: 'Provisional figures reported by the press; the registry has not yet published the full list.',
     isNew: 'New',
+    place: 'No. {rank}',
+    nowNote: 'The number is its place in the {source} ranking, births in {dataYear}.',
+    azH2: 'All the names, A to Z',
+    figuresH2: 'The list in figures',
+    up: 'Up {n} {n|place|places}', down: 'Down {n} {n|place|places}',
   },
   namesHub: {
     h1: 'Baby names, A to Z',

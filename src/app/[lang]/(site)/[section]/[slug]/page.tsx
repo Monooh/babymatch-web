@@ -3,21 +3,21 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { HREFLANG, LOCALES, SEGMENTS, isLocale, paths, type Locale } from '@/i18n/config'
 import { getDict } from '@/i18n/dict'
-import { RANK_SOURCE, YEAR_NOW, countryName, cultureLabel, cultureListPhrase, genderAdj, rootAdj, tagLabel } from '@/i18n/taxonomy'
+import { RANK_SOURCE, countryName, cultureLabel, cultureListPhrase, genderAdj, rootAdj, tagLabel } from '@/i18n/taxonomy'
 import { allNames, getName, middleNames, namesByLetter, otherForms, siblingNames, similarNames } from '@/lib/names'
 import { statsFor, type NameStats } from '@/lib/stats'
 import { calendar, dayFromSlug, dayLabel, dayPages, daySlug, hasDayPage, monthCount, monthFromSlug, monthName, monthSlug, nameDays, namesOn, saintsOn } from '@/lib/saints'
-import { allLists, listBySlug, listByKey, listNames, listsForName, relatedLists } from '@/lib/lists'
-import { NEW_ENTRY, firstLetter, isFiction, nameLength, parseListKey, type Fame, type N } from '@/lib/model'
-import { famousNamed, fameExample, fameWeight, officialFor, ranksFor, type RankRow } from '@/lib/people'
+import { allLists, listBySlug, listByKey, listsForName } from '@/lib/lists'
+import { firstLetter, nameLength, type N } from '@/lib/model'
+import { famousNamed, ranksFor, type RankRow } from '@/lib/people'
 import { pageMeta, jsonLd, breadcrumbLd, abs } from '@/lib/seo'
 import { t, num } from '@/lib/t'
 import { Crumbs } from '@/components/Chrome'
 import { Faq } from '@/components/Faq'
+import { ListPage } from '@/components/ListPage'
 import { shotSrc } from '@/components/Phone'
 
 type Props = { params: Promise<{ lang: string; section: string; slug: string }> }
-const MAX_ON_PAGE = 400
 
 export const dynamicParams = false
 
@@ -486,82 +486,5 @@ export default async function SlugPage({ params }: Props) {
     )
   }
 
-  // ───── list page ─────
-  const { list } = r
-  const { kind, value, gender: listGender } = parseListKey(list.key)
-  const gendered = !!listGender
-  const official = kind === 'y' ? officialFor(l) : undefined
-  const listed0 = listNames(l, list.key)
-  // A list of characters opens with the ones everybody knows (Harry, Hermione), not with the commonest names.
-  const names = kind === 'fame' && isFiction(value)
-    ? [...listed0].sort((a, b) => fameWeight(b.slug, value as Fame) - fameWeight(a.slug, value as Fame) || a.name.localeCompare(b.name, l))
-    : listed0
-  const shown = names.slice(0, MAX_ON_PAGE)
-  const related = relatedLists(l, list.key, 9)
-  const appHref = `${paths.app(l)}?list=${encodeURIComponent(list.key)}`
-  const ld = {
-    '@context': 'https://schema.org', '@type': 'ItemList', name: list.title, numberOfItems: list.count, url: abs(paths.list(l, list.slug)),
-    itemListElement: shown.slice(0, 50).map((n, i) => ({ '@type': 'ListItem', position: i + 1, name: n.name, url: abs(paths.name(l, n.slug)) })),
-  }
-  return (
-    <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(ld)} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(breadcrumbLd([{ name: 'BabyMatch', path: paths.home(l) }, { name: d.nav.lists, path: paths.lists(l) }, { name: list.title, path: paths.list(l, list.slug) }]))} />
-      <section className="page-hero">
-        <div className="container">
-          <Crumbs items={[{ name: 'BabyMatch', href: paths.home(l) }, { name: d.nav.lists, href: paths.lists(l) }, { name: list.title }]} />
-          <h1>{list.title}</h1>
-          <p className="lead">{
-            official && value === 'now' ? t(d.list.yNowLead, { source: official.source, dataYear: official.year, count: nf(list.count) })
-              : official ? t(d.list.yNextLead, { source: RANK_SOURCE[l], prevYear: official.prevYear || '', dataYear: official.year, year: YEAR_NOW + 1 })
-                : t(kind === 'fame' ? (isFiction(value) ? d.list.ficLead : d.list.fameLead) : d.list.intro, { title: list.title, count: nf(list.count), top: listed(names.slice(0, 5).map(n => n.name)) })
-          }</p>
-          {official ? <p className="muted note">{d.list.source}: <a className="link" href={official.url} rel="noopener">{official.source}</a>{official.secondary ? ` · ${d.list.secondary}` : ''}</p> : null}
-          <div className="hero-actions">
-            <a className="btn btn--primary" href={appHref}>{d.common.swipeThisList}</a>
-          </div>
-        </div>
-      </section>
-
-      <section className="section section--tight" aria-label={list.title}>
-        <div className="container">
-          <ul className="grid-names">{shown.map(n => {
-            const person = kind === 'fame' ? fameExample(l, n.slug, value as Fame) : null
-            const climbed = kind === 'y' && value === 'next' ? (n.rise >= NEW_ENTRY ? d.list.isNew : `+${n.rise}`) : ''
-            return (
-              <li key={n.id}>
-                <NameLink n={n} l={l} gLabel={climbed || (gendered && n.g !== 'u' ? undefined : gLabel(n.g))}
-                  place={kind === 'y' && n.rank ? n.rank : undefined} sub={person ? t(d.list.like, { person: person.name }) : undefined} />
-              </li>
-            )
-          })}</ul>
-          {names.length > shown.length ? <p className="muted" style={{ marginTop: 'var(--space-lg)' }}>{t(d.list.showing, { shown: nf(shown.length), count: nf(names.length) })}</p> : null}
-        </div>
-      </section>
-
-      {related.length ? (
-        <section className="section section--tight" aria-labelledby="h-related">
-          <div className="container">
-            <h2 id="h-related" className="h-sm">{d.list.relatedH2}</h2>
-            <ul className="linklist">
-              {related.map(x => <li key={x.key}><a href={paths.list(l, x.slug)}><span>{x.title}</span><small>{nf(x.count)}</small></a></li>)}
-            </ul>
-          </div>
-        </section>
-      ) : null}
-
-      <section className="section section--tight">
-        <div className="container">
-          <div className="cta cta--shot">
-            <div className="cta-shot"><img src={shotSrc(l, 'swipe')} alt={t(d.home.shotAlt, { what: d.common.swipeThisList })} width={780} height={1688} loading="lazy" decoding="async" /></div>
-            <div>
-              <h2>{t(d.list.ctaH2, { count: nf(list.count) })}</h2>
-              <p>{d.list.ctaP}</p>
-            </div>
-            <a className="btn" href={appHref}>{d.common.swipeThisList}</a>
-          </div>
-        </div>
-      </section>
-    </>
-  )
+  return <ListPage l={l} d={d} list={r.list} />
 }

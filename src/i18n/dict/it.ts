@@ -171,6 +171,11 @@ const it: Dict = {
     source: 'Fonte',
     secondary: 'Dati provvisori diffusi dalla stampa; l’ente non ha ancora pubblicato la lista completa.',
     isNew: 'Nuovo',
+    place: 'N. {rank}',
+    nowNote: 'Il numero è la posizione nella classifica {source}, nati nel {dataYear}.',
+    azH2: 'Tutti i nomi, dalla A alla Z',
+    figuresH2: 'La lista in cifre',
+    up: 'Sale di {n} {n|posizione|posizioni}', down: 'Scende di {n} {n|posizione|posizioni}',
   },
   namesHub: {
     h1: 'Nomi per bebè, dalla A alla Z',

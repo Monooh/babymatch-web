@@ -171,6 +171,11 @@ const fr: Dict = {
     source: 'Source',
     secondary: 'Chiffres provisoires relayés par la presse ; l’organisme n’a pas encore publié la liste complète.',
     isNew: 'Nouveau',
+    place: 'N° {rank}',
+    nowNote: 'Le numéro est sa place au classement {source}, naissances de {dataYear}.',
+    azH2: 'Tous les prénoms, de A à Z',
+    figuresH2: 'La liste en chiffres',
+    up: '{n} {n|place gagnée|places gagnées}', down: '{n} {n|place perdue|places perdues}',
   },
   namesHub: {
     h1: 'Prénoms de bébé, de A à Z',

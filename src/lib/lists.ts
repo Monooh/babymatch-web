@@ -64,6 +64,10 @@ export function relatedLists(l: Locale, key: ListKey, limit = 8): ListInfo[] {
     const p = parseListKey(x.key)
     return p.kind === kind && p.value !== value && (p.gender || '') === (gender || '')
   }).sort((a, b) => b.count - a.count).map(x => x.key)
+  // A kind with few lists of its own (the rankings, the lengths) is topped up with the lists most people look for.
+  const g = gender ? ':' + gender : ''
+  const staples = STAPLES.map(k => k + g).filter(k => k !== key)
   const seen = new Set<string>()
-  return [...out, ...sameKind].map(k => listByKey(l, k)).filter((x): x is ListInfo => !!x && !seen.has(x.key) && !!seen.add(x.key)).slice(0, limit)
+  return [...out, ...sameKind, ...staples].map(k => listByKey(l, k)).filter((x): x is ListInfo => !!x && !seen.has(x.key) && !!seen.add(x.key)).slice(0, limit)
 }
+const STAPLES: ListKey[] = ['y:now', 'y:next', 'pop:top', 'pop:rare', 'len:short', 't:classic', 't:modern', 'fame:footballer', 'fame:singer', 'fame:actor', 't:biblical', 't:nature']

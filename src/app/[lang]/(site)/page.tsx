@@ -15,6 +15,7 @@ import { PostList } from '@/components/Blog'
 import { Torn } from '@/components/Torn'
 import { HeroDeck } from '@/components/HeroDeck'
 import { Faq } from '@/components/Faq'
+import { tileClass } from '@/components/ListPage'
 import { Phone, shotSrc, type Shot } from '@/components/Phone'
 import type { CardData } from '@/components/SwipeStack'
 
@@ -29,15 +30,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description: t(d.meta.homeDesc, { count: num(nameCount(), HREFLANG[lang]) }),
     path: l => paths.home(l),
   })
-}
-
-function tileClass(key: string): string {
-  const { kind, gender } = parseListKey(key)
-  if (kind === 'pop' || kind === 'y') return gender === 'f' ? 'tile--f' : gender === 'm' ? 'tile--m' : 'tile--pear'
-  if (gender === 'f') return 'tile--f'
-  if (gender === 'm') return 'tile--m'
-  if (gender === 'u') return 'tile--u'
-  return kind === 'c' ? 'tile--sand' : kind === 't' ? 'tile--hill' : 'tile--pear'
 }
 
 export default async function Home({ params }: Props) {
