@@ -305,10 +305,10 @@ if (/localhost|127\.0\.0\.1/.test(BASE)) {
     ok(r.ok && r.remind < Date.now() + 37 * 3600_000, 'never further than a day and a half away', r.remind)
     const due = r.remind
     let sent = await fetch(`${BASE}/api/_remind?at=${Date.now()}`).then(res => res.json())
-    ok(sent.sent === 0 && !(await outbox()).some(x => x.to === to && /15 «me gusta»/.test(x.subject)), 'nothing is sent before its time')
+    ok(sent.sent === 0 && !(await outbox()).some(x => x.to === to && /5 «me gusta»/.test(x.subject)), 'nothing is sent before its time')
     sent = await fetch(`${BASE}/api/_remind?at=${due + 7 * 3600_000}`).then(res => res.json())
     const m = (await outbox()).filter(x => x.to === to).pop()
-    ok(sent.sent === 1 && m && /15 «me gusta»/.test(m.subject) && /#u=[a-z0-9]{16,}/.test(m.text), 'when it is due, one email says the likes are back, with a way out', [sent, m && m.subject])
+    ok(sent.sent === 1 && m && /5 «me gusta»/.test(m.subject) && /#u=[a-z0-9]{16,}/.test(m.text), 'when it is due, one email says the likes are back, with a way out', [sent, m && m.subject])
     r = await a.call('/api/sync', {})
     ok(r.remind === 0, 'and the reminder is spent', r.remind)
     sent = await fetch(`${BASE}/api/_remind?at=${due + 8 * 3600_000}`).then(res => res.json())

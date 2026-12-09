@@ -198,10 +198,16 @@ export function BabyApp(props: AppProps) {
       if (dir === 'super') { actions.superlike(card.id); track('superlike') } else actions.like(card.id)
       track('first_like', true)
       if (likeIds.length + 1 >= 10) track('likes_10', true)
+      const left = limitsOf(getState())
+      const out = left.limited && !left.canLike
       if (partnerLikes.has(card.id)) {
         setState(st => ({ seen: [...st.seen, card.id] }), { remote: true })
         setMatch(byId.get(card.id) || null)
         track('match')
+      } else if (out) {
+        // That was the day's last like: the offer comes now, not when the next name is liked and turned away.
+        track('limit_hit')
+        setWall('likes')
       } else if (s.mail && !(s.email && s.email[1]) && !s.once.account_ask && likeIds.length + 1 >= ACCOUNT_AT) {
         // There is now a list to lose: offer the account that keeps it. Once, skippable, and never on top of a match.
         track('account_ask', true)

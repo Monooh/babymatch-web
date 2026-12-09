@@ -23,7 +23,7 @@ Almost every app of this kind works the same way: a card with a name, right if y
 
 | Option | Where you use it | Language | To get started |
 |---|---|---|---|
-| BabyMatch | Phone or computer browser, nothing to install | English and five other languages | Free and with no sign-up, with 15 likes a day |
+| BabyMatch | Phone or computer browser, nothing to install | English and five other languages | Free and with no sign-up, with 5 likes a day |
 | Baby Name Together | iPhone and Android apps, plus a web version | Its website is in English | Free to start |
 | Namore | iPhone and Android apps | Spanish, English, German and French | Free, with 100 swipes that refill |
 | Shared spreadsheet | Browser | Your own | Free |
@@ -34,9 +34,9 @@ Almost every app of this kind works the same way: a card with a name, right if y
 
 To compare, one of you sends the other an invitation link. From then on your two lists are joined and the names you both like show up on both phones. Once you have a list of matches there is a final round: duels two by two, the finalists said out loud with your surname and a vote the family answers from a link.
 
-::stats 9,500+ = names with meaning and origin | 15 = likes a day on the free plan | €9.99 = paid once to remove the limit
+::stats 9,500+ = names with meaning and origin | 5 = likes a day on the free plan | €9.99 = paid once to remove the limit
 
-> **What you need to know.** The free plan has 15 likes and 1 superlike a day. Removing that limit costs €9.99 once, with no subscription, and covers both of you (until 31 December 2026 there is a launch price of €4.99). Skipping a name never has a limit.
+> **What you need to know.** The free plan has 5 likes and 1 superlike a day. Removing that limit costs €9.99 once, with no subscription, and covers both of you (until 31 December 2026 there is a launch price of €4.99). Skipping a name never has a limit.
 
 ## Baby Name Together: the other one with a web version
 
@@ -67,7 +67,7 @@ Yes. BabyMatch works in the browser on a phone or a computer and is available in
 
 ### Is BabyMatch free?
 
-BabyMatch is free to start, with no sign-up. The free plan has 15 likes and 1 superlike a day. BabyMatch Premium removes those limits for a single payment of €9.99, with no subscription, and covers both partners.
+BabyMatch is free to start, with no sign-up. The free plan has 5 likes and 1 superlike a day. BabyMatch Premium removes those limits for a single payment of €9.99, with no subscription, and covers both partners.
 
 ### How does a couple pair up in BabyMatch?
 

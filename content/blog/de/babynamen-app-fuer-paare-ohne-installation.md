@@ -23,7 +23,7 @@ Fast alle Apps dieser Art funktionieren gleich: eine Karte mit einem Namen, nach
 
 | Option | Wo man sie nutzt | Sprache | Zum Start |
 |---|---|---|---|
-| BabyMatch | Browser auf dem Handy oder am Computer, ohne Installation | Deutsch und fünf weitere Sprachen | Kostenlos und ohne Anmeldung, mit 15 Likes pro Tag |
+| BabyMatch | Browser auf dem Handy oder am Computer, ohne Installation | Deutsch und fünf weitere Sprachen | Kostenlos und ohne Anmeldung, mit 5 Likes pro Tag |
 | Baby Name Together | Apps für iPhone und Android, dazu eine Webversion | Die Website ist auf Englisch | Der Start ist kostenlos |
 | Namore | Apps für iPhone und Android | Deutsch, Englisch, Spanisch und Französisch | Kostenlos, mit 100 Swipes, die sich wieder auffüllen |
 | Geteilte Tabelle | Browser | Eure eigene | Kostenlos |
@@ -34,9 +34,9 @@ Fast alle Apps dieser Art funktionieren gleich: eine Karte mit einem Namen, nach
 
 Zum Vergleichen schickt einer dem anderen einen Einladungslink. Ab da sind die beiden Listen verbunden, und die Namen, die euch beiden gefallen, erscheinen auf beiden Handys. Mit der Liste der Matches geht es ins Finale: Duelle, bei denen immer zwei Namen gegeneinander antreten, die Finalisten laut ausgesprochen mit dem Nachnamen und eine Abstimmung, bei der die Familie über einen Link mitmacht.
 
-::stats über 9.500 = Namen mit Bedeutung und Herkunft | 15 = Likes pro Tag in der kostenlosen Version | 9,99 € = einmalig, um das Limit aufzuheben
+::stats über 9.500 = Namen mit Bedeutung und Herkunft | 5 = Likes pro Tag in der kostenlosen Version | 9,99 € = einmalig, um das Limit aufzuheben
 
-> **Gut zu wissen.** Die kostenlose Version hat 15 Likes und 1 Superlike pro Tag. Das Limit aufzuheben kostet einmalig 9,99 €, ohne Abo, und gilt für euch beide (bis zum 31. Dezember 2026 gilt ein Einführungspreis von 4,99 €). Nein zu einem Namen sagen könnt ihr immer ohne Limit.
+> **Gut zu wissen.** Die kostenlose Version hat 5 Likes und 1 Superlike pro Tag. Das Limit aufzuheben kostet einmalig 9,99 €, ohne Abo, und gilt für euch beide (bis zum 31. Dezember 2026 gilt ein Einführungspreis von 4,99 €). Nein zu einem Namen sagen könnt ihr immer ohne Limit.
 
 ## Baby Name Together: die andere Option mit Webversion
 
@@ -67,7 +67,7 @@ Ja. BabyMatch läuft im Browser auf dem Handy oder am Computer und ist auf Deuts
 
 ### Ist BabyMatch kostenlos?
 
-Der Start bei BabyMatch ist kostenlos und ohne Anmeldung. Die kostenlose Version hat 15 Likes und 1 Superlike pro Tag. BabyMatch Premium hebt diese Limits mit einer einmaligen Zahlung von 9,99 € auf, ohne Abo, und gilt für beide Partner.
+Der Start bei BabyMatch ist kostenlos und ohne Anmeldung. Die kostenlose Version hat 5 Likes und 1 Superlike pro Tag. BabyMatch Premium hebt diese Limits mit einer einmaligen Zahlung von 9,99 € auf, ohne Abo, und gilt für beide Partner.
 
 ### Wie verbindet sich das Paar bei BabyMatch?
 

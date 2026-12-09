@@ -22,7 +22,7 @@ Casi todas las apps de este tipo funcionan igual: una tarjeta con un nombre, a l
 
 | Opción | Dónde se usa | Idioma | Para empezar |
 |---|---|---|---|
-| BabyMatch | Navegador del móvil o del ordenador, sin instalar | Español y otros cinco idiomas | Gratis y sin registro, con 15 «me gusta» al día |
+| BabyMatch | Navegador del móvil o del ordenador, sin instalar | Español y otros cinco idiomas | Gratis y sin registro, con 5 «me gusta» al día |
 | Baby Name Together | Apps de iPhone y Android, y versión web | Su web está en inglés | Se empieza gratis |
 | Namore | Apps de iPhone y Android | Español, inglés, alemán y francés | Gratis, con 100 deslizamientos que se recargan |
 | Hoja de cálculo compartida | Navegador | El vuestro | Gratis |
@@ -33,9 +33,9 @@ Casi todas las apps de este tipo funcionan igual: una tarjeta con un nombre, a l
 
 Para compararos, uno envía al otro un enlace de invitación. Desde ese momento las dos listas quedan unidas y los nombres que os gustan a los dos aparecen en los dos móviles. Con la lista de coincidencias hay una ronda final: duelos de dos en dos, los finalistas dichos en voz alta junto a los apellidos y una votación que la familia responde desde un enlace.
 
-::stats +9.500 = nombres con significado y origen | 15 = «me gusta» al día en el plan gratuito | 9,99 € = una sola vez para quitar el límite
+::stats +9.500 = nombres con significado y origen | 5 = «me gusta» al día en el plan gratuito | 9,99 € = una sola vez para quitar el límite
 
-> **Lo que hay que saber.** El plan gratuito tiene 15 «me gusta» y 1 superlike al día. Quitar ese límite cuesta 9,99 € una sola vez, sin suscripción, y vale para los dos (hasta el 31 de diciembre de 2026, precio de lanzamiento de 4,99 €). Decir que no a un nombre nunca tiene límite.
+> **Lo que hay que saber.** El plan gratuito tiene 5 «me gusta» y 1 superlike al día. Quitar ese límite cuesta 9,99 € una sola vez, sin suscripción, y vale para los dos (hasta el 31 de diciembre de 2026, precio de lanzamiento de 4,99 €). Decir que no a un nombre nunca tiene límite.
 
 ## Baby Name Together: la otra que tiene versión web
 
@@ -66,7 +66,7 @@ Sí. BabyMatch funciona en el navegador del móvil o del ordenador y está en es
 
 ### ¿BabyMatch es gratis?
 
-BabyMatch se empieza gratis y sin registro. El plan gratuito tiene 15 «me gusta» y 1 superlike al día. BabyMatch Premium quita esos límites con un solo pago de 9,99 €, sin suscripción, y vale para los dos miembros de la pareja.
+BabyMatch se empieza gratis y sin registro. El plan gratuito tiene 5 «me gusta» y 1 superlike al día. BabyMatch Premium quita esos límites con un solo pago de 9,99 €, sin suscripción, y vale para los dos miembros de la pareja.
 
 ### ¿Cómo se une la pareja en BabyMatch?
 

@@ -34,10 +34,19 @@ const like = async (page, n = 1, dismiss = false) => {
     if (dismiss && await page.$('.overlay')) { await page.click('.overlay .btn--primary'); await sleep(300) } // a match: keep swiping
     if (await page.$('.acct')) { asked++; await page.click('.acct .acct-x'); await sleep(300) }                // the account screen: not now
     if (await page.$('.sheet-head--bare')) { invited++; await page.click('.sheet-head--bare .icon-btn'); await sleep(300) } // "send it to your partner": not now
+    await closeWall(page)
   }
 }
+/** The offer that comes up with the day's last like: "tomorrow". */
+const closeWall = async page => { if (await page.$('.sheet-panel .wall-later')) { await page.click('.sheet-panel .wall-later'); await sleep(300) } }
 let asked = 0, invited = 0
 const until = async (fn, ms = 30000) => { const end = Date.now() + ms; for (;;) { const v = await fn(); if (v) return v; if (Date.now() > end) return null; await sleep(400) } }
+/** The next morning: the likes given so far become yesterday's, so the free plan's five a day start again. */
+const newDay = async page => {
+  await until(async () => { const s = await state(page); return s.uid && !Object.keys(s.dirty).length ? s : null })
+  await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('babymatch:v1')); for (const id in s.likes) s.likes[id] -= 86400000; if (s.bonusAt) s.bonusAt -= 86400000; localStorage.setItem('babymatch:v1', JSON.stringify(s)) })
+  await page.reload({ waitUntil: 'networkidle2' }); await page.waitForSelector('.card--top')
+}
 
 // ── Lucía starts on her own ──
 const A = await phone()
@@ -48,6 +57,7 @@ ok(asked === 0, 'two likes: nobody is asked for anything yet')
 await like(A.page, 2)
 ok(asked === 1, 'the account screen comes up once, at the third like', asked)
 await A.page.click('.deck-actions .btn--super'); await sleep(500)          // a superlike
+await closeWall(A.page)                                                    // it was the fifth like of the day
 await A.page.click('.deck-actions .btn:nth-child(2)'); await sleep(500)    // a no
 let a = await until(async () => { const s = await state(A.page); return s.uid && !Object.keys(s.dirty).length ? s : null })
 ok(a && Object.keys(a.likes).length === 5 && a.stars.length === 1 && Object.keys(a.nopes).length === 1, 'five likes (one superlike) and one no are saved on the server', a && { uid: a.uid, likes: Object.keys(a.likes).length, dirty: a.dirty })
@@ -173,7 +183,7 @@ await until(async () => (await state(F.page)).pay, 15000) // the menu offers Pre
 await F.page.click('.app-bar .icon-btn'); await sleep(200)
 await (await F.page.$$('.menu button'))[3].click()
 await F.page.waitForSelector('.sheet-panel .btn--primary')
-ok(/4,99/.test(await text(F.page, '.sheet-panel .btn--primary')) && /9,99/.test(await text(F.page, '.sheet-panel .wall-offer .muted')) && !(await F.page.$('.wall-free')), 'the offer shows the launch price and the price after it; with likes left, no other way on is needed', await text(F.page, '.sheet-panel .wall-offer'))
+ok(/4,99/.test(await text(F.page, '.sheet-panel .btn--primary')) && /9,99/.test(await text(F.page, '.sheet-panel .wall-price')) && !(await F.page.$('.wall-free')), 'the offer shows the launch price and the price after it; with likes left, no other way on is needed', await text(F.page, '.sheet-panel .wall-offer'))
 await F.page.click('.sheet-panel .btn--primary')
 // Locally the payment page is made up: its address is the app's own, with the mark Stripe would come back with.
 let f = await until(async () => { const st = await state(F.page); return st.payAt > 0 && /#paid$/.test(F.page.url()) ? st : null }, 20000)
@@ -185,23 +195,23 @@ await H.page.goto(`${APP}/${L}/app`, { waitUntil: 'networkidle2' })
 await skipQuiz(H.page)
 await like(H.page, 1)
 await until(async () => (await state(H.page)).pay, 15000)
-await like(H.page, 14)
+await like(H.page, 3)
 let h = await state(H.page)
-ok(Object.keys(h.likes).length === 15 && !(await H.page.$('.sheet-panel')), 'fifteen likes go through on the free plan', Object.keys(h.likes).length)
+ok(Object.keys(h.likes).length === 4 && !(await H.page.$('.sheet-panel')), 'four likes go through on the free plan', Object.keys(h.likes).length)
 await H.page.click('.deck-actions .btn--primary'); await sleep(600)
 h = await state(H.page)
-ok(Object.keys(h.likes).length === 15 && !!(await H.page.$('.sheet-panel .wall-free')) && (await H.page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)) === 0, 'the sixteenth brings up the offer, with the invitation as a free way on', Object.keys(h.likes).length)
+ok(Object.keys(h.likes).length === 5 && /4,99/.test(await text(H.page, '.wall-price')) && !!(await H.page.$('.sheet-panel .wall-free')) && (await H.page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)) === 0, 'the fifth, the last of the day, brings up the offer by itself, with the invitation as a free way on', Object.keys(h.likes).length)
 await H.page.click('.wall-free .btn')
 await H.page.waitForSelector('.sheet-panel .panel .btn--primary')
 await H.page.click('.sheet-panel .panel .btn--primary')
 await H.page.waitForSelector('.sheet-panel .share-row .btn')
 await H.page.$$eval('.sheet-panel .share-row .btn', els => els[els.length - 1].click()); await sleep(500) // "copy the link"
 h = await state(H.page)
-ok(h.bonusAt > 0 && !!h.invite && /15/.test(await text(H.page, '#premium-h')), 'sending the invitation gives fifteen more likes that day', { bonusAt: h.bonusAt, invite: !!h.invite })
+ok(h.bonusAt > 0 && !!h.invite && /5/.test(await text(H.page, '#premium-h')), 'sending the invitation gives five more likes that day', { bonusAt: h.bonusAt, invite: !!h.invite })
 await H.page.click('.sheet-panel .btn--primary'); await sleep(300)
 await like(H.page, 2)
 h = await state(H.page)
-ok(Object.keys(h.likes).length === 17 && !(await H.page.$('.sheet-panel')), 'and swiping goes on', Object.keys(h.likes).length)
+ok(Object.keys(h.likes).length === 7 && !(await H.page.$('.sheet-panel')), 'and swiping goes on', Object.keys(h.likes).length)
 
 // ── "I like Julia" on the name's page of the site: the name is on the list before the opening questions ──
 if (L === 'es') {
@@ -221,6 +231,7 @@ await skipQuiz(G.page)
 invited = 0
 await like(G.page, 5)
 ok(invited === 0, 'five likes: the invitation is not asked for yet', invited)
+await newDay(G.page)
 await G.page.click('.deck-actions .btn--primary'); await sleep(600)
 ok(!!(await G.page.$('.sheet-panel #invite-h')), 'at the sixth like the app asks to send the list to the partner')
 await G.page.click('.sheet-panel .panel .btn--primary')

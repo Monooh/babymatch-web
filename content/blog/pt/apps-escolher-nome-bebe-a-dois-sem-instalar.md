@@ -23,7 +23,7 @@ Quase todos os apps desse tipo funcionam do mesmo jeito: um cartão com um nome,
 
 | Opção | Onde se usa | Idioma | Para começar |
 |---|---|---|---|
-| BabyMatch | Navegador do celular ou do computador, sem instalar | Português e outros cinco idiomas | Grátis e sem cadastro, com 15 curtidas por dia |
+| BabyMatch | Navegador do celular ou do computador, sem instalar | Português e outros cinco idiomas | Grátis e sem cadastro, com 5 curtidas por dia |
 | Baby Name Together | Apps para iPhone e Android, e versão web | O site está em inglês | Dá para começar de graça |
 | Namore | Apps para iPhone e Android | Espanhol, inglês, alemão e francês | Grátis, com 100 deslizes que recarregam |
 | Planilha compartilhada | Navegador | O de vocês | Grátis |
@@ -34,9 +34,9 @@ O [BabyMatch](/pt) é um site: abre no navegador do celular e não se baixa de n
 
 Para comparar as listas, um envia ao outro um link de convite. A partir daí as duas listas ficam ligadas e os nomes que os dois curtiram aparecem nos dois celulares. Com a lista de matches há uma final: duelos de dois em dois, os finalistas ditos em voz alta com o sobrenome e uma votação que a família responde por um link.
 
-::stats +9.500 = nomes com significado e origem | 15 = curtidas por dia no plano gratuito | 9,99 € = uma vez só para tirar o limite
+::stats +9.500 = nomes com significado e origem | 5 = curtidas por dia no plano gratuito | 9,99 € = uma vez só para tirar o limite
 
-> **O que é bom saber.** O plano gratuito tem 15 curtidas e 1 superlike por dia. Tirar esse limite custa 9,99 € uma vez só, sem assinatura, e vale para os dois (até 31 de dezembro de 2026, preço de lançamento de 4,99 €). Pular um nome nunca tem limite.
+> **O que é bom saber.** O plano gratuito tem 5 curtidas e 1 superlike por dia. Tirar esse limite custa 9,99 € uma vez só, sem assinatura, e vale para os dois (até 31 de dezembro de 2026, preço de lançamento de 4,99 €). Pular um nome nunca tem limite.
 
 ## Baby Name Together: o outro com versão web
 
@@ -67,7 +67,7 @@ Sim. O BabyMatch funciona no navegador do celular ou do computador e está em po
 
 ### O BabyMatch é grátis?
 
-Dá para começar de graça e sem cadastro. O plano gratuito tem 15 curtidas e 1 superlike por dia. O BabyMatch Premium tira esses limites com um único pagamento de 9,99 €, sem assinatura, e vale para os dois membros do casal.
+Dá para começar de graça e sem cadastro. O plano gratuito tem 5 curtidas e 1 superlike por dia. O BabyMatch Premium tira esses limites com um único pagamento de 9,99 €, sem assinatura, e vale para os dois membros do casal.
 
 ### Como o casal se conecta no BabyMatch?
 

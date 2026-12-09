@@ -39,9 +39,16 @@ const dismiss = async page => {
   if (await page.$('.overlay')) { await page.click('.overlay .btn--primary'); await sleep(300) }
   if (await page.$('.acct')) { await page.click('.acct .acct-x'); await sleep(300) } // the account screen that comes up at the third like: not now
   if (await page.$('.sheet-head--bare')) { await page.click('.sheet-head--bare .icon-btn'); await sleep(300) } // "send it to your partner", at the sixth: not now
+  if (await page.$('.sheet-panel .wall-later')) { await page.click('.sheet-panel .wall-later'); await sleep(300) } // the offer, with the day's fifth and last like: tomorrow
 }
 const like = async (page, n) => { for (let i = 0; i < n; i++) { await page.click('.deck-actions .btn--primary'); await sleep(500); await dismiss(page) } }
 const until = async (fn, ms = 30000) => { const end = Date.now() + ms; for (;;) { const v = await fn(); if (v) return v; if (Date.now() > end) return null; await sleep(400) } }
+/** The next morning: the likes given so far become yesterday's, so the free plan's five a day start again. */
+const newDay = async page => {
+  await until(async () => { const s = await state(page); return s.uid && !Object.keys(s.dirty).length ? s : null })
+  await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('babymatch:v1')); for (const id in s.likes) s.likes[id] -= 86400000; if (s.bonusAt) s.bonusAt -= 86400000; localStorage.setItem('babymatch:v1', JSON.stringify(s)) })
+  await page.reload({ waitUntil: 'networkidle2' }); await page.waitForSelector('.card--top')
+}
 const overflow = page => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
 const seg = async (page, i) => { await (await page.$$('.seg button'))[i].click(); await sleep(400) }
 /** Open the final round from the matches tab. */
@@ -57,7 +64,9 @@ const synced = page => until(async () => { const s = await state(page); return s
 const A = await phone(), B = await phone()
 await A.page.goto(`${APP}/${L}/app`, { waitUntil: 'networkidle2' })
 await skipQuiz(A.page)
-await like(A.page, 6)
+await like(A.page, 5)
+await newDay(A.page)
+await like(A.page, 1)
 await tab(A.page, 3)
 await A.page.type('#me', 'Lucía')
 await A.page.click('.panel .btn--primary')
@@ -69,7 +78,9 @@ await B.page.type('#me', 'Dani')
 await B.page.click('.quiz-foot .btn--primary')
 await skipQuiz(B.page)
 await sleep(1500)
-await like(B.page, 7)
+await like(B.page, 5)
+await newDay(B.page)
+await like(B.page, 2)
 let b = await synced(B.page)
 const matches = b ? Object.keys(b.likes).map(Number).filter(id => b.partner.likes.includes(id)) : []
 ok(matches.length >= 3, 'the couple has at least three names in common', matches.length)

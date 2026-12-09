@@ -747,6 +747,10 @@ h2.h-sm { margin-bottom: var(--space-xl); }
 
 /* The day's limit: the offer first, then the two free ways on. */
 .wall-offer { display: grid; gap: var(--space-md); }
+.wall-price { display: grid; gap: var(--space-2xs); padding: var(--space-md); border-radius: var(--radius-stock); background: var(--color-paper-3); }
+.wall-price p { margin: 0; }
+.wall-price-now strong { font-size: var(--text-2xl); line-height: 1; }
+.wall-price-now s { margin-left: var(--space-xs); color: var(--color-ink-2); font-size: var(--text-lg); }
 .wall-free { gap: var(--space-sm); padding: var(--space-md); }
 .wall-free h3 { font-size: var(--text-lg); }
 .wall-note { display: flex; align-items: flex-start; gap: var(--space-xs); }

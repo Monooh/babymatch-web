@@ -49,11 +49,14 @@ export function PremiumSheet({ ctx, why, onClose, onAccount, onRemind }: { ctx: 
     if (r === 'account') onRemind(); else setRem(r === 'ok' ? 'idle' : 'error')
   }
   const launch = launchOn()
+  // After the invitation's extra likes the day's count is twice the plan's.
+  const today = new Date(); today.setHours(0, 0, 0, 0)
+  const quota = FREE_LIKES * (s.bonusAt >= today.getTime() ? 2 : 1)
   return (
     <div className="sheet-back" onClick={e => { if (e.target === e.currentTarget) onClose() }}>
       <div className="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="premium-h">
         <div className="sheet-head">
-          <h2 id="premium-h">{premium ? P.onH : got ? t(P.bonusH, { count: FREE_LIKES }) : why === 'likes' ? t(P.likesH, { count: FREE_LIKES }) : why === 'supers' ? P.supersH : P.openH}</h2>
+          <h2 id="premium-h">{premium ? P.onH : got ? t(P.bonusH, { count: FREE_LIKES }) : why === 'likes' ? t(P.likesH, { count: quota }) : why === 'supers' ? P.supersH : P.openH}</h2>
           <button type="button" className="icon-btn" onClick={onClose} aria-label={c.close}><IconX /></button>
         </div>
         <div className="sheet-scroll">
@@ -74,12 +77,15 @@ export function PremiumSheet({ ctx, why, onClose, onAccount, onRemind }: { ctx: 
                 <ul className="perks">
                   {P.perks.map(x => <li key={x}><IconCheck size={18} />{x}</li>)}
                 </ul>
+                {launch ? (
+                  <div className="wall-price">
+                    <p className="wall-price-now"><strong>{money(priceNow(), lang)}</strong> <s>{money(PRICE_CENTS, lang)}</s></p>
+                    <p>{t(P.launch, { date: new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'long', timeZone: 'Europe/Madrid' }).format(LAUNCH_END - 1000), full: money(PRICE_CENTS, lang) })}</p>
+                  </div>
+                ) : null}
                 <button type="button" className="btn btn--primary" onClick={buy} disabled={state === 'busy'}>{state === 'busy' ? P.busy : t(P.buy, { price: money(priceNow(), lang) })}</button>
                 {state === 'error' ? <p role="alert">{P.error}</p> : null}
-                <p className="muted">
-                  {launch ? t(P.launch, { date: new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'long', timeZone: 'Europe/Madrid' }).format(LAUNCH_END - 1000), full: money(PRICE_CENTS, lang) }) + ' ' : ''}
-                  {P.small} <a href={hrefs.terms} target="_blank" rel="noopener">{P.terms}</a>
-                </p>
+                <p className="muted">{P.small} <a href={hrefs.terms} target="_blank" rel="noopener">{P.terms}</a></p>
               </div>
               {invite ? (
                 <section className="panel panel--sugar wall-free">

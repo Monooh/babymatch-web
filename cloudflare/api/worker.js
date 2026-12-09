@@ -40,7 +40,7 @@ const CODE_TRIES = 5
 const AWAY = 30 * 60_000          // no change for this long: the person is not in the app right now
 const MAIL_EVERY = 20 * 3600_000  // at most one email about the partner ("new matches", "new likes") in this time
 const LIKES_NEWS = 5              // this many names liked since the partner was last here are worth an email by themselves
-const FREE_LIKES = 15             // the free plan's likes per day, as in src/lib/premium.ts: the reminder email says it
+const FREE_LIKES = 5              // the free plan's likes per day, as in src/lib/premium.ts: the reminder email says it
 const SITE = 'https://babymatch.app'
 const MAX_VOTERS = 300
 

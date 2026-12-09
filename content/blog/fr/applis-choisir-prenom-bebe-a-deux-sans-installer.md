@@ -23,7 +23,7 @@ Presque toutes les applis de ce genre fonctionnent de la même façon : une cart
 
 | Option | Où ça s’utilise | Langue | Pour commencer |
 |---|---|---|---|
-| BabyMatch | Navigateur du téléphone ou de l’ordinateur, sans installation | Français et cinq autres langues | Gratuit et sans inscription, avec 15 « j’aime » par jour |
+| BabyMatch | Navigateur du téléphone ou de l’ordinateur, sans installation | Français et cinq autres langues | Gratuit et sans inscription, avec 5 « j’aime » par jour |
 | Baby Name Together | Applis iPhone et Android, et version web | Son site est en anglais | On commence gratuitement |
 | Namore | Applis iPhone et Android | Français, anglais, allemand et espagnol | Gratuit, avec 100 swipes qui se rechargent |
 | Tableur partagé | Navigateur | La vôtre | Gratuit |
@@ -34,9 +34,9 @@ Presque toutes les applis de ce genre fonctionnent de la même façon : une cart
 
 Pour comparer vos choix, l’un envoie à l’autre un lien d’invitation. Dès ce moment, les deux listes sont reliées et les prénoms que vous aimez tous les deux apparaissent sur les deux téléphones. Avec la liste des matches vient une finale : des duels deux par deux, les finalistes dits à voix haute avec le nom de famille et un vote auquel la famille répond depuis un lien.
 
-::stats +9 500 = prénoms avec sens et origine | 15 = « j’aime » par jour dans la version gratuite | 9,99 € = une seule fois pour lever la limite
+::stats +9 500 = prénoms avec sens et origine | 5 = « j’aime » par jour dans la version gratuite | 9,99 € = une seule fois pour lever la limite
 
-> **À savoir.** La version gratuite donne 15 « j’aime » et 1 superlike par jour. Lever cette limite coûte 9,99 € une seule fois, sans abonnement, et vaut pour vous deux (jusqu’au 31 décembre 2026, prix de lancement de 4,99 €). Dire non à un prénom n’est jamais limité.
+> **À savoir.** La version gratuite donne 5 « j’aime » et 1 superlike par jour. Lever cette limite coûte 9,99 € une seule fois, sans abonnement, et vaut pour vous deux (jusqu’au 31 décembre 2026, prix de lancement de 4,99 €). Dire non à un prénom n’est jamais limité.
 
 ## Baby Name Together : l’autre option avec une version web
 
@@ -67,7 +67,7 @@ Oui. BabyMatch fonctionne dans le navigateur du téléphone ou de l’ordinateur
 
 ### BabyMatch est-il gratuit ?
 
-On commence BabyMatch gratuitement et sans inscription. La version gratuite donne 15 « j’aime » et 1 superlike par jour. BabyMatch Premium supprime ces limites avec un seul paiement de 9,99 €, sans abonnement, et vaut pour les deux partenaires.
+On commence BabyMatch gratuitement et sans inscription. La version gratuite donne 5 « j’aime » et 1 superlike par jour. BabyMatch Premium supprime ces limites avec un seul paiement de 9,99 €, sans abonnement, et vaut pour les deux partenaires.
 
 ### Comment le couple se relie-t-il sur BabyMatch ?
 
