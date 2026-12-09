@@ -1,6 +1,8 @@
 // Arrivals at the site, counted without cookies and without storing anything on the device: one anonymous tick when
 // a page is opened from somewhere else (a search engine, an assistant, another site, a typed address). Moving around
 // inside the site, reloads and crawlers do not count. Read in the panel (/es/panel); see docs/medicion.md.
+// The tick waits for the first sign of a person (a touch, a key, the mouse): a crawler that runs scripts with an
+// ordinary browser's name gives none, and thousands of its page loads would otherwise each write to the database.
 (function () {
   try {
     var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0]
@@ -31,9 +33,19 @@
     ev['src_' + src] = 1
     ev['land_' + land] = 1
     var body = JSON.stringify({ lang: /^[a-z]{2}$/.test(parts[0] || '') ? parts[0] : 'xx', ev: ev })
-    if (!(navigator.sendBeacon && navigator.sendBeacon('/api/e', body))) {
-      fetch('/api/e', { method: 'POST', body: body, keepalive: true, credentials: 'omit', headers: { 'Content-Type': 'text/plain' } }).catch(function () {})
+    var signs = ['pointerdown', 'pointermove', 'touchstart', 'keydown', 'wheel']
+    var sent = false
+    var send = function (e) {
+      if (sent || !e.isTrusted) return
+      sent = true
+      signs.forEach(function (n) { window.removeEventListener(n, send, true) })
+      try {
+        if (!(navigator.sendBeacon && navigator.sendBeacon('/api/e', body))) {
+          fetch('/api/e', { method: 'POST', body: body, keepalive: true, credentials: 'omit', headers: { 'Content-Type': 'text/plain' } }).catch(function () {})
+        }
+      } catch (err) {}
     }
+    signs.forEach(function (n) { window.addEventListener(n, send, { capture: true, passive: true }) })
   } catch (e) {}
 })();
 

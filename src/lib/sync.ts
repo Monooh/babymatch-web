@@ -51,6 +51,12 @@ const read = (k: string) => { try { return window.localStorage.getItem(k) } catc
 const write = (k: string, v: string | null) => { try { if (v === null) window.localStorage.removeItem(k); else window.localStorage.setItem(k, v) } catch { /* blocked */ } }
 const off = () => typeof window === 'undefined' || read(OFF_KEY) === '1'
 const hasMarker = () => typeof document !== 'undefined' && /(?:^|;\s*)bm_u=1/.test(document.cookie)
+// A device the server has never seen sends nothing until someone touches the page. A crawler that follows a name's
+// "I like it" link gets that name liked on arrival, and each such visit used to become a person on the server: on
+// 9-12-2026 one crawler made thousands of them in a night and used up the day's database writes for everybody.
+let touched = false
+const mayIntroduce = () => touched || !!read(TOKEN_KEY) || hasMarker()
+const SIGNS = ['pointerdown', 'touchstart', 'keydown'] as const
 function setStatus(next: SyncStatus) {
   if (status === next) return
   status = next
@@ -159,7 +165,7 @@ function take(data: Answer, sent: Op[], sentPrefsAt: number, sentFinalAt: number
 
 /** Send what is pending and fetch what changed. Never throws; returns whether the server answered. */
 export function syncNow(): Promise<boolean> {
-  if (off()) return Promise.resolve(false)
+  if (off() || !mayIntroduce()) return Promise.resolve(false)
   if (inflight) { again = true; return inflight }
   window.clearTimeout(timer); timer = undefined
   const s = getState()
@@ -206,6 +212,15 @@ export function startSync(language: string) {
   started = true
   const s = getState()
   const known = !!read(TOKEN_KEY) || hasMarker()
+  if (!touched) {
+    const sign = (e: Event) => {
+      if (!e.isTrusted) return
+      touched = true
+      for (const n of SIGNS) window.removeEventListener(n, sign, true)
+      void syncNow() // also how a new visitor learns whether email and payment are on
+    }
+    for (const n of SIGNS) window.addEventListener(n, sign, { capture: true, passive: true })
+  }
   // Nothing on this device but the browser remembers a saved list: fetch it before asking the opening questions.
   restoring = known && s.rev === 0 && !s.quiz && !s.quizSkipped && !Object.keys(s.likes).length
   if (restoring) window.setTimeout(() => { if (restoring) { restoring = false; statusListeners.forEach(fn => fn()) } }, 6000)
@@ -388,6 +403,7 @@ export function track(name: string, once = false) {
 function flushEvents() {
   const names = Object.keys(counts)
   if (!names.length || off()) return
+  if (!mayIntroduce()) { for (const k of names) delete counts[k]; return } // nobody touched anything: not a person's visit
   const body = JSON.stringify({ ev: { ...counts }, lang })
   for (const k of names) delete counts[k]
   try {
