@@ -175,6 +175,7 @@ const de: Dict = {
     nowNote: 'Die Zahl ist der Platz in der Rangliste der {source}, Geburten {dataYear}.',
     azH2: 'Alle Namen von A bis Z',
     figuresH2: 'Die Liste in Zahlen',
+    heartsOpen: 'Meine Favoriten ansehen', heartsMore: 'Weiter mit Premium',
     up: '{n} {n|Platz|Plätze} gestiegen', down: '{n} {n|Platz|Plätze} gefallen',
   },
   namesHub: {

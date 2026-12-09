@@ -33,9 +33,10 @@ rmSync(DIST, { recursive: true, force: true })
 // The site uses plain links, so they are dead weight: skip them and halve the upload.
 // The IndexNow key (public/<32 hex>.txt) is a .txt that has to be served: scripts/indexnow.mjs.
 const isRscPayload = (name) => name.endsWith('.txt') && name !== 'robots.txt' && name !== 'llms.txt' && !/^[0-9a-f]{32}\.txt$/.test(name)
-// Name, list and hub pages have no client components: the only scripts they need are /search.js and /consent.js. Removing the
+// Name, list and hub pages have no client components: the only scripts they need are /search.js, /consent.js and, on a list,
+// /like.js (the hearts). Removing the
 // framework runtime and the inlined RSC payload takes each of them from about 38 KB to about 10 KB.
-const NEXT_SCRIPT = /<script\b(?![^>]*type="application\/ld\+json")(?![^>]*src="\/(?:search|consent)\.js")[^>]*>[\s\S]*?<\/script>/g
+const NEXT_SCRIPT = /<script\b(?![^>]*type="application\/ld\+json")(?![^>]*src="\/(?:search|consent|like)\.js")[^>]*>[\s\S]*?<\/script>/g
 const SCRIPT_PRELOAD = /<link\b[^>]*\bas="script"[^>]*>/g
 const staticHtml = html => html.replace(NEXT_SCRIPT, '').replace(SCRIPT_PRELOAD, '')
 // These keep React: the home (live deck in the hero), the app, the vote page and the owner's panel.

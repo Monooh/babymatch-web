@@ -5,8 +5,10 @@ import { listByKey, listNames, relatedLists, type ListInfo } from '@/lib/lists'
 import { NEW_ENTRY, firstLetter, isFiction, parseListKey, type Fame, type Gender, type N } from '@/lib/model'
 import { fameExample, fameWeight, officialFor, ranksFor } from '@/lib/people'
 import { abs, breadcrumbLd, jsonLd } from '@/lib/seo'
+import { FREE_LIKES } from '@/lib/premium'
 import { num, t } from '@/lib/t'
 import { Crumbs } from './Chrome'
+import { IconHeart } from './Icons'
 import { shotSrc } from './Phone'
 
 const MAX_ON_PAGE = 400
@@ -111,6 +113,11 @@ export function ListPage({ l, d, list }: { l: Locale; d: Dict; list: ListInfo })
     )
   }
   const who = (n: N) => (fame ? fameExample(l, n.slug, fame) : null)
+  /** The heart beside a name: it goes onto the visitor's list right here (public/like.js). A button, never a link.
+   *  The script sets its state before React looks at the page in development; in production these pages ship no React. */
+  const Heart = ({ n }: { n: N }) => (
+    <button type="button" className="heart" data-like={n.id} aria-pressed="false" suppressHydrationWarning aria-label={t(d.name.likeCta, { name: n.name })}><IconHeart size={22} /></button>
+  )
 
   const Row = ({ n }: { n: N }) => {
     const person = who(n)
@@ -133,6 +140,7 @@ export function ListPage({ l, d, list }: { l: Locale; d: Dict; list: ListInfo })
             {aside ? <span className="row-meaning">{n.meaning}</span> : null}
           </span>
         </a>
+        <Heart n={n} />
       </li>
     )
   }
@@ -189,6 +197,7 @@ export function ListPage({ l, d, list }: { l: Locale; d: Dict; list: ListInfo })
                         {person ? <span className="pick-who">{t(d.list.like, { person: person.name })}</span> : null}
                         <span className="pick-meaning">{n.meaning}</span>
                       </a>
+                      <Heart n={n} />
                     </li>
                   )
                 })}
@@ -276,6 +285,15 @@ export function ListPage({ l, d, list }: { l: Locale; d: Dict; list: ListInfo })
           </div>
         </div>
       </section>
+
+      {/* What the hearts have saved, and the way into the app to see it. Hidden until there is something on the list. */}
+      <div className="saved-bar" hidden suppressHydrationWarning data-like-bar data-free={FREE_LIKES}
+        data-one={t(d.app.likes.count, { count: 1 })} data-many={t(d.app.likes.count, { count: '{n}' })} data-limit={t(d.app.premium.likesH, { count: '{n}' })}>
+        <p><IconHeart size={18} /><span data-like-text suppressHydrationWarning>{t(d.app.likes.count, { count: 1 })}</span></p>
+        <a className="btn btn--small btn--primary" data-like-open suppressHydrationWarning rel="nofollow" href={`${paths.app(l)}?from=list&tab=likes`}>{d.list.heartsOpen}</a>
+        <a className="btn btn--small btn--primary" data-like-more hidden suppressHydrationWarning rel="nofollow" href={`${paths.app(l)}?from=list&wall=1`}>{d.list.heartsMore}</a>
+      </div>
+      <script src="/like.js" defer />
     </>
   )
 }

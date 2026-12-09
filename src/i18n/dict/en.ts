@@ -174,6 +174,7 @@ const en = {
     nowNote: 'The number is its place in the {source} ranking, births in {dataYear}.',
     azH2: 'All the names, A to Z',
     figuresH2: 'The list in figures',
+    heartsOpen: 'See my favourites', heartsMore: 'Keep going with Premium',
     up: 'Up {n} {n|place|places}', down: 'Down {n} {n|place|places}',
   },
   namesHub: {

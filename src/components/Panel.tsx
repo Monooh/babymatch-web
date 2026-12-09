@@ -300,6 +300,8 @@ export function Panel() {
               { label: 'Ficha de un nombre', value: e('land_name') }, { label: 'Lista de nombres', value: e('land_list') }, { label: 'Portada', value: e('land_home') },
               { label: 'La app', value: e('land_app') }, { label: 'Santoral', value: e('land_saints') }, { label: 'Estudio del INE', value: e('land_data') }, { label: 'Otras páginas', value: e('land_other') },
             ].map(r => ({ ...r, note: pct(r.value, arrivals) }))} />
+            {/* The hearts on the list pages (public/like.js): counted once per page opened, however many names are saved there. */}
+            {e('list_like') ? <p className="panel-note">En las listas, {num(e('list_like'))} visitas han guardado algún nombre con el corazón ({pct(e('list_like'), e('land_list'))} de las que entran por una lista).</p> : null}
           </div>
           <div>
             <h3>Desde dónde abren la app</h3>

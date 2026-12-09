@@ -175,6 +175,7 @@ const fr: Dict = {
     nowNote: 'Le numéro est sa place au classement {source}, naissances de {dataYear}.',
     azH2: 'Tous les prénoms, de A à Z',
     figuresH2: 'La liste en chiffres',
+    heartsOpen: 'Voir mes favoris', heartsMore: 'Continuer avec Premium',
     up: '{n} {n|place gagnée|places gagnées}', down: '{n} {n|place perdue|places perdues}',
   },
   namesHub: {

@@ -31,6 +31,8 @@ const EVENTS = new Set(['app_open', 'quiz_start', 'quiz_done', 'quiz_skip', 'fir
   'wall_invite', 'remind_on',
   // the account: the screen came up at the third like, a code was asked for, the code was right
   'account_ask', 'account_start', 'account_done', 'news_yes', 'invite_ask',
+  // a heart tapped on a list page of the site (public/like.js): once per page opened
+  'list_like',
   // arrivals at the site from outside it, sent by public/consent.js: where from, and on which kind of page
   'visit', 'src_search', 'src_ai', 'src_social', 'src_other', 'src_direct', 'land_home', 'land_name', 'land_list', 'land_saints', 'land_app', 'land_data', 'land_other'])
 const BOTS = /bot|crawl|spider|slurp|headless|lighthouse|preview|monitor|python|curl|wget|scan/i

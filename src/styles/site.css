@@ -815,6 +815,30 @@ h2.h-sm { margin-bottom: var(--space-xl); }
 .row-side { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-2xs) var(--space-xs); max-width: 55%; text-align: right; align-self: center; }
 .row-side .chip { font-style: normal; }
 .row-side small { font-size: var(--text-xs); color: var(--color-muted); }
+/* the heart beside each name (public/like.js) and the bar that says what it has saved */
+.rows-names li, .tops-rail li { position: relative; }
+/* In a row the heart sits beside the name; who bears it and what it means keep the full width underneath. */
+.rows-names .row-head { padding-right: 44px; min-height: 32px; }
+.rows-names .heart { top: var(--space-xs); right: var(--space-xs); translate: 0 0; width: 40px; height: 40px; }
+.heart { position: absolute; right: var(--space-sm); top: 50%; translate: 0 -50%; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--radius-pill); background: var(--grain), var(--color-paper-2); box-shadow: inset 0 0 0 1px var(--color-rule); color: var(--color-ink-2); cursor: pointer; transition: background-color var(--dur-micro) var(--ease-snap), color var(--dur-micro) var(--ease-snap); }
+.heart:hover { color: var(--color-coral-ink); }
+.heart:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.heart[aria-pressed="true"] { background: var(--color-accent-3); color: var(--color-ink); box-shadow: none; }
+.heart[aria-pressed="true"] svg { fill: currentColor; }
+.heart--pop { animation: heart-pop var(--dur-long) var(--ease-spring); }
+@keyframes heart-pop { 0% { scale: 1; } 40% { scale: 1.28; } 100% { scale: 1; } }
+.tops-rail .heart { top: var(--space-sm); translate: 0 0; background: var(--grain), var(--color-card); }
+.tops-rail .heart[aria-pressed="true"] { background: var(--color-accent-3); }
+.pick-top { padding-right: 48px; }
+.saved-bar { position: fixed; z-index: var(--z-sticky); left: var(--space-md); right: var(--space-md); bottom: calc(var(--space-md) + env(safe-area-inset-bottom)); max-width: 560px; margin-inline: auto; display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); padding: var(--space-xs) var(--space-xs) var(--space-sm) var(--space-md); border-radius: var(--radius-card); background: var(--color-ink); color: var(--color-paper); box-shadow: var(--shadow-card); }
+.saved-bar p { display: flex; align-items: center; gap: var(--space-xs); min-width: 0; font-size: var(--text-sm); font-weight: 600; line-height: 1.3; }
+.saved-bar p svg { flex: none; color: var(--color-accent-3); fill: currentColor; }
+.saved-bar .btn { flex: none; }
+.saved-bar--nudge { animation: bar-nudge var(--dur-long) var(--ease-snap); }
+@keyframes bar-nudge { 0%, 100% { translate: 0 0; } 25% { translate: -6px 0; } 60% { translate: 5px 0; } }
+/* While the cookie notice is up it owns the bottom of the screen: the bar waits under the header. */
+body:has(> .consent) .saved-bar { bottom: auto; top: calc(var(--nav-h) + var(--space-xs)); }
+main:has(> .saved-bar:not([hidden])) { padding-bottom: 88px; }
 .rail--sm { padding-bottom: var(--space-md); }
 .tile--sm { flex-basis: 240px; min-height: 150px; gap: var(--space-lg); }
 .tile--sm h3 { font-size: var(--text-xl); line-height: 1.12; }

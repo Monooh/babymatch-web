@@ -51,6 +51,8 @@ export function BabyApp(props: AppProps) {
   const seed = useRef(1)
   const firstSlug = useRef<string | null>(null)
   const likeFirst = useRef(false)                                      // arrived from "I like <name>" on that name's page
+  const [peek, setPeek] = useState(false)                              // came from a list page to see the names saved there
+  const wallFirst = useRef(false)                                      // …or with the day's likes used up there
   const [saved, setSaved] = useState<string | null>(null)              // …and the name is on the list now
 
   // Names for this language, fetched once.
@@ -99,7 +101,10 @@ export function BabyApp(props: AppProps) {
       if (inv && inv.ids.length && !own) setInvite(inv)
     }
     // The address must not keep a code or a key: it would end up in the history and in screenshots.
-    if (list || firstSlug.current || joinLink || keyLink || oldLink || mailLink || offLink || paidLink || url.searchParams.has('from')) window.history.replaceState(null, '', url.pathname)
+    // From the hearts on a list page: straight to the names just saved, or to the offer when the day's likes ran out there.
+    if (url.searchParams.get('tab') === 'likes') { setTab('likes'); setPeek(true) }
+    wallFirst.current = url.searchParams.get('wall') === '1'
+    if (list || firstSlug.current || joinLink || keyLink || oldLink || mailLink || offLink || paidLink || url.searchParams.has('from') || url.searchParams.has('tab') || url.searchParams.has('wall')) window.history.replaceState(null, '', url.pathname)
     startSync(lang)
     // Back from Stripe, or a payment was started here and its outcome is still unknown: ask the server how it went.
     if (paidLink) {
@@ -119,7 +124,7 @@ export function BabyApp(props: AppProps) {
     // Where this visit to the app came from: a name page, a list, the home, a partner's link, or somewhere else.
     let fromHome = false
     try { fromHome = new URL(document.referrer).pathname.replace(/\/$/, '') === hrefs.home.replace(/\/$/, '') && new URL(document.referrer).origin === url.origin } catch { /* no referrer */ }
-    track(url.searchParams.get('from') === 'vote' ? 'from_vote' : joinLink ? 'from_invite' : list ? 'from_list' : firstSlug.current ? 'from_name' : fromHome ? 'from_home' : 'from_other')
+    track(url.searchParams.get('from') === 'vote' ? 'from_vote' : joinLink ? 'from_invite' : list || url.searchParams.get('from') === 'list' ? 'from_list' : firstSlug.current ? 'from_name' : fromHome ? 'from_home' : 'from_other')
     setMounted(true)
     return () => window.removeEventListener('bm:wall', onWall)
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -139,6 +144,15 @@ export function BabyApp(props: AppProps) {
     track('first_like', true)
     setSaved(n.name)
   }, [mounted, names])
+  // The day's likes ran out on a list page: the offer opens as soon as this device knows there is one to make.
+  useEffect(() => {
+    if (!mounted || !wallFirst.current) return
+    const left = limitsOf(s)
+    if (!left.limited) return // not told yet whether payments are on; this runs again when it is
+    wallFirst.current = false
+    if (!left.canLike) { track('limit_hit'); setWall('likes') }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mounted, s.pay, s.plan])
   const ctx: Ctx | null = names ? { ...props, names, byId } : null
 
   // The deck is rebuilt when taste changes, never on a single swipe (that would reshuffle under the user's thumb).
@@ -245,7 +259,8 @@ export function BabyApp(props: AppProps) {
     setProg({ deck, pos: p.pos - 1, hist: p.hist.slice(0, -1) })
   }
 
-  const needsQuiz = mounted && ((!s.quiz && !s.quizSkipped) || redoQuiz)
+  // Someone who came to see the names they saved on a list page sees them first; the questions wait for the deck.
+  const needsQuiz = mounted && ((!s.quiz && !s.quizSkipped && !(peek && tab === 'likes')) || redoQuiz)
   const activeList = s.list ? props.lists.find(x => x.key === s.list) : null
   const nFilters = activeCount(s.filters)
   const partnerName = s.partner?.name || d.matches.partnerFallback
