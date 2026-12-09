@@ -749,7 +749,9 @@ h2.h-sm { margin-bottom: var(--space-xl); }
 .page-hero--list { padding-block: var(--space-xl) var(--space-lg); }
 .list-hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-2xl); align-items: center; }
 .list-hero--solo { grid-template-columns: minmax(0, 1fr); }
-.list-hero h1 { max-width: none; font-size: var(--text-display-s); hyphens: auto; }
+.list-hero h1 { max-width: none; font-size: var(--text-display-s); }
+/* German titles are single long compounds (Schauspielerinnen): there a hyphen beats a word cut anywhere. Only there. */
+.list-hero h1:lang(de) { hyphens: auto; }
 .list-hero--solo h1 { max-width: 20ch; }
 .pills--seg { margin-top: var(--space-lg); flex-wrap: nowrap; max-width: 30rem; }
 .pills--seg .pill { flex: 1 1 0; min-width: 0; justify-content: center; padding: 0 var(--space-sm); }
