@@ -247,8 +247,6 @@ async function sync(env, body, auth, meta) {
   if (!user) {
     // Someone just looking around has nothing to save: no person is created until there is.
     if (!ops.length && !body.prefs && !body.final) return { data: { ok: true, anon: true, mail: mailOn(env), pay: payOn(env) } };
-    // Nor for a crawler that says it is one (the ones that do not are held back in the app: lib/sync.ts, `touched`).
-    if (BOTS.test(meta.request.headers.get('User-Agent') || '')) return { data: { ok: true, anon: true, mail: mailOn(env), pay: payOn(env) } };
     const made = await createUser(env, body)
     user = made.user; token = made.token
   } else if (body.needToken) {
