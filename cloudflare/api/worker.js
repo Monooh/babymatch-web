@@ -136,11 +136,16 @@ async function newSession(env, userId) {
   await env.DB.prepare('INSERT INTO sessions (hash, user_id, created_at) VALUES (?, ?, ?)').bind(await sha(token), userId, now()).run()
   return token
 }
+/**
+ * A new person, not stored yet: save() writes them, their secret and the first thing they sent in one transaction.
+ * Stored here and saved afterwards, a save that failed (the database's daily write limit, 9-12-2026) left an empty
+ * person behind with a secret nobody received, and every retry of that phone, once a minute, made another.
+ */
 async function createUser(env, body) {
-  const id = pick(16), t = now()
-  await env.DB.prepare('INSERT INTO users (id, name, lang, created_at, updated_at) VALUES (?, ?, ?, ?, ?)')
-    .bind(id, cleanName(body.name) || '', cleanLang(body.lang), t, t).run()
-  return { user: await getUser(env, id), token: await newSession(env, id) }
+  const t = now(), token = secret()
+  const user = { id: pick(16), name: cleanName(body.name) || '', lang: cleanLang(body.lang), swipes: '{}', prefs: '', prefs_at: 0, final: '', final_at: 0,
+    rev: 0, created_at: t, unsaved: await sha(token) }
+  return { user, token }
 }
 
 /**
@@ -166,6 +171,16 @@ async function save(env, user, { ops = [], prefs = null, final = null, name = nu
     const nextName = name !== null && name !== user.name ? name : user.name
     const nextLang = lang && lang !== user.lang ? lang : user.lang
     if (nextName !== user.name || nextLang !== user.lang) dirty = true
+    if (user.unsaved) {
+      const swipes = JSON.stringify(map), c = count(map), t = now()
+      // All or nothing: no person without their secret, and neither of them without what they came to save.
+      await env.DB.batch([
+        env.DB.prepare('INSERT INTO users (id, name, lang, swipes, prefs, prefs_at, final, final_at, likes, supers, rev, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+          .bind(user.id, nextName, nextLang, swipes, prefsText, prefsAt, finalText, finalAt, c.likes, c.supers, dirty ? 1 : 0, user.created_at, t),
+        env.DB.prepare('INSERT INTO sessions (hash, user_id, created_at) VALUES (?, ?, ?)').bind(user.unsaved, user.id, t),
+      ])
+      return { user: await getUser(env, user.id), base: 0, gained: dirty ? gained : [] }
+    }
     if (!dirty) return { user, base: user.rev, gained: [] }
     const swipes = JSON.stringify(map), c = count(map)
     const done = await env.DB.prepare(
