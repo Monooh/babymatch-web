@@ -9,6 +9,7 @@
 // that is sent twice, arrives late or races another device can never drop a name.
 
 import { runBackup, health } from './backup.js'
+import { metered, budget, spend, spendNow } from './budget.js'
 import { mailOn, cleanEmail, compose, send } from './mail.js'
 import { adminLogin, adminOpen, adminOut, adminStats, adminSweep } from './admin.js'
 import { payOn, devPay, checkout, paid, markDevPaid } from './pay.js'
@@ -179,6 +180,7 @@ async function save(env, user, { ops = [], prefs = null, final = null, name = nu
           .bind(user.id, nextName, nextLang, swipes, prefsText, prefsAt, finalText, finalAt, c.likes, c.supers, dirty ? 1 : 0, user.created_at, t),
         env.DB.prepare('INSERT INTO sessions (hash, user_id, created_at) VALUES (?, ?, ?)').bind(user.unsaved, user.id, t),
       ])
+      if (env.tally) env.tally.accounts++
       return { user: await getUser(env, user.id), base: 0, gained: dirty ? gained : [] }
     }
     if (!dirty) return { user, base: user.rev, gained: [] }
@@ -264,6 +266,10 @@ async function sync(env, body, auth, meta) {
   if (!user) {
     // Someone just looking around has nothing to save: no person is created until there is.
     if (!ops.length && !body.prefs && !body.final) return { data: { ok: true, anon: true, mail: mailOn(env), pay: payOn(env) } };
+    // The day's writes are nearly spent, or new people are arriving by the hundred: this one waits. Their phone keeps
+    // what they did and asks again; what is left of the day goes to the lists already here (budget.js).
+    const b = await budget(env)
+    if (b.hold || b.crowded) { console.warn('budget: new person refused', JSON.stringify(b)); return { data: { ok: false, error: 'busy' }, status: 503 } }
     const made = await createUser(env, body)
     user = made.user; token = made.token
   } else if (body.needToken) {
@@ -693,6 +699,7 @@ async function vote(env, body) {
 async function track(env, body, auth, meta) {
   // Crawlers that run scripts would otherwise count as visits and as people opening the app.
   if (BOTS.test(meta.request.headers.get('User-Agent') || '')) return { data: { ok: true } }
+  if ((await budget(env)).ease) return { data: { ok: true } } // half the day's writes are gone: counters are the first thing given up
   const lang = cleanLang(body.lang) || 'xx'
   const stamp = new Date().toISOString(), day = stamp.slice(0, 10), hour = stamp.slice(0, 13)
   const rows = []
@@ -719,8 +726,36 @@ const ROUTES = {
 }
 const PUBLIC = new Set([track, pollGet, vote, adminLogin, adminOpen, adminOut, adminStats]) // no person behind these: nothing to look up
 
+/** The same bindings with the databases counting what they write (budget.js). */
+function counting(env) {
+  const tally = { rows: 0, accounts: 0 }
+  return { ...env, RAW: env.DB, DB: metered(env.DB, tally), BACKUP: env.BACKUP ? metered(env.BACKUP, tally) : env.BACKUP, tally }
+}
+
 export default {
-  async fetch(request, env, ctx) {
+  async fetch(request, plain, ctx) {
+    const env = counting(plain)
+    try { return await answer(request, env, ctx) } finally { spend(env, ctx, env.tally) }
+  },
+
+  /** Every 20 minutes: refresh the backup copy, drop email links that have expired and send the reminders that are due. */
+  async scheduled(event, plain, ctx) {
+    const env = counting(plain)
+    ctx.waitUntil((async () => {
+      try {
+        await env.DB.prepare('DELETE FROM mail_tokens WHERE created_at < ?').bind(Date.now() - TOKEN_AGE).run()
+        await adminSweep(env)
+        // On its own: a reminder that fails must not keep the backup from running.
+        if (mailOn(env)) await sendReminders(env, env.DEV_ORIGIN || SITE).catch(e => console.error('remind', e && e.stack ? e.stack : e))
+        const r = await runBackup(env, Date.now(), { hold: (await budget(env)).hold })
+        if (!r.ok) console.error('backup', JSON.stringify(r))
+      } catch (e) { console.error('backup', e && e.stack ? e.stack : e) }
+      await spendNow(env, env.tally)
+    })())
+  },
+}
+
+async function answer(request, env, ctx) {
     const url = new URL(request.url)
     if (url.pathname === '/api/health' && request.method === 'GET') {
       const h = await health(env)
@@ -775,19 +810,4 @@ export default {
       console.error(url.pathname, e && e.stack ? e.stack : e)
       return reply({ ok: false, error: 'server' }, { status: 500, cors })
     }
-  },
-
-  /** Every 20 minutes: refresh the backup copy, drop email links that have expired and send the reminders that are due. */
-  async scheduled(event, env, ctx) {
-    ctx.waitUntil((async () => {
-      try {
-        await env.DB.prepare('DELETE FROM mail_tokens WHERE created_at < ?').bind(Date.now() - TOKEN_AGE).run()
-        await adminSweep(env)
-        // On its own: a reminder that fails must not keep the backup from running.
-        if (mailOn(env)) await sendReminders(env, env.DEV_ORIGIN || SITE).catch(e => console.error('remind', e && e.stack ? e.stack : e))
-        const r = await runBackup(env)
-        if (!r.ok) console.error('backup', JSON.stringify(r))
-      } catch (e) { console.error('backup', e && e.stack ? e.stack : e) }
-    })())
-  },
 }

@@ -7,6 +7,7 @@
 
 import { mailOn, compose, send } from './mail.js'
 import { payOn, priceNow, CURRENCY } from './pay.js'
+import { budget } from './budget.js'
 
 const LINK_AGE = 20 * 60_000
 const SESSION_AGE = 60 * 86400_000
@@ -134,7 +135,10 @@ export async function adminStats(env, body, auth, meta) {
     if (shared) withMatch++
   }
 
+  const spent = await budget(env)
   return { data: {
+    // The day's writes to the database as the Worker counts them, and what it has given up because of them (budget.js).
+    writes: { rows: spent.rows, limit: spent.limit, ease: spent.ease, hold: spent.hold },
     ok: true, days, hourly, hourlySince: (since[0] && since[0].first) || null, today, from, before, at: t,
     events: events.map(r => [r.day, r.name, r.n]),
     langs: langs.map(r => [r.lang, r.name, r.n]),
@@ -159,5 +163,6 @@ export function adminSweep(env) {
     env.DB.prepare('DELETE FROM admin_tokens WHERE created_at < ?').bind(Date.now() - LINK_AGE),
     env.DB.prepare('DELETE FROM admin_sessions WHERE created_at < ?').bind(Date.now() - SESSION_AGE),
     env.DB.prepare('DELETE FROM events_h WHERE hour < ?').bind(hourOf(Date.now() - 14 * DAY)),
+    env.DB.prepare('DELETE FROM usage WHERE hour < ?').bind(hourOf(Date.now() - 60 * DAY)),
   ])
 }

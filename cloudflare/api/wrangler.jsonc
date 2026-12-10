@@ -12,6 +12,8 @@
     { "binding": "BACKUP", "database_name": "babymatch-backup", "database_id": "5340abf3-5939-4425-a954-5e63d4e0e344", "migrations_dir": "./migrations-backup" }
   ],
   "triggers": { "crons": ["*/20 * * * *"] },
+  // The Worker counts the rows it writes and gives up counters, new people and the backup, in that order, before the
+  // free plan's 100,000 a day are gone (budget.js). On Workers Paid: "vars": { "ROW_LIMIT": "off" } or the day's share.
   // Email is off until a provider is added: either the Cloudflare binding (Workers Paid)
   //   "send_email": [{ "name": "EMAIL" }],
   // or a Resend key: `npx wrangler secret put RESEND_API_KEY`. See mail.js.

@@ -15,12 +15,15 @@ const CHUNK = 40
 
 const day = t => new Date(t).toISOString().slice(0, 10)
 
-export async function runBackup(env, t = Date.now()) {
+export async function runBackup(env, t = Date.now(), { hold = false } = {}) {
   const B = env.BACKUP
   if (!B) return { ok: false, error: 'no_backup' }
   const meta = Object.fromEntries((await B.prepare('SELECT k, v FROM meta').all()).results.map(r => [r.k, r.v]))
   const cursor = k => { try { const v = JSON.parse(meta[k]); return Array.isArray(v) ? v : [0, ''] } catch { return [0, ''] } }
   const set = (k, v) => B.prepare('INSERT INTO meta (k, v) VALUES (?, ?) ON CONFLICT (k) DO UPDATE SET v = excluded.v').bind(k, v)
+  // The day's writes are nearly spent (budget.js): what is left goes to the lists themselves. The copy says it ran and
+  // that it is waiting, and catches up from the same place after midnight UTC.
+  if (hold) { await B.batch([set('run', String(t)), set('held', String(t))]); return { ok: true, held: true, users: 0, sessions: 0, gone: 0, more: true } }
   const steps = []
 
   const gone = (await env.DB.prepare('SELECT id FROM gone ORDER BY at LIMIT 200').all()).results
@@ -55,7 +58,9 @@ export async function runBackup(env, t = Date.now()) {
 
   if (meta.pruned !== today) steps.push(B.prepare('DELETE FROM users_versions WHERE day < ?').bind(day(t - KEEP_DAYS * 86400_000)), set('pruned', today))
   // The cursors go last: if a batch fails the next run starts from the same place, and copying twice is harmless.
-  steps.push(set('users', JSON.stringify([uAt, uId])), set('sessions', JSON.stringify([sAt, sHash])), set('run', String(t)))
+  if (users.length) steps.push(set('users', JSON.stringify([uAt, uId])))
+  if (sessions.length) steps.push(set('sessions', JSON.stringify([sAt, sHash])))
+  steps.push(set('run', String(t)))
   for (let i = 0; i < steps.length; i += CHUNK) await B.batch(steps.slice(i, i + CHUNK))
   if (gone.length) await env.DB.batch(gone.map(g => env.DB.prepare('DELETE FROM gone WHERE id = ?').bind(g.id)))
   return { ok: true, users: users.length, sessions: sessions.length, gone: gone.length, more: users.length === USERS || sessions.length === SESSIONS }
@@ -63,14 +68,16 @@ export async function runBackup(env, t = Date.now()) {
 
 /** For the monitor: does the main database answer, and did the backup run lately? No figures about people. */
 export async function health(env, t = Date.now()) {
-  let db = false, backup = !env.BACKUP, age = null
+  let db = false, backup = !env.BACKUP, age = null, held = false
   try { db = (await env.DB.prepare('SELECT 1 AS one').first()).one === 1 } catch { /* reported as false */ }
   if (env.BACKUP) {
     try {
-      const row = await env.BACKUP.prepare("SELECT v FROM meta WHERE k = 'run'").first()
-      age = row ? Math.round((t - Number(row.v)) / 60_000) : null
+      const rows = (await env.BACKUP.prepare("SELECT k, v FROM meta WHERE k IN ('run', 'held')").all()).results
+      const at = Object.fromEntries(rows.map(r => [r.k, Number(r.v)]))
+      age = at.run ? Math.round((t - at.run) / 60_000) : null
       backup = age !== null && age <= 90
+      held = !!at.held && at.held === at.run // the last run copied nothing: the day's writes were nearly spent
     } catch { /* reported as false */ }
   }
-  return { ok: db && backup, db, backup, backupAgeMinutes: age }
+  return { ok: db && backup, db, backup, backupAgeMinutes: age, ...(held ? { backupHeld: true } : {}) }
 }

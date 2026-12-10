@@ -16,6 +16,8 @@ type Stats = {
   fresh: [string, number][]; cohorts: { first: number; n: number; back1: number; back7: number; liked10: number; paired: number }[]
   polls: { polls?: number; votes?: number }; couples: { couples: number; withMatch: number; matches: number }
   sales?: Sales
+  /** The day's rows written to the database as the Worker counts them, and what it has given up (cloudflare/api/budget.js). */
+  writes?: { rows: number; limit: number; ease: boolean; hold: boolean }
 }
 /** Sales of Premium, counted by paid Checkout session. `started` are people who opened the payment page; `unpaid`, those who left it. */
 type Sales = {
@@ -214,6 +216,14 @@ export function Panel() {
       </header>
 
       {partial ? <p className="panel-note" role="status">{stats.hourlySince ? `El recuento por horas empezó el ${hourLabel(stats.hourlySince)}: hasta que pase un día entero, estas 24 horas están incompletas.` : 'El recuento por horas acaba de empezar: aún no hay ninguna hora contada.'} Las vistas de 7, 30 y 90 días no cambian.</p> : null}
+
+      {stats.writes && stats.writes.limit ? (
+        <p className="panel-note" role={stats.writes.ease ? 'alert' : undefined}>
+          Base de datos hoy: {num(stats.writes.rows)} escrituras de {num(stats.writes.limit)} ({pct(stats.writes.rows, stats.writes.limit)}). El contador vuelve a cero a las 00:00 UTC (la 01:00 en invierno, las 02:00 en verano).
+          {stats.writes.hold ? ' Queda poco margen: no se crean cuentas nuevas ni se actualiza la copia de seguridad hasta entonces; las listas de quien ya está dentro se siguen guardando.'
+            : stats.writes.ease ? ' Va por más de la mitad: se han dejado de contar visitas y eventos para guardar margen; las listas se siguen guardando.' : ''}
+        </p>
+      ) : null}
 
       <ul className="panel-tiles">
         <Tile label="Llegadas a la web" value={arrivals} before={p('visit')} />
