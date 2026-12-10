@@ -1,7 +1,7 @@
 ---
 title: "Nature girl names in Spain: Olivia, Carmen, Alba, Abril and Marina"
 description: Olivia ("olive tree") is the most given nature girl name in Spain, with 8,950 born since 2020. Carmen, Alba, Abril and Marina follow, according to the INE.
-date: 2026-12-10
+date: 2026-12-11
 kind: dato
 hero: 8,950 | Olivias born since 2020: the most given nature girl name in Spain
 ref: nombres-de-nina-de-la-naturaleza-mas-puestos

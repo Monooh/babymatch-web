@@ -1,7 +1,7 @@
 ---
 title: "Nomes de menina da natureza: Olivia, Carmen, Alba, Abril e Marina"
 description: Olivia («oliveira») é o nome de menina ligado à natureza mais dado na Espanha: 8.950 nascidas desde 2020. Depois vêm Carmen, Alba, Abril e Marina, segundo o INE.
-date: 2026-12-10
+date: 2026-12-11
 kind: dato
 hero: 8.950 | Olivias nascidas desde 2020: o nome de menina da natureza mais dado
 ref: nombres-de-nina-de-la-naturaleza-mas-puestos

@@ -4,6 +4,7 @@ description: Oliver («olivo») es el nombre de niño de la naturaleza más pues
 date: 2026-12-09
 kind: dato
 hero: 6.982 | Olivers nacidos desde 2020: el nombre de niño de la naturaleza más puesto
+video: https://www.youtube.com/shorts/NiTy76AWeLQ
 ---
 
 **Oliver, que significa «olivo», es el nombre de niño de la naturaleza más puesto en España: desde 2020 han nacido 6.982 Olivers. Le siguen Dylan («gran marea, hijo del mar»), con 4.820, Unai, con 2.718, Nil («río Nilo»), con 2.484, y Bosco («bosque»), con 1.076, según el INE.**

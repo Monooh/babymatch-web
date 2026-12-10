@@ -1,7 +1,7 @@
 ---
 title: "Nombres de niña de naturaleza: Olivia, Carmen, Alba, Abril y Marina"
 description: Olivia («olivo») es el nombre de niña de la naturaleza más puesto en España: 8.950 nacidas desde 2020. Le siguen Carmen, Alba, Abril y Marina, según el INE.
-date: 2026-12-10
+date: 2026-12-11
 kind: dato
 hero: 8.950 | Olivias nacidas desde 2020: el nombre de niña de la naturaleza más puesto
 ---

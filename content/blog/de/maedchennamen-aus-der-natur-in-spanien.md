@@ -1,7 +1,7 @@
 ---
 title: "Mädchennamen aus der Natur: Olivia, Carmen, Alba, Abril und Marina"
 description: Olivia („Olivenbaum“) ist in Spanien der häufigste Mädchenname aus der Natur: 8.950 Geburten seit 2020. Es folgen Carmen, Alba, Abril und Marina, laut INE.
-date: 2026-12-10
+date: 2026-12-11
 kind: dato
 hero: 8.950 | Olivias seit 2020 geboren: der häufigste Mädchenname aus der Natur
 ref: nombres-de-nina-de-la-naturaleza-mas-puestos

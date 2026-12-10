@@ -1,7 +1,7 @@
 ---
 title: "Nomi da femmina della natura: Olivia, Carmen, Alba, Abril e Marina"
 description: Olivia («olivo») è il nome da femmina legato alla natura più dato in Spagna: 8.950 nate dal 2020. Seguono Carmen, Alba, Abril e Marina, secondo l’INE.
-date: 2026-12-10
+date: 2026-12-11
 kind: dato
 hero: 8.950 | Olivia nate dal 2020: il nome da femmina della natura più dato
 ref: nombres-de-nina-de-la-naturaleza-mas-puestos
