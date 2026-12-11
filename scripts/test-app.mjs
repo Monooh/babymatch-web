@@ -38,7 +38,7 @@ const like = async (page, n = 1, dismiss = false) => {
   }
 }
 /** The offer that comes up with the day's last like: "tomorrow". */
-const closeWall = async page => { if (await page.$('.sheet-panel .wall-later')) { await page.click('.sheet-panel .wall-later'); await sleep(300) } }
+const closeWall = async page => { if (await page.$('.pw-close')) { await page.click('.pw-close'); await sleep(300) } }
 let asked = 0, invited = 0
 const until = async (fn, ms = 30000) => { const end = Date.now() + ms; for (;;) { const v = await fn(); if (v) return v; if (Date.now() > end) return null; await sleep(400) } }
 /** The next morning: the likes given so far become yesterday's, so the free plan's five a day start again. */
@@ -182,9 +182,9 @@ await like(F.page, 1)
 await until(async () => (await state(F.page)).pay, 15000) // the menu offers Premium once the server has said it can take the payment
 await F.page.click('.app-bar .icon-btn'); await sleep(200)
 await (await F.page.$$('.menu button'))[3].click()
-await F.page.waitForSelector('.sheet-panel .btn--primary')
-ok(/4,99/.test(await text(F.page, '.sheet-panel .btn--primary')) && /9,99/.test(await text(F.page, '.sheet-panel .wall-price')) && !(await F.page.$('.wall-free')), 'the offer shows the launch price and the price after it; with likes left, no other way on is needed', await text(F.page, '.sheet-panel .wall-offer'))
-await F.page.click('.sheet-panel .btn--primary')
+await F.page.waitForSelector('.pw .pw-cta')
+ok(/4,99/.test(await text(F.page, '.pw .pw-cta')) && /9,99/.test(await text(F.page, '.pw-plan')) && (await F.page.$$('.pw-table tbody tr')).length === 3 && !(await F.page.$('.pw-free')), 'the offer shows free beside Premium, the launch price and the price after it; with likes left, no other way on is needed', await text(F.page, '.pw-scroll'))
+await F.page.click('.pw .pw-cta')
 // Locally the payment page is made up: its address is the app's own, with the mark Stripe would come back with.
 let f = await until(async () => { const st = await state(F.page); return st.payAt > 0 && /#paid$/.test(F.page.url()) ? st : null }, 20000)
 ok(f && !f.email && f.plan === 'free' && !(await F.page.$('.acct-form')), 'asking for Premium without an account goes straight to the payment', f && { email: f.email, payAt: f.payAt })
@@ -200,8 +200,8 @@ let h = await state(H.page)
 ok(Object.keys(h.likes).length === 4 && !(await H.page.$('.sheet-panel')), 'four likes go through on the free plan', Object.keys(h.likes).length)
 await H.page.click('.deck-actions .btn--primary'); await sleep(600)
 h = await state(H.page)
-ok(Object.keys(h.likes).length === 5 && /4,99/.test(await text(H.page, '.wall-price')) && !!(await H.page.$('.sheet-panel .wall-free')) && (await H.page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)) === 0, 'the fifth, the last of the day, brings up the offer by itself, with the invitation as a free way on', Object.keys(h.likes).length)
-await H.page.click('.wall-free .btn')
+ok(Object.keys(h.likes).length === 5 && /4,99/.test(await text(H.page, '.pw-plan')) && !!(await H.page.$('.pw-free .link')) && (await H.page.evaluate(() => { const c = document.querySelector('.pw-cta').getBoundingClientRect(), sc = document.querySelector('.pw-scroll'); return c.bottom <= innerHeight && c.top > 0 && sc.scrollHeight <= sc.clientHeight + 1 })) && (await H.page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)) === 0, 'the fifth, the last of the day, brings up the offer by itself: all of it on one screen, the button in sight, the invitation as a free way on', Object.keys(h.likes).length)
+await H.page.click('.pw-free .link')
 await H.page.waitForSelector('.sheet-panel .panel .btn--primary')
 await H.page.click('.sheet-panel .panel .btn--primary')
 await H.page.waitForSelector('.sheet-panel .share-row .btn')

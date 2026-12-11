@@ -458,7 +458,7 @@ export function BabyApp(props: AppProps) {
           </div>
         </div>
       ) : null}
-      {wall && ctx ? <PremiumSheet ctx={ctx} why={wall} onClose={() => setWall(null)} onAccount={() => { setWall(null); setAccount('pay') }} onRemind={() => { setWall(null); setAccount('remind') }} /> : null}
+      {wall && ctx ? <PremiumSheet ctx={ctx} why={wall} left={Math.max(0, deck.length - p.pos)} onClose={() => setWall(null)} onAccount={() => { setWall(null); setAccount('pay') }} onRemind={() => { setWall(null); setAccount('remind') }} /> : null}
 
       {paid ? (
         <div className="overlay" role="dialog" aria-modal="true" aria-labelledby="paid-h">

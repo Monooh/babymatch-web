@@ -2,10 +2,10 @@
 import { useEffect, useState } from 'react'
 import { setState, useStore } from '@/lib/store'
 import { needsAccount, setReminder, startCheckout, track } from '@/lib/sync'
-import { FREE_LIKES, limitsOf, type Wall } from '@/lib/premium'
+import { FREE_LIKES, FREE_SUPERS, limitsOf, type Wall } from '@/lib/premium'
 import { LAUNCH_END, PRICE_CENTS, launchOn, money, priceNow } from '@/lib/price'
 import { t } from '@/lib/t'
-import { IconCheck, IconMail, IconUsers, IconX } from '../Icons'
+import { IconCheck, IconStar, IconX } from '../Icons'
 import { InvitePanel } from './Panels'
 import type { Ctx } from './types'
 
@@ -14,8 +14,14 @@ import type { Ctx } from './types'
  * with only "pay or leave": besides paying once, someone out of likes can send the invitation to their partner (as
  * many likes again that day, once) or ask for an email when the likes are back. Swiping left never stops, and
  * neither does seeing matches. Paying needs no account: the payment page asks for the address.
+ *
+ * The offer itself takes the whole screen and is built the way the offers that sell best are (11-12-2026: of some two
+ * hundred people who saw the old sheet, one pressed the button): why it came up, what going on is worth, free beside
+ * Premium in three rows, one price with what it stands against and until when, and one button that never scrolls
+ * away. The ways to go on without paying stay, below the button and smaller. Every figure on it is true: the names
+ * this person still has to see (`left`), the launch price and its last day.
  */
-export function PremiumSheet({ ctx, why, onClose, onAccount, onRemind }: { ctx: Ctx; why: Wall; onClose: () => void; onAccount: () => void; onRemind: () => void }) {
+export function PremiumSheet({ ctx, why, left = 0, onClose, onAccount, onRemind }: { ctx: Ctx; why: Wall; left?: number; onClose: () => void; onAccount: () => void; onRemind: () => void }) {
   const { d, c, hrefs, lang } = ctx
   const P = d.premium
   const s = useStore()
@@ -52,6 +58,66 @@ export function PremiumSheet({ ctx, why, onClose, onAccount, onRemind }: { ctx: 
   // After the invitation's extra likes the day's count is twice the plan's.
   const today = new Date(); today.setHours(0, 0, 0, 0)
   const quota = FREE_LIKES * (s.bonusAt >= today.getTime() ? 2 : 1)
+  const price = money(priceNow(), lang)
+  if (!premium && !got && !inviting) {
+    const nf = new Intl.NumberFormat(lang)
+    const days = Math.ceil((LAUNCH_END - Date.now()) / 86400_000)
+    const rows: [string, string, string][] = [[P.rowLikes, String(FREE_LIKES), P.noLimit], [P.rowSupers, String(FREE_SUPERS), P.noLimit], [P.rowBoth, '', 'yes']]
+    return (
+      <div className="sheet-back">
+        <div className="pw" role="dialog" aria-modal="true" aria-labelledby="premium-h">
+          <button type="button" className="icon-btn pw-close" onClick={onClose} aria-label={c.close}><IconX /></button>
+          <div className="pw-scroll">
+            <div className="pw-hero">
+              <img src="/logo.png" alt="" width={56} height={56} />
+              <span className="pw-tag"><IconStar size={14} />{P.tag}</span>
+            </div>
+            {why !== 'open' ? <p className="pw-why">{why === 'likes' ? t(P.likesH, { count: quota }) : P.supersH}</p> : null}
+            <h2 id="premium-h">{why === 'open' ? P.openGoH : P.goH}</h2>
+            {left > 0 ? <p className="pw-left">{t(P.leftToSee, { count: left }).replace(String(left), nf.format(left))}</p> : null}
+            <table className="pw-table">
+              <thead><tr><td /><th scope="col">{P.colFree}</th><th scope="col" className="pw-col">{P.tag}</th></tr></thead>
+              <tbody>
+                {rows.map(([label, free, paid]) => (
+                  <tr key={label}>
+                    <th scope="row">{label}</th>
+                    <td>{free || <span aria-hidden="true">–</span>}</td>
+                    <td className="pw-col">{paid === 'yes' ? <span className="pw-yes" role="img" aria-label={P.tag}><IconCheck size={18} /></span> : paid}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="pw-foot">
+            <div className="pw-plan">
+              {launch ? <span className="pw-badge">{t(P.badge, { pct: Math.round((1 - priceNow() / PRICE_CENTS) * 100) })}</span> : null}
+              <div className="pw-plan-row">
+                <p><b>{P.once}</b><small>{P.each}</small></p>
+                <p className="pw-price"><strong>{price}</strong>{launch ? <s>{money(PRICE_CENTS, lang)}</s> : null}</p>
+              </div>
+              {launch ? (
+                <p className="pw-until">
+                  {t(P.until, { date: new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'long', timeZone: 'Europe/Madrid' }).format(LAUNCH_END - 1000) })}
+                  {' · '}{days > 1 ? t(P.daysLeft, { n: days }) : P.lastDay}
+                </p>
+              ) : null}
+            </div>
+            <button type="button" className="btn btn--primary pw-cta" onClick={buy} disabled={state === 'busy'}>{state === 'busy' ? P.busy : t(P.cta, { price })}</button>
+            {state === 'error' ? <p role="alert">{P.error}</p> : null}
+            <p className="pw-fine">{P.small} <a href={hrefs.terms} target="_blank" rel="noopener">{P.terms}</a></p>
+            {invite || reminded || (s.mail && out) ? (
+              <div className="pw-free">
+                {invite ? <button type="button" className="link" onClick={() => setInviting(true)}>{t(P.inviteShort, { count: FREE_LIKES })}</button> : null}
+                {reminded ? <span role="status"><IconCheck size={16} />{P.remindOn}</span>
+                  : s.mail && out ? <button type="button" className="link" onClick={() => void remind()} disabled={rem === 'busy'}>{P.remindShort}</button> : null}
+              </div>
+            ) : null}
+            {rem === 'error' ? <p role="alert">{d.matches.linkError}</p> : null}
+          </div>
+        </div>
+      </div>
+    )
+  }
   return (
     <div className="sheet-back" onClick={e => { if (e.target === e.currentTarget) onClose() }}>
       <div className="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="premium-h">
@@ -70,35 +136,7 @@ export function PremiumSheet({ ctx, why, onClose, onAccount, onRemind }: { ctx: 
               <InvitePanel ctx={ctx} title={P.inviteH} text={t(P.inviteP, { count: FREE_LIKES })} onShared={shared} />
               <button type="button" className="btn" onClick={() => setInviting(false)}>{c.back}</button>
             </>
-          ) : (
-            <>
-              <div className="wall-offer">
-                <p>{P.p}</p>
-                <ul className="perks">
-                  {P.perks.map(x => <li key={x}><IconCheck size={18} />{x}</li>)}
-                </ul>
-                {launch ? (
-                  <div className="wall-price">
-                    <p className="wall-price-now"><strong>{money(priceNow(), lang)}</strong> <s>{money(PRICE_CENTS, lang)}</s></p>
-                    <p>{t(P.launch, { date: new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'long', timeZone: 'Europe/Madrid' }).format(LAUNCH_END - 1000), full: money(PRICE_CENTS, lang) })}</p>
-                  </div>
-                ) : null}
-                <button type="button" className="btn btn--primary" onClick={buy} disabled={state === 'busy'}>{state === 'busy' ? P.busy : t(P.buy, { price: money(priceNow(), lang) })}</button>
-                {state === 'error' ? <p role="alert">{P.error}</p> : null}
-                <p className="muted">{P.small} <a href={hrefs.terms} target="_blank" rel="noopener">{P.terms}</a></p>
-              </div>
-              {invite ? (
-                <section className="panel panel--sugar wall-free">
-                  <div><h3>{P.inviteH}</h3><p>{t(P.inviteP, { count: FREE_LIKES })}</p></div>
-                  <button type="button" className="btn" onClick={() => setInviting(true)}><IconUsers size={20} />{P.inviteGo}</button>
-                </section>
-              ) : null}
-              {reminded ? <p role="status" className="wall-note"><IconCheck size={18} />{P.remindOn}</p>
-                : s.mail && out ? <button type="button" className="btn" onClick={() => void remind()} disabled={rem === 'busy'}><IconMail size={20} />{P.remind}</button> : null}
-              {rem === 'error' ? <p role="alert">{d.matches.linkError}</p> : null}
-              <button type="button" className="link wall-later" onClick={onClose}>{out ? P.later : c.close}</button>
-            </>
-          )}
+          ) : null}
         </div>
       </div>
     </div>

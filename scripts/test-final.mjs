@@ -39,7 +39,7 @@ const dismiss = async page => {
   if (await page.$('.overlay')) { await page.click('.overlay .btn--primary'); await sleep(300) }
   if (await page.$('.acct')) { await page.click('.acct .acct-x'); await sleep(300) } // the account screen that comes up at the third like: not now
   if (await page.$('.sheet-head--bare')) { await page.click('.sheet-head--bare .icon-btn'); await sleep(300) } // "send it to your partner", at the sixth: not now
-  if (await page.$('.sheet-panel .wall-later')) { await page.click('.sheet-panel .wall-later'); await sleep(300) } // the offer, with the day's fifth and last like: tomorrow
+  if (await page.$('.pw-close')) { await page.click('.pw-close'); await sleep(300) } // the offer, with the day's fifth and last like: tomorrow
 }
 const like = async (page, n) => { for (let i = 0; i < n; i++) { await page.click('.deck-actions .btn--primary'); await sleep(500); await dismiss(page) } }
 const until = async (fn, ms = 30000) => { const end = Date.now() + ms; for (;;) { const v = await fn(); if (v) return v; if (Date.now() > end) return null; await sleep(400) } }
