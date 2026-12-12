@@ -4,6 +4,7 @@ description: Olivia («olivo») es el nombre de niña de la naturaleza más pues
 date: 2026-12-11
 kind: dato
 hero: 8.950 | Olivias nacidas desde 2020: el nombre de niña de la naturaleza más puesto
+video: https://www.youtube.com/shorts/qyDf0OUlG1s
 ---
 
 **Olivia, que significa «olivo», es el nombre de niña de la naturaleza más puesto en España: desde 2020 han nacido 8.950 Olivias. Le siguen Carmen («jardín, viña de Dios»), con 8.173, Alba («amanecer»), con 7.228, Abril, con 4.973, y Marina («del mar»), con 3.977, según el INE.**
