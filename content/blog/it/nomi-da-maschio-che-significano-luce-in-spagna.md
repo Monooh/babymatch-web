@@ -4,6 +4,7 @@ description: Lucas («luminoso») è il nome da maschio legato alla luce più da
 date: 2026-12-12
 kind: dato
 hero: 13.129 | Lucas nati dal 2020: il nome che significa luce più dato in Spagna
+video: https://www.youtube.com/shorts/Q23ESPdjsfE
 ref: nombres-de-nino-que-significan-luz
 ---
 

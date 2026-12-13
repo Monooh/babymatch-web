@@ -4,6 +4,7 @@ description: Lucas («luminoso») é o nome de menino ligado à luz mais dado na
 date: 2026-12-12
 kind: dato
 hero: 13.129 | Lucas nascidos desde 2020: o nome que significa luz mais dado na Espanha
+video: https://www.youtube.com/shorts/Q23ESPdjsfE
 ref: nombres-de-nino-que-significan-luz
 ---
 

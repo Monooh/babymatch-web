@@ -4,6 +4,7 @@ description: Lucas („leuchtend“) ist in Spanien der häufigste Jungenname mi
 date: 2026-12-12
 kind: dato
 hero: 13.129 | Jungen namens Lucas seit 2020: der häufigste Name, der Licht bedeutet
+video: https://www.youtube.com/shorts/Q23ESPdjsfE
 ref: nombres-de-nino-que-significan-luz
 ---
 

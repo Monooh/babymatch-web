@@ -4,6 +4,7 @@ description: Lucas ("light-giving") is the most given boy name meaning light in 
 date: 2026-12-12
 kind: dato
 hero: 13,129 | boys named Lucas born since 2020: the most given name meaning light
+video: https://www.youtube.com/shorts/Q23ESPdjsfE
 ref: nombres-de-nino-que-significan-luz
 ---
 

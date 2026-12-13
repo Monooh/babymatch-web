@@ -4,6 +4,7 @@ description: Lucas («luminoso») es el nombre de niño con significado de luz m
 date: 2026-12-12
 kind: dato
 hero: 13.129 | Lucas nacidos desde 2020: el nombre de niño que significa luz más puesto
+video: https://www.youtube.com/shorts/Q23ESPdjsfE
 ---
 
 **Lucas, que significa «de Lucania, luminoso», es el nombre de niño con significado de luz más puesto en España: desde 2020 han nacido 13.129 Lucas. Le siguen Jairo («Dios ilumina»), con 792, Uriel («Dios es mi luz»), con 562, Luken («luminoso»), con 505, y Anwar («más luminoso»), con 288, según el INE.**
