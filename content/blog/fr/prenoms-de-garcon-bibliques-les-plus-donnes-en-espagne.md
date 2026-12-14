@@ -5,6 +5,7 @@ date: 2026-12-14
 kind: dato
 hero: 11 381 | garçons prénommés Daniel nés depuis 2020, le biblique qui en compte le plus
 ref: nombres-de-nino-de-la-biblia-mas-puestos
+video: https://www.youtube.com/shorts/tvIADDjD8RQ
 ---
 
 **Daniel (« Dieu est mon juge ») est le prénom biblique de garçon le plus donné en Espagne depuis 2020 : 11 381 garçons, à peine 31 de plus que Pablo (« petit »), qui en compte 11 350. Suivent Thiago avec 7 796, David avec 6 947 et Marcos avec 6 329, selon l'INE, l'institut de statistique espagnol.**

@@ -5,6 +5,7 @@ date: 2026-12-14
 kind: dato
 hero: 11.381 | bambini di nome Daniel nati dal 2020: il nome biblico che ne conta di più
 ref: nombres-de-nino-de-la-biblia-mas-puestos
+video: https://www.youtube.com/shorts/tvIADDjD8RQ
 ---
 
 **Daniel («Dio è il mio giudice») è il nome biblico da maschio più dato in Spagna dal 2020: 11.381 bambini, appena 31 più di Pablo («piccolo»), che ne conta 11.350. Seguono Thiago con 7.796, David con 6.947 e Marcos con 6.329, secondo l'INE, l'istituto di statistica spagnolo.**

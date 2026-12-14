@@ -5,6 +5,7 @@ date: 2026-12-14
 kind: dato
 hero: 11,381 | boys named Daniel born since 2020, the biblical name with the most
 ref: nombres-de-nino-de-la-biblia-mas-puestos
+video: https://www.youtube.com/shorts/tvIADDjD8RQ
 ---
 
 **Daniel ("God is my judge") is the biblical boy name given most in Spain since 2020: 11,381 boys, just 31 more than Pablo ("small"), with 11,350. Next come Thiago with 7,796, David with 6,947 and Marcos with 6,329, according to the INE, Spain's national statistics institute.**

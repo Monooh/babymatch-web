@@ -5,6 +5,7 @@ date: 2026-12-14
 kind: dato
 hero: 11.381 | Jungen namens Daniel seit 2020: der biblische Name mit den meisten
 ref: nombres-de-nino-de-la-biblia-mas-puestos
+video: https://www.youtube.com/shorts/tvIADDjD8RQ
 ---
 
 **Daniel („Gott ist mein Richter“) ist der biblische Jungenname, der in Spanien seit 2020 am häufigsten vergeben wurde: 11.381 Jungen, nur 31 mehr als Pablo („klein“) mit 11.350. Es folgen Thiago mit 7.796, David mit 6.947 und Marcos mit 6.329, laut INE, dem spanischen Statistikamt.**

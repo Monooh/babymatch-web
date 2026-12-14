@@ -4,6 +4,7 @@ description: Daniel es el nombre bíblico de niño que más se ha puesto desde 2
 date: 2026-12-14
 kind: dato
 hero: 11.381 | niños llamados Daniel nacidos desde 2020, el bíblico que más suma
+video: https://www.youtube.com/shorts/tvIADDjD8RQ
 ---
 
 **Daniel («Dios es mi juez») es el nombre de niño de la Biblia que más se ha puesto en España desde 2020: 11.381 niños, solo 31 más que Pablo («pequeño»), con 11.350. Les siguen Thiago, con 7.796, David, con 6.947, y Marcos, con 6.329, según el INE.**

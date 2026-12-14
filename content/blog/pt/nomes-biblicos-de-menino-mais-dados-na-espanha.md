@@ -5,6 +5,7 @@ date: 2026-12-14
 kind: dato
 hero: 11.381 | meninos chamados Daniel nascidos desde 2020: o bíblico que mais soma
 ref: nombres-de-nino-de-la-biblia-mas-puestos
+video: https://www.youtube.com/shorts/tvIADDjD8RQ
 ---
 
 **Daniel («Deus é meu juiz») é o nome bíblico de menino mais dado na Espanha desde 2020: 11.381 meninos, só 31 a mais que Pablo («pequeno»), com 11.350. Depois vêm Thiago, com 7.796, David, com 6.947, e Marcos, com 6.329, segundo o INE, o instituto de estatística da Espanha.**
