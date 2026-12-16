@@ -96,11 +96,13 @@ for (const l of LOCALES) {
   mkdirSync(assets, { recursive: true })
   addShared(assets, { everything: true })
   copyFileSync(join(CF, '_redirects'), join(assets, '_redirects'))
-  // Next writes three sitemaps per language (/sitemap/es.xml, es-top.xml, es-names.xml: src/i18n/config.ts) and no
+  // Next writes the sitemaps of each language (/sitemap/es.xml, es-top.xml and, until March 2027, es-names.xml:
+  // src/i18n/config.ts) and no
   // index. Crawlers that are not told where to look try /sitemap.xml first, so it lists them all, each with the
   // newest date it declares.
-  const maps = LOCALES.flatMap(l => ['', '-top', '-names'].map(part => `${l}${part}.xml`))
-  const missing = maps.filter(f => !existsSync(join(OUT, 'sitemap', f)))
+  const written = f => existsSync(join(OUT, 'sitemap', f))
+  const maps = LOCALES.flatMap(l => ['', '-top', '-names'].map(part => `${l}${part}.xml`)).filter(f => written(f) || !f.includes('-names'))
+  const missing = maps.filter(f => !written(f))
   if (missing.length) { console.error(`sitemaps missing from out/sitemap: ${missing.join(', ')}`); process.exit(1) }
   const newest = f => (readFileSync(join(OUT, 'sitemap', f), 'utf8').match(/<lastmod>[^<]+/g) || []).map(m => m.slice(9)).sort().at(-1)
   writeFileSync(join(assets, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${maps.map(f => `  <sitemap><loc>https://${DOMAIN}/sitemap/${f}</loc><lastmod>${newest(f)}</lastmod></sitemap>`).join('\n')}\n</sitemapindex>\n`)

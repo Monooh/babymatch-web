@@ -1,8 +1,9 @@
 import type { MetadataRoute } from 'next'
-import { LOCALES, HREFLANG, SITE_URL, paths, sitemapIds, type Locale } from '@/i18n/config'
+import { LOCALES, HREFLANG, RETIRED_ON, SITE_URL, paths, sitemapIds, type Locale } from '@/i18n/config'
 import { allNames } from '@/lib/names'
 import { allLists, listByKey } from '@/lib/lists'
-import { dayPages, daySlug, hasDayPage, monthSlug } from '@/lib/saints'
+import { DAYS_INDEXED, listIn, listIndexed, nameIn, nameIndexed } from '@/lib/indexed'
+import { dayPages, daySlug, monthSlug } from '@/lib/saints'
 import { STUDY } from '@/lib/study'
 import { blogPath, hasBlog, posts, versionPath } from '@/lib/blog'
 import { GIFT_UPDATED } from '@/i18n/gift'
@@ -19,8 +20,6 @@ export function generateSitemaps() {
 // every morning, and a date that moves daily on every page is a date no search engine believes.
 const day = (iso: string) => new Date(iso + 'T08:00:00Z')
 const latest = (...days: string[]) => day(days.sort().at(-1)!)
-/** A name earns the short sitemap when it belongs to the language and is in real use there. */
-const isTop = (n: { home: boolean; pop: number }) => n.home && n.pop >= 3
 
 const u = (p: string) => SITE_URL + p
 function langs(build: (l: Locale) => string | null) {
@@ -32,12 +31,23 @@ function langs(build: (l: Locale) => string | null) {
 export default async function sitemap({ id }: { id: string }): Promise<MetadataRoute.Sitemap> {
   const [code, part = ''] = String(id).split('-')
   const l = (LOCALES as readonly string[]).includes(code) ? (code as Locale) : 'en'
+  if (part === 'top') {
+    const lastModified = latest(UPDATED.names, RETIRED_ON) // their template was rewritten that day too
+    return allNames(l).filter(nameIndexed).map(n => {
+      const offered = nameIn(n.slug)
+      return {
+        url: u(paths.name(l, n.slug)), lastModified, changeFrequency: 'monthly' as const, priority: 0.7,
+        alternates: langs(o => offered.has(o) ? paths.name(o, n.slug) : null),
+      }
+    })
+  }
+  // The pages taken out of the index, listed for a while so that crawlers come back and see it (src/i18n/config.ts).
   if (part) {
-    const lastModified = day(UPDATED.names)
-    return allNames(l).filter(n => isTop(n) === (part === 'top')).map(n => ({
-      url: u(paths.name(l, n.slug)), lastModified, changeFrequency: 'monthly' as const, priority: part === 'top' ? 0.7 : 0.5,
-      alternates: langs(o => paths.name(o, n.slug)),
-    }))
+    return [
+      ...allNames(l).filter(n => !nameIndexed(n)).map(n => paths.name(l, n.slug)),
+      ...allLists(l).filter(x => !listIndexed(x)).map(x => paths.list(l, x.slug)),
+      ...(DAYS_INDEXED ? [] : dayPages(l).map(x => paths.saintsDay(l, daySlug(l, x.month, x.day)))),
+    ].map(path => ({ url: u(path), lastModified: day(RETIRED_ON) }))
   }
   const site = day(UPDATED.site), saints = day(UPDATED.saints), lists = latest(UPDATED.site, UPDATED.names)
   const blog = posts(l)
@@ -61,13 +71,12 @@ export default async function sitemap({ id }: { id: string }): Promise<MetadataR
       url: u(paths.saintsMonth(l, monthSlug(l, i + 1))), lastModified: saints, changeFrequency: 'monthly' as const, priority: 0.6,
       alternates: langs(o => paths.saintsMonth(o, monthSlug(o, i + 1))),
     })),
-    ...dayPages(l).map(x => ({
-      url: u(paths.saintsDay(l, daySlug(l, x.month, x.day))), lastModified: saints, changeFrequency: 'monthly' as const, priority: 0.5,
-      alternates: langs(o => hasDayPage(o, x.month, x.day) ? paths.saintsDay(o, daySlug(o, x.month, x.day)) : null),
-    })),
-    ...allLists(l).map(x => ({
-      url: u(paths.list(l, x.slug)), lastModified: lists, changeFrequency: 'weekly' as const, priority: 0.8,
-      alternates: langs(o => { const y = listByKey(o, x.key); return y ? paths.list(o, y.slug) : null }),
-    })),
+    ...allLists(l).filter(listIndexed).map(x => {
+      const offered = listIn(x.key)
+      return {
+        url: u(paths.list(l, x.slug)), lastModified: lists, changeFrequency: 'weekly' as const, priority: 0.8,
+        alternates: langs(o => { const y = listByKey(o, x.key); return y && offered.has(o) ? paths.list(o, y.slug) : null }),
+      }
+    }),
   ]
 }

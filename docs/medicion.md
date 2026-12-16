@@ -112,6 +112,31 @@ Son umbrales de partida, elegidos con criterio y no con datos propios: revisarlo
 El paso siguiente antes de construir nada de pago es una **prueba de puerta falsa**: un botón «Premium» que solo
 cuenta cuánta gente lo toca (evento `premium_tap`) y explica que llegará pronto.
 
+## Diciembre de 2026: Google deja de enseñar la web
+
+Lo que se vio en Search Console y en el contador propio:
+
+| Día | Impresiones | Clics | Llegadas desde buscadores (contador propio) |
+|---|---:|---:|---:|
+| 6-12 | 34.870 | 58 | 74 |
+| 9-12 | 27.440 | 33 | 32 |
+| 12-12 | 8.978 | 38 | 45 |
+| 13-12 | 159 | 4 | 7 |
+| 14-12 | 133 | 2 | 5 |
+| 15-12 | unas 50 | 0 | 0 |
+
+- **Descartado**: acción manual, problema de seguridad, errores del servidor (rastreo con 200 en casi el 100 %), robots.txt,
+  `noindex`, canónicas. Las páginas seguían «en Google» al inspeccionarlas.
+- **Causa más probable, no demostrada** (Google no la comunica): una rebaja automática de todo el dominio. El 2 de diciembre
+  rastreó unas 27.000 páginas de golpe e indexó 26.000, todas de la misma plantilla; el 8 y el 9 pasó su actualización
+  contra el spam. La política que encaja es la de contenido a escala.
+- **Hecho el 16-12-2026**: de unas 61.000 páginas ofrecidas a los buscadores se pasa a unas 6.250 (`src/lib/indexed.ts`).
+  Las demás siguen abiertas para quien navega y para la app, con `noindex`. De la ficha de cada nombre se quita el
+  bloque de preguntas, que repetía lo que ya decía la página.
+- **Qué mirar**: que bajen las indexadas (informe de páginas) y que vuelvan las impresiones de las listas. Recuperarse de algo
+  así lleva de semanas a meses, y no está garantizado. No volver a abrir páginas a Google en masa: de pocas en pocas, y solo si
+  las que ya están funcionan.
+
 ## Hecho
 
 - Search Console, 25-11-2026: los seis sitemaps leídos sin errores (unas 10.200 páginas descubiertas en cada uno), 90 rastreos y ninguna página indexada todavía. Pedida a mano la indexación de diez páginas: portada española e inglesa, estudio del INE, índices de nombres, listas y santoral, listas de niña y de niño, la app y la ficha de Josefa.

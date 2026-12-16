@@ -11,9 +11,9 @@ import { allLists, listBySlug, listByKey, listsForName } from '@/lib/lists'
 import { firstLetter, nameLength, type N } from '@/lib/model'
 import { famousNamed, ranksFor, type RankRow } from '@/lib/people'
 import { pageMeta, jsonLd, breadcrumbLd, abs } from '@/lib/seo'
+import { DAYS_INDEXED, listIn, nameIn } from '@/lib/indexed'
 import { t, num } from '@/lib/t'
 import { Crumbs } from '@/components/Chrome'
-import { Faq } from '@/components/Faq'
 import { ListPage } from '@/components/ListPage'
 import { shotSrc } from '@/components/Phone'
 
@@ -71,10 +71,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const d = getDict(lang)
   if (r.kind === 'name') {
     const n = r.n
+    const offered = nameIn(n.slug)
     return pageMeta(lang, {
+      noindex: !offered.has(lang),
       title: t(d.name.title, { name: n.name }),
       description: t(d.name.desc, { name: n.name, meaning: n.meaning, root: rootAdj(n.root, lang), genderLower: genderAdj(n.g, lang) }),
-      path: l => paths.name(l, n.slug),
+      path: l => l === lang || offered.has(l) ? paths.name(l, n.slug) : null,
     })
   }
   if (r.kind === 'month') {
@@ -87,16 +89,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (r.kind === 'day') {
     const { names, vars } = dayText(lang, r.month, r.day)
     return pageMeta(lang, {
+      noindex: !DAYS_INDEXED,
       title: t(d.saints.dayTitle, vars), description: t(names.length ? d.saints.dayDesc : d.saints.dayDescNone, vars),
       path: l => hasDayPage(l, r.month, r.day) ? paths.saintsDay(l, daySlug(l, r.month, r.day)) : null,
     })
   }
   const { list } = r
   const lower = lang === 'de' ? list.title : list.title.charAt(0).toLowerCase() + list.title.slice(1)
+  const offered = listIn(list.key)
   return pageMeta(lang, {
+    noindex: !offered.has(lang),
     title: list.title,
     description: t(d.list.desc, { count: num(list.count, HREFLANG[lang]), titleLower: lower }),
-    path: l => { const x = listByKey(l, list.key); return x ? paths.list(l, x.slug) : null },
+    path: l => { const x = listByKey(l, list.key); return x && (l === lang || offered.has(l)) ? paths.list(l, x.slug) : null },
   })
 }
 
@@ -119,7 +124,6 @@ export default async function SlugPage({ params }: Props) {
   const d = getDict(l)
   const nf = (x: number) => num(x, HREFLANG[l])
   const gLabel = (g: string) => (g === 'f' ? d.common.girl : g === 'm' ? d.common.boy : d.common.unisex)
-  const listed = (items: string[]) => new Intl.ListFormat(HREFLANG[l], { style: 'long', type: 'conjunction' }).format(items)
 
   if (r.kind === 'name') {
     const n = r.n
@@ -131,47 +135,31 @@ export default async function SlugPage({ params }: Props) {
     const L = firstLetter(n.name)
     const letterList = listByKey(l, `l:${L.toLowerCase()}${n.g === 'u' ? '' : ':' + n.g}`)
     const sameLetter = (namesByLetter(l).get(L) || []).filter(o => o.id !== n.id && (o.g === n.g || o.g === 'u')).sort((a, b) => b.pop - a.pop || a.name.localeCompare(b.name, l)).slice(0, 12)
-    // The questions people actually type about a name, each answered in one sentence that stands on its own.
-    const faq: [string, string][] = [
-      [t(d.name.qMeaning, { name: n.name }), t(d.name.aMeaning, { name: n.name, meaning: n.meaning })],
-      [t(d.name.qOrigin, { name: n.name }), t(d.name.aOrigin, { name: n.name, root: rootAdj(n.root, l) }) + (cultures ? ' ' + t(d.name.usedIn, { cultures }) : '')],
-      [t(d.name.qGender, { name: n.name }), t(n.g === 'f' ? d.name.aGenderF : n.g === 'm' ? d.name.aGenderM : d.name.aGenderU, { name: n.name })],
-      [t(d.name.qPop, { name: n.name }), t(d.name.aPop, { name: n.name, min: d.pop[0], max: d.pop[4], level: d.pop[n.pop - 1] })],
-    ]
-    if (forms.length) faq.push([t(d.name.qForms, { name: n.name }), t(d.name.aForms, { name: n.name, forms: listed(forms) })])
     // What only this name has: the well-known people who bear it and its place in each country's ranking.
     const famous = famousNamed(l, n.slug)
     const standing = ranksFor(l, n.slug)
     const among = (g: 'f' | 'm') => { const w = g === 'f' ? d.listTitle.girl : d.listTitle.boy; return l === 'en' ? w.toLowerCase() : w }
     const rankLine = (r: RankRow) => t(d.name.rankLine, { country: countryName(r.country, l), source: RANK_SOURCE[r.country], year: r.year, name: n.name, rank: r.rank, g: among(r.g) })
-    if (standing.length) faq[3][1] += ' ' + rankLine(standing[0])
-    if (famous.length >= 2) faq.push([t(d.name.qFamous, { name: n.name }), t(d.name.aFamous, { name: n.name, people: listed(famous.slice(0, 4).map(p => p.name)) })])
     // Name day: the feast of the best-known saint who goes by this name.
     const feast = nameDays(l, n.slug)
-    if (feast.length) faq.push([t(d.name.qSaint, { name: n.name }), t(d.name.saintLine, { name: n.name, date: feast[0].date, saint: feast[0].name })])
     // Official figures: how many people carry the name, their age, where they live, how its use moved.
     const stats = statsFor(l, n.slug)
     const homeStats = stats[0]?.country === l ? stats[0] : null
     const dec = (v: number) => new Intl.NumberFormat(HREFLANG[l], { maximumFractionDigits: 1 }).format(v)
     const day = (iso: string) => new Intl.DateTimeFormat(HREFLANG[l], { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(iso + 'T00:00:00Z'))
-    const told = (x: NameStats, full: boolean) => {
+    const told = (x: NameStats) => {
       const where = countryName(x.country, l)
       const parts = [t(x.kind === 'residents' ? d.name.stLive : d.name.stBorn, { country: where, n: nf(x.n), name: n.name, since: x.since || '' })]
       if (x.age) parts.push(t(d.name.stAge, { age: dec(x.age) }))
-      if (full && x.rank && n.g !== 'u') parts.push(t(d.name.stRank, { rank: nf(x.rank), g: among(n.g) }))
-      if (full && x.rate) parts.push(t(d.name.stRate, { rate: dec(x.rate) }))
+      if (x.rank && n.g !== 'u') parts.push(t(d.name.stRank, { rank: nf(x.rank), g: among(n.g) }))
+      if (x.rate && x.rate >= 0.05) parts.push(t(d.name.stRate, { rate: dec(x.rate) }))
       if (x.peak) parts.push(t(d.name.stPeak, { year: x.peak[0], n: nf(x.peak[1]) }))
-      if (full && x.last) parts.push(t(d.name.stLast, { year: x.last[0], n: nf(x.last[1]) }))
+      if (x.last) parts.push(t(d.name.stLast, { year: x.last[0], n: nf(x.last[1]) }))
       return parts.join(' ')
     }
-    if (stats.length) faq.push([t(d.name.qHowMany, { name: n.name }), stats.slice(0, 3).map(x => told(x, false)).join(' ')])
-    if (homeStats && homeStats.top.length >= 3) faq.push([t(d.name.qWhere, { name: n.name }), t(d.name.aWhere, { country: countryName(l, l), name: n.name, places: listed(homeStats.top.slice(0, 3).map(x => x[0])) })])
     // Names that go with this one: for a brother or sister, and as a second name.
     const sib = siblingNames(l, n)
     const seconds = middleNames(l, n)
-    const sibAll = [...sib.sisters.slice(0, 2), ...sib.brothers.slice(0, 2)]
-    if (sibAll.length >= 3) faq.push([t(d.name.qSiblings, { name: n.name }), t(d.name.aSiblings, { name: n.name, names: listed(sibAll.map(o => o.name)) })])
-    if (seconds.length >= 3) faq.push([t(d.name.qMiddle, { name: n.name }), t(d.name.aMiddle, { names: listed(seconds.slice(0, 3).map(o => `${n.name} ${o.name}`)) })])
     const ld = {
       '@context': 'https://schema.org', '@type': 'DefinedTerm', name: n.name, description: lead, url: abs(paths.name(l, n.slug)),
       inLanguage: HREFLANG[l], inDefinedTermSet: abs(paths.names(l)),
@@ -210,8 +198,6 @@ export default async function SlugPage({ params }: Props) {
             </div>
           </div>
         </section>
-
-        <Faq id="h-faq" title={t(d.name.faqH2, { name: n.name })} items={faq} small />
 
         {famous.length ? (
           <section className="section section--tight" aria-labelledby="h-famous">
@@ -258,7 +244,7 @@ export default async function SlugPage({ params }: Props) {
               {homeStats ? (
                 <div className="stats">
                   <div>
-                    <p className="lead">{told(homeStats, true)}</p>
+                    <p className="lead">{told(homeStats)}</p>
                     {([[d.name.stTop, homeStats.top], [d.name.stTopRate, homeStats.topRate]] as const).map(([label, rows]) => rows.length ? (
                       <div key={label} className="places">
                         <h3>{label}</h3>
@@ -285,7 +271,7 @@ export default async function SlugPage({ params }: Props) {
               {stats.length > (homeStats ? 1 : 0) ? (
                 <>
                   {homeStats ? <h3 className="stats-more">{d.name.stElsewhere}</h3> : null}
-                  <ul className="ranks">{stats.filter(x => x !== homeStats).map(x => <li key={x.country}>{told(x, true)}</li>)}</ul>
+                  <ul className="ranks">{stats.filter(x => x !== homeStats).map(x => <li key={x.country}>{told(x)}</li>)}</ul>
                 </>
               ) : null}
               <p className="muted note">

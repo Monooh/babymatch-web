@@ -3,8 +3,9 @@ import { LOCALES, HREFLANG, OG_LOCALE, DEFAULT_LOCALE, SITE_URL, SITE_NAME, type
 
 export const abs = (path: string) => SITE_URL + path
 
-/** Canonical + hreflang for a page that exists in several languages. `build` may return null where it does not. */
-export function pageMeta(l: Locale, opts: { title: string; description: string; path: (l: Locale) => string | null; absoluteTitle?: boolean }): Metadata {
+/** Canonical + hreflang for a page that exists in several languages. `path` may return null where it does not.
+ *  With `noindex` the page stays out of search engines: it keeps its own address as canonical and names no versions. */
+export function pageMeta(l: Locale, opts: { title: string; description: string; path: (l: Locale) => string | null; absoluteTitle?: boolean; noindex?: boolean }): Metadata {
   const languages: Record<string, string> = {}
   for (const x of LOCALES) { const p = opts.path(x); if (p) languages[HREFLANG[x]] = abs(p) }
   const def = opts.path(DEFAULT_LOCALE)
@@ -13,7 +14,8 @@ export function pageMeta(l: Locale, opts: { title: string; description: string; 
   return {
     title: opts.absoluteTitle ? { absolute: opts.title } : opts.title,
     description: opts.description,
-    alternates: { canonical: url, languages },
+    alternates: opts.noindex ? { canonical: url } : { canonical: url, languages },
+    ...(opts.noindex ? { robots: { index: false, follow: true } } : {}),
     openGraph: { title: opts.title, description: opts.description, url, siteName: SITE_NAME, locale: OG_LOCALE[l], type: 'website', images: [{ url: abs('/icon-512.png'), width: 512, height: 512 }] },
     twitter: { card: 'summary', title: opts.title, description: opts.description },
   }

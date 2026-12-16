@@ -72,11 +72,16 @@ jobs:
       - name: Check the live site
         if: steps.creds.outputs.ready == 'true'
         run: |
-          for path in /es /en/names/olivia /fr/prenoms/emma /de/vornamen/emma /it/nomi/sofia /pt/nomes/helena /es/app /robots.txt /sitemap.xml /sitemap/es.xml /sitemap/es-top.xml /sitemap/pt-names.xml /es/santoral /es/santoral/diciembre /en/name-days/march; do
+          for path in /es /en/names/olivia /fr/prenoms/emma /de/vornamen/emma /it/nomi/sofia /pt/nomes/helena /es/app /robots.txt /sitemap.xml /sitemap/es.xml /sitemap/es-top.xml /es/santoral /es/santoral/diciembre /en/name-days/march; do
             code=$(curl -s -o /dev/null -m 30 -w '%{http_code}' "https://babymatch.app$path")
             echo "$path -> $code"
             [ "$code" = "200" ] || { echo "::error::https://babymatch.app$path answered $code"; exit 1; }
           done
+          # What is offered to Google and what is not (src/lib/indexed.ts): a slip here hides the site or floods it again.
+          for path in /es /es/nombres/lucia /en/names/olivia /es/listas/nombres-de-futbolistas-para-nino; do
+            curl -s -m 30 "https://babymatch.app$path" | grep -q 'name="robots" content="index' || { echo "::error::https://babymatch.app$path is not offered to search engines"; exit 1; }
+          done
+          curl -s -m 30 https://babymatch.app/es/nombres/odilon | grep -q 'name="robots" content="noindex' || { echo "::error::/es/nombres/odilon should say noindex"; exit 1; }
           # The gift page sells: without its scripts the button is there and does nothing (it happened on 16-12-2026).
           for path in /es/regalo /en/gift /fr/cadeau /de/geschenk /it/regalo /pt/presente; do
             curl -s -m 30 "https://babymatch.app$path" | grep -q '_next/static/chunks' || { echo "::error::https://babymatch.app$path has no scripts: its button is dead"; exit 1; }

@@ -78,6 +78,12 @@ export const SOCIAL = [
 
 /** The sitemaps of each language, by kind of page, so Search Console says how each kind is doing and a crawler with
  *  little time for a new site starts with what matters: `es` (home, hubs, lists, blog, name days), `es-top` (the
- *  names of that language people really use) and `es-names` (every other name). Served at /sitemap/<id>.xml. */
-export const SITEMAP_PARTS = ['', '-top', '-names'] as const
+ *  names that language offers to search engines: src/lib/indexed.ts). Served at /sitemap/<id>.xml.
+ *
+ *  `es-names` is temporary: the pages taken out of the index on RETIRED_ON. A crawler has to visit a page again to
+ *  read its `noindex`, and being in a sitemap with a fresh date is what makes it come. After RETIRED_UNTIL the daily
+ *  build stops writing it by itself. */
+export const RETIRED_ON = '2026-12-16'
+export const RETIRED_UNTIL = '2027-03-01'
+export const SITEMAP_PARTS = ['', '-top', ...(Date.now() < Date.parse(RETIRED_UNTIL) ? ['-names'] : [])]
 export const sitemapIds = () => LOCALES.flatMap(l => SITEMAP_PARTS.map(part => l + part))
