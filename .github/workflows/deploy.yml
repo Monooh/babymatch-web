@@ -77,6 +77,10 @@ jobs:
             echo "$path -> $code"
             [ "$code" = "200" ] || { echo "::error::https://babymatch.app$path answered $code"; exit 1; }
           done
+          # The gift page sells: without its scripts the button is there and does nothing (it happened on 16-12-2026).
+          for path in /es/regalo /en/gift /fr/cadeau /de/geschenk /it/regalo /pt/presente; do
+            curl -s -m 30 "https://babymatch.app$path" | grep -q '_next/static/chunks' || { echo "::error::https://babymatch.app$path has no scripts: its button is dead"; exit 1; }
+          done
           # The API that keeps the lists: a request with nothing to save must answer, and create nothing.
           body=$(curl -s -m 30 -X POST -H 'Content-Type: application/json' -d '{}' https://babymatch.app/api/sync)
           echo "/api/sync -> $body"
