@@ -11,13 +11,15 @@ import { t, num } from '@/lib/t'
 import { Crumbs } from '@/components/Chrome'
 import { LegalPage, LegalSections, legalDate, legalDoc } from '@/components/Legal'
 import { getLegal } from '@/i18n/legal'
+import { GiftPage } from '@/components/GiftPage'
+import { giftWords } from '@/i18n/gift'
 
 type Props = { params: Promise<{ lang: string; section: string }> }
-type Kind = 'names' | 'lists' | 'privacy' | 'saints' | 'legal' | 'cookies' | 'terms'
+type Kind = 'names' | 'lists' | 'privacy' | 'saints' | 'legal' | 'cookies' | 'terms' | 'gift'
 
 function kindOf(l: Locale, section: string): Kind | null {
   const s = SEGMENTS[l]
-  const kinds: Kind[] = ['names', 'lists', 'privacy', 'saints', 'legal', 'cookies', 'terms']
+  const kinds: Kind[] = ['names', 'lists', 'privacy', 'saints', 'legal', 'cookies', 'terms', 'gift']
   return kinds.find(k => s[k] === section) ?? null
 }
 
@@ -40,6 +42,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return pageMeta(lang, { title: d.saints.title, description: t(d.saints.desc, { count: num(total, HREFLANG[lang]) }), path: l => paths.saints(l) })
   }
   if (kind === 'privacy') return pageMeta(lang, { title: d.meta.privacyTitle, description: d.privacy.p1, path: l => paths.privacy(l) })
+  if (kind === 'gift') return pageMeta(lang, { title: giftWords(lang).title, description: giftWords(lang).desc, path: l => paths.gift(l) })
   const doc = legalDoc(lang, kind)
   const meta = pageMeta(lang, { title: doc.title, description: doc.desc, path: l => paths[kind](l) })
   // The legal notice carries the owner's postal address: it is published because the law asks for it, and kept out of search results.
@@ -73,6 +76,7 @@ export default async function SectionPage({ params }: Props) {
     )
   }
 
+  if (kind === 'gift') return <GiftPage lang={l} d={d} />
   if (kind === 'legal' || kind === 'cookies' || kind === 'terms') return <LegalPage lang={l} kind={kind} />
 
   if (kind === 'saints') {

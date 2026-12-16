@@ -17,4 +17,6 @@
 /nombres/hebreos /es/listas/nombres-hebreos 301
 /nombres /es/nombres 301
 /app /es/app 301
+/regalo /es/regalo 301
+/gift /en/gift 301
 /nombres/* /es/nombres/:splat 301

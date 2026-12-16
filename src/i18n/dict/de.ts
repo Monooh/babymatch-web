@@ -353,7 +353,7 @@ const de: Dict = {
       inviteH: 'Mit deinem Partner vergleichen',
       inviteP: 'Schick den Link an deinen Partner oder deine Partnerin. Jeder swipt auf dem eigenen Handy, und sobald euch beiden derselbe Name gefällt, erscheint er hier.',
       yourName: 'Dein Vorname',
-      yourNamePh: 'Damit er weiß, von wem es ist',
+      yourNamePh: 'Damit klar ist, von wem es kommt',
       createLink: 'Partner einladen',
       needLikes: 'Mag zuerst ein paar Namen und hol dir dann deinen Link.',
       linkReady: 'Dein Einladungslink',

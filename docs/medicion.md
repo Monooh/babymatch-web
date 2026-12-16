@@ -42,6 +42,8 @@ evento en Google Analytics con el nombre de la tabla.
 | 10 y 50 deslizamientos | `swipes_10`, `swipes_50` | una vez |
 | Primer «me gusta» y 10 «me gusta» | `first_like`, `likes_10` | una vez |
 | Superlike | `superlike` | cada vez |
+| Abre la página de regalo / pulsa regalar | `gift_seen` / `gift_start` | cada vez |
+| La pareja abre el enlace de un regalo | `gift_opened` | cada vez |
 | Crea la invitación | `invite_created` | cada vez |
 | La comparte o la copia | `invite_shared` | cada vez |
 | La pareja abre el enlace | `invite_opened` | cada vez |

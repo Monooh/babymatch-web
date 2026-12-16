@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { LOCALE_CULTURES, isLocale, paths } from '@/i18n/config'
+import { giftApp } from '@/i18n/gift'
 import { getDict } from '@/i18n/dict'
 import { clientLabels } from '@/i18n/taxonomy'
 import { allLists } from '@/lib/lists'
@@ -30,6 +31,7 @@ export default async function AppPage({ params }: Props) {
         pop={d.pop}
         labels={clientLabels(lang)}
         lists={allLists(lang).map(x => ({ key: x.key, title: x.title, count: x.count }))}
+        gift={giftApp(lang)}
         hrefs={{ home: paths.home(lang), names: paths.names(lang), app: paths.app(lang), vote: paths.vote(lang), terms: paths.terms(lang), privacy: paths.privacy(lang) }}
         nativeCultures={LOCALE_CULTURES[lang] as Culture[]}
       />

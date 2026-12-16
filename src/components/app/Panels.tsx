@@ -171,13 +171,15 @@ export function ShareRow({ ctx, link, message, onShared, whatsapp }: { ctx: Ctx;
  * `title` and `text` replace the heading where the panel is shown by itself (the sheet that asks for it while swiping).
  */
 export function InvitePanel({ ctx, title, text, onShared }: { ctx: Ctx; title?: string; text?: string; onShared?: () => void }) {
-  const { d, hrefs } = ctx
+  const { d, hrefs, gift: G } = ctx
   const M = d.matches
   const s = useStore()
+  // Premium bought as a gift, partner not joined yet: the same link, worded as the gift it is.
+  const gift = s.gift && s.plan === 'premium'
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
   const me = s.me.trim()
-  const link = s.invite ? `${window.location.origin}${hrefs.app}#j=${s.invite}${me ? '&n=' + encodeURIComponent(me) : ''}` : ''
+  const link = s.invite ? `${window.location.origin}${hrefs.app}#j=${s.invite}${me ? '&n=' + encodeURIComponent(me) : ''}${gift ? '&g=1' : ''}` : ''
   const make = async () => {
     setBusy(true); setFailed(false)
     const code = await createInvite()
@@ -186,12 +188,12 @@ export function InvitePanel({ ctx, title, text, onShared }: { ctx: Ctx; title?: 
   }
   return (
     <section className="panel panel--sugar">
-      <div><h2 id="invite-h">{title || M.inviteH}</h2><p>{text || M.inviteP}</p></div>
+      <div><h2 id="invite-h">{gift ? G.readyH : title || M.inviteH}</h2><p>{gift ? G.readyP : text || M.inviteP}</p></div>
       {link ? (
         <>
-          <strong>{M.linkReady}</strong>
-          <ShareRow ctx={ctx} whatsapp link={link} message={me ? t(M.shareText, { name: me }) : M.shareTextAnon} onShared={() => { track('invite_shared'); onShared?.() }} />
-          <p role="status">{M.linkWait}</p>
+          <strong>{gift ? G.ready : M.linkReady}</strong>
+          <ShareRow ctx={ctx} whatsapp link={link} message={gift ? (me ? t(G.msg, { name: me }) : G.msgAnon) : me ? t(M.shareText, { name: me }) : M.shareTextAnon} onShared={() => { track('invite_shared'); onShared?.() }} />
+          {gift ? null : <p role="status">{M.linkWait}</p>}
         </>
       ) : (
         <>
@@ -199,7 +201,7 @@ export function InvitePanel({ ctx, title, text, onShared }: { ctx: Ctx; title?: 
             <label htmlFor="me">{M.yourName}</label>
             <input id="me" className="input" name="given-name" autoComplete="given-name" maxLength={30} placeholder={M.yourNamePh} value={s.me} onChange={e => setState({ me: e.target.value })} />
           </div>
-          <button type="button" className="btn btn--primary" onClick={make} disabled={busy}>{busy ? M.joining : M.createLink}</button>
+          <button type="button" className="btn btn--primary" onClick={make} disabled={busy}>{busy ? M.joining : gift ? G.make : M.createLink}</button>
           {failed ? <p role="alert">{M.linkError}</p> : null}
         </>
       )}

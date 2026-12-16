@@ -34,8 +34,8 @@ function paidDev() {
 }
 export const markDevPaid = ref => paidDev().add(ref)
 
-/** Start a payment for this person. Returns { id, url } or null when Stripe refused. */
-export async function checkout(env, user, { lang, back }) {
+/** Start a payment for this person. `cancel` is where leaving the payment page goes. Returns { id, url } or null when Stripe refused. */
+export async function checkout(env, user, { lang, back, cancel = back }) {
   const l = LANGS.has(lang) ? lang : 'en'
   if (devPay(env)) {
     const id = 'dev_' + crypto.randomUUID().replace(/-/g, '')
@@ -50,7 +50,7 @@ export async function checkout(env, user, { lang, back }) {
     client_reference_id: user.id,
     'metadata[user]': user.id,
     success_url: back + '#paid',
-    cancel_url: back,
+    cancel_url: cancel,
     locale: l,
     'custom_text[submit][message]': CONSENT[l],
   })

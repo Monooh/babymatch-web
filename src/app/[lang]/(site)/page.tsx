@@ -13,6 +13,8 @@ import { FREE_LIKES, FREE_SUPERS } from '@/lib/premium'
 import { blogPath, blogWords, hasBlog, posts } from '@/lib/blog'
 import { PostList } from '@/components/Blog'
 import { Torn } from '@/components/Torn'
+import { GiftCard } from '@/components/Gift'
+import { giftWords } from '@/i18n/gift'
 import { HeroDeck } from '@/components/HeroDeck'
 import { Faq } from '@/components/Faq'
 import { tileClass } from '@/components/ListPage'
@@ -111,6 +113,19 @@ export default async function Home({ params }: Props) {
             <li><Phone l={l} shot="invite" alt={alt(d.home.row2T)} /><h3>{d.home.row2T}</h3><p>{d.home.row2D}</p></li>
             <li><Phone l={l} shot="match" alt={alt(d.home.row3T)} clip /><h3>{d.home.row3T}</h3><p>{d.home.row3D}</p></li>
           </ol>
+        </div>
+      </section>
+
+      <section className="section section--tight gift-strip" aria-labelledby="h-gift">
+        <div className="container">
+          <div className="gift-band">
+            <GiftCard w={giftWords(l)} />
+            <div>
+              <h2 id="h-gift">{giftWords(l).title}</h2>
+              <p>{giftWords(l).desc}</p>
+              <a className="btn" href={paths.gift(l)}>{giftWords(l).nav}</a>
+            </div>
+          </div>
         </div>
       </section>
 

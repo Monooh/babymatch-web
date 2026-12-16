@@ -41,7 +41,7 @@ export type State = {
   prefsDirty: boolean
   uid: string | null
   invite: string | null         // my code for a partner to join
-  pending: { code: string; name: string } | null // an invitation opened but not answered or not yet through
+  pending: { code: string; name: string; gift?: boolean } | null // an invitation opened but not answered or not yet through
   seen: number[]                // matches already announced
   once: Record<string, 1>       // one-off usage events already counted
   final: Final
@@ -53,6 +53,7 @@ export type State = {
   plan: 'free' | 'premium'      // Premium lifts the daily limits; one of the couple pays and both have it
   pay: boolean                  // the server can take the payment (otherwise there are no limits and no offer)
   payAt: number                 // when a payment was last started here, to ask the server how it went
+  gift: boolean                 // Premium is being bought, or was, as a gift: the invitation is then written as one
   bonusAt: number               // when the invitation was sent from the day's limit: more likes that day, once
   remind: number                // when the "your likes are back" email will be sent; 0 = not asked for
 }
@@ -61,7 +62,7 @@ export const EMPTY_FILTERS: Filters = { g: [], cultures: [], tags: [], letters: 
 const INITIAL: State = {
   v: 1, quiz: null, quizSkipped: false, likes: {}, nopes: {}, stars: [], filters: EMPTY_FILTERS, list: null, me: '', surname: '', partner: null,
   gone: {}, dirty: {}, rev: 0, prefsAt: 0, prefsDirty: false, uid: null, invite: null, pending: null, seen: [], once: {},
-  final: EMPTY_FINAL, finalAt: 0, finalDirty: false, mail: false, email: null, news: false, plan: 'free', pay: false, payAt: 0, bonusAt: 0, remind: 0,
+  final: EMPTY_FINAL, finalAt: 0, finalDirty: false, mail: false, email: null, news: false, plan: 'free', pay: false, payAt: 0, gift: false, bonusAt: 0, remind: 0,
 }
 const KEY = 'babymatch:v1'
 /** What travels to the server as "preferences": losing a device should not mean answering the questions again. */

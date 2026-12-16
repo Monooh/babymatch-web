@@ -205,6 +205,24 @@ function schedule(ms = 1200) {
 }
 const needsSend = (s: State) => Object.keys(s.dirty).length > 0 || s.prefsDirty || s.finalDirty
 
+/**
+ * For a page outside the app that only sells (the gift page): nothing is sent and nobody is created on the server
+ * until the button is pressed. The page's counters go when it is left, if a person touched it.
+ */
+export function startShop(language: string): () => void {
+  lang = language
+  const sign = (e: Event) => { if (e.isTrusted) touched = true }
+  for (const n of SIGNS) window.addEventListener(n, sign, { capture: true, passive: true })
+  const onHide = () => { if (document.visibilityState === 'hidden') flushEvents() }
+  document.addEventListener('visibilitychange', onHide)
+  window.addEventListener('pagehide', flushEvents)
+  return () => {
+    for (const n of SIGNS) window.removeEventListener(n, sign, true)
+    document.removeEventListener('visibilitychange', onHide)
+    window.removeEventListener('pagehide', flushEvents)
+  }
+}
+
 /** Called once when the app opens. */
 export function startSync(language: string) {
   lang = language
@@ -334,11 +352,12 @@ export async function setReminder(): Promise<'ok' | 'account' | 'network'> {
  * account is needed first: the address given on the payment page becomes the account. 'account' is what an older
  * server answered when it wanted one; null when the payment could not be started.
  */
-export async function startCheckout(): Promise<string | 'account' | null> {
-  const data = await ask('/api/pay')
+export async function startCheckout(gift = false): Promise<string | 'account' | null> {
+  const data = await ask('/api/pay', gift ? { gift: true } : {})
   if (data.error === 'account') return 'account'
   if (!data.ok || !data.url) return null
-  setState({ payAt: Date.now() }, { remote: true })
+  // Bought for oneself after leaving a gift half way: the invitation must not call it a gift.
+  setState({ payAt: Date.now(), gift }, { remote: true })
   return data.url
 }
 /** Ask the server whether the payment went through. True when this person (or their partner) is Premium. */

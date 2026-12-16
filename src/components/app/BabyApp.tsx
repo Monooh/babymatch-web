@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { fromRow, type N, type Row } from '@/lib/model'
 import { actions, getState, setState, useStore, EMPTY_FILTERS } from '@/lib/store'
-import { adoptKey, checkPaid, confirmEmail, forgetAll, joinInvite, removeEmail, startSync, track, useRestoring } from '@/lib/sync'
+import { adoptKey, checkPaid, confirmEmail, createInvite, forgetAll, joinInvite, removeEmail, startSync, track, useRestoring } from '@/lib/sync'
 import { limitsOf, type Wall } from '@/lib/premium'
 import { decodeInvite } from '@/lib/share'
 import { t } from '@/lib/t'
@@ -12,6 +12,7 @@ import { activeCount, buildDeck } from './deck'
 import { Quiz } from './Quiz'
 import { FinalSheet } from './Final'
 import { BackupSheet, FiltersSheet, InvitePanel, LikesTab, ListsTab, MatchesTab } from './Panels'
+import { GiftCard } from '../Gift'
 import { PremiumSheet } from './Premium'
 import { AccountScreen } from './Account'
 import type { AppProps, Ctx } from './types'
@@ -23,7 +24,7 @@ const INVITE_AT = 6
 const ACCOUNT_AT = 3
 
 export function BabyApp(props: AppProps) {
-  const { lang, d, c, hrefs } = props
+  const { lang, d, c, hrefs, gift: G } = props
   const s = useStore()
   const [names, setNames] = useState<N[] | null>(null)
   const [failed, setFailed] = useState(false)
@@ -45,6 +46,7 @@ export function BabyApp(props: AppProps) {
   const [wall, setWall] = useState<Wall | null>(null)                 // the Premium offer, and why it came up
   const [account, setAccount] = useState<'ask' | 'open' | 'pay' | 'remind' | null>(null) // the account screen: it came up by itself, from the menu, on the way to pay, or for "tell me tomorrow"
   const [paid, setPaid] = useState<'wait' | 'yes' | 'no' | null>(null) // back from the payment page
+  const [giftOpen, setGiftOpen] = useState(false)                      // the gift just bought, ready to send
   const [inviteAsk, setInviteAsk] = useState(false)                    // "send this to your partner", once, while swiping
   const [mounted, setMounted] = useState(false)
   const restoring = useRestoring()
@@ -75,7 +77,7 @@ export function BabyApp(props: AppProps) {
     firstSlug.current = url.searchParams.get('n')
     likeFirst.current = !!firstSlug.current && url.searchParams.get('like') === '1'
     const mine = getState()
-    const joinLink = url.hash.match(/^#j=([a-z0-9]{6,20})(?:&n=([^&]*))?$/)
+    const joinLink = url.hash.match(/^#j=([a-z0-9]{6,20})(?:&n=([^&]*))?(&g=1)?$/)
     const keyLink = url.hash.match(/^#k=([\w-]{20,})$/)
     const oldLink = url.hash.match(/^#p=([\w-]+)$/)
     const mailLink = url.hash.match(/^#m=([\w-]{20,})$/)
@@ -86,8 +88,9 @@ export function BabyApp(props: AppProps) {
       if (joinLink[1] !== mine.invite) {
         let name = ''
         try { name = decodeURIComponent(joinLink[2] || '').replace(/[\u0000-\u001f<>]/g, '').slice(0, 30) } catch { /* a mangled name is just left out */ }
-        setState({ pending: { code: joinLink[1], name } }, { remote: true })
+        setState({ pending: { code: joinLink[1], name, gift: !!joinLink[3] } }, { remote: true })
         track('invite_opened')
+        if (joinLink[3]) track('gift_opened')
       }
     } else if (keyLink) {
       setKey(keyLink[1])
@@ -104,19 +107,27 @@ export function BabyApp(props: AppProps) {
     // From the hearts on a list page: straight to the names just saved, or to the offer when the day's likes ran out there.
     if (url.searchParams.get('tab') === 'likes') { setTab('likes'); setPeek(true) }
     wallFirst.current = url.searchParams.get('wall') === '1'
-    if (list || firstSlug.current || joinLink || keyLink || oldLink || mailLink || offLink || paidLink || url.searchParams.has('from') || url.searchParams.has('tab') || url.searchParams.has('wall')) window.history.replaceState(null, '', url.pathname)
+    if (list || firstSlug.current || joinLink || keyLink || oldLink || mailLink || offLink || paidLink || url.searchParams.has('from') || url.searchParams.has('tab') || url.searchParams.has('wall') || url.searchParams.has('gift')) window.history.replaceState(null, '', url.pathname)
     startSync(lang)
+    if (url.searchParams.get('gift') === '1' && mine.gift && mine.plan === 'premium') setGiftOpen(true)
+    const showPaid = () => {
+      track('premium_paid')
+      const st = getState()
+      if (!st.gift) { setPaid('yes'); return }
+      setPaid(null); setGiftOpen(true)
+      // Signed on the gift page already: the link is made now, so the next thing to do is send it.
+      if (!st.partner?.id && !st.invite && st.me.trim()) void createInvite().then(code => { if (code) track('invite_created') })
+    }
     // Back from Stripe, or a payment was started here and its outcome is still unknown: ask the server how it went.
     if (paidLink) {
       setPaid('wait')
       void checkPaid().then(async ok => {
         // Stripe can take a moment to mark the session as paid: ask once more before saying "not yet".
         if (!ok) { await new Promise(r => window.setTimeout(r, 3500)); ok = await checkPaid() }
-        if (ok) track('premium_paid')
-        setPaid(ok ? 'yes' : 'no')
+        if (ok) showPaid(); else setPaid('no')
       })
     } else if (mine.plan !== 'premium' && mine.payAt && Date.now() - mine.payAt < 7 * 86400_000) {
-      void checkPaid().then(ok => { if (ok) { track('premium_paid'); setPaid('yes') } })
+      void checkPaid().then(ok => { if (ok) showPaid() })
     }
     const onWall = (e: Event) => setWall((e as CustomEvent<Wall>).detail || 'open')
     window.addEventListener('bm:wall', onWall)
@@ -265,6 +276,9 @@ export function BabyApp(props: AppProps) {
   const nFilters = activeCount(s.filters)
   const partnerName = s.partner?.name || d.matches.partnerFallback
 
+  // Whoever is Premium has an account (the address given when paying); where that could not be, it is asked for next.
+  const closeGift = () => { setGiftOpen(false); if (s.mail && !(s.email && s.email[1])) setAccount('open') }
+
   let body: React.ReactNode
   if (failed) {
     body = (
@@ -315,11 +329,12 @@ export function BabyApp(props: AppProps) {
       join === 'taken' ? [M.takenH, t(M.takenP, { partner: takenBy || M.partnerFallback }), M.takenYes, () => doJoin(true)] as const
         : join === 'unknown' ? [M.unknownH, M.unknownP, '', drop] as const
           : join === 'network' ? [M.networkH, M.networkP, d.retry, () => doJoin()] as const
-            : [who ? t(M.joinH, { partner: who }) : M.joinHAnon, M.joinP, M.joinAccept, () => doJoin()] as const
+            : s.pending?.gift ? [who ? t(G.openH, { partner: who }) : G.openHAnon, G.openP, G.open, () => doJoin()] as const
+              : [who ? t(M.joinH, { partner: who }) : M.joinHAnon, M.joinP, M.joinAccept, () => doJoin()] as const
     body = (
       <div className="quiz">
         <div className="welcome">
-          <img src="/logo.png" alt="" width={96} height={96} />
+          {join === 'ask' && s.pending?.gift ? <GiftCard w={G} from={who} /> : <img src="/logo.png" alt="" width={96} height={96} />}
           <h1>{h}</h1>
           <p className="lead">{p2}</p>
           {join === 'ask' ? (
@@ -459,6 +474,28 @@ export function BabyApp(props: AppProps) {
         </div>
       ) : null}
       {wall && ctx ? <PremiumSheet ctx={ctx} why={wall} left={Math.max(0, deck.length - p.pos)} onClose={() => setWall(null)} onAccount={() => { setWall(null); setAccount('pay') }} onRemind={() => { setWall(null); setAccount('remind') }} /> : null}
+
+      {giftOpen && ctx ? (
+        <div className="sheet-back">
+          <div className="sheet-panel sheet-panel--full" role="dialog" aria-modal="true" aria-labelledby={s.partner?.id ? 'gift-h' : 'invite-h'}>
+            <div className="sheet-head sheet-head--bare"><button type="button" className="icon-btn" onClick={closeGift} aria-label={c.close}><IconX /></button></div>
+            <div className="sheet-scroll">
+              <GiftCard w={G} from={s.me.trim()} />
+              {s.partner?.id ? (
+                <>
+                  <section className="panel panel--sugar"><div><h2 id="gift-h">{G.bothH}</h2><p>{t(G.bothP, { partner: partnerName })}</p></div></section>
+                  <button type="button" className="btn btn--primary" onClick={closeGift}>{d.matches.keepSwiping}</button>
+                </>
+              ) : (
+                <>
+                  <InvitePanel ctx={ctx} />
+                  <button type="button" className="btn" onClick={closeGift}>{G.later}</button>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+      ) : null}
 
       {paid ? (
         <div className="overlay" role="dialog" aria-modal="true" aria-labelledby="paid-h">

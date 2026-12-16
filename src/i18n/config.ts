@@ -12,13 +12,13 @@ export function isLocale(v: string): v is Locale {
 }
 
 /** Localised URL segments: /es/nombres/lucia, /en/names/lucia, /fr/prenoms/lucia… */
-export const SEGMENTS: Record<Locale, { names: string; lists: string; privacy: string; saints: string; legal: string; cookies: string; terms: string }> = {
-  es: { names: 'nombres', lists: 'listas', privacy: 'privacidad', saints: 'santoral', legal: 'aviso-legal', cookies: 'cookies', terms: 'condiciones' },
-  en: { names: 'names', lists: 'lists', privacy: 'privacy', saints: 'name-days', legal: 'legal-notice', cookies: 'cookies', terms: 'terms' },
-  fr: { names: 'prenoms', lists: 'listes', privacy: 'confidentialite', saints: 'fetes', legal: 'mentions-legales', cookies: 'cookies', terms: 'conditions' },
-  de: { names: 'vornamen', lists: 'listen', privacy: 'datenschutz', saints: 'namenstage', legal: 'impressum', cookies: 'cookies', terms: 'nutzungsbedingungen' },
-  it: { names: 'nomi', lists: 'liste', privacy: 'privacy', saints: 'onomastici', legal: 'note-legali', cookies: 'cookie', terms: 'condizioni' },
-  pt: { names: 'nomes', lists: 'listas', privacy: 'privacidade', saints: 'santos', legal: 'aviso-legal', cookies: 'cookies', terms: 'termos' },
+export const SEGMENTS: Record<Locale, { names: string; lists: string; privacy: string; saints: string; legal: string; cookies: string; terms: string; gift: string }> = {
+  es: { names: 'nombres', lists: 'listas', privacy: 'privacidad', saints: 'santoral', legal: 'aviso-legal', cookies: 'cookies', terms: 'condiciones', gift: 'regalo' },
+  en: { names: 'names', lists: 'lists', privacy: 'privacy', saints: 'name-days', legal: 'legal-notice', cookies: 'cookies', terms: 'terms', gift: 'gift' },
+  fr: { names: 'prenoms', lists: 'listes', privacy: 'confidentialite', saints: 'fetes', legal: 'mentions-legales', cookies: 'cookies', terms: 'conditions', gift: 'cadeau' },
+  de: { names: 'vornamen', lists: 'listen', privacy: 'datenschutz', saints: 'namenstage', legal: 'impressum', cookies: 'cookies', terms: 'nutzungsbedingungen', gift: 'geschenk' },
+  it: { names: 'nomi', lists: 'liste', privacy: 'privacy', saints: 'onomastici', legal: 'note-legali', cookies: 'cookie', terms: 'condizioni', gift: 'regalo' },
+  pt: { names: 'nomes', lists: 'listas', privacy: 'privacidade', saints: 'santos', legal: 'aviso-legal', cookies: 'cookies', terms: 'termos', gift: 'presente' },
 }
 
 export const LOCALE_NAMES: Record<Locale, string> = {
@@ -53,6 +53,7 @@ export const paths = {
   legal: (l: Locale) => `/${l}/${SEGMENTS[l].legal}`,
   cookies: (l: Locale) => `/${l}/${SEGMENTS[l].cookies}`,
   terms: (l: Locale) => `/${l}/${SEGMENTS[l].terms}`,
+  gift: (l: Locale) => `/${l}/${SEGMENTS[l].gift}`,
   saints: (l: Locale) => `/${l}/${SEGMENTS[l].saints}`,
   saintsMonth: (l: Locale, month: string) => `/${l}/${SEGMENTS[l].saints}/${month}`,
   saintsDay: (l: Locale, day: string) => `/${l}/${SEGMENTS[l].saints}/${day}`,

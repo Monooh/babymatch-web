@@ -30,6 +30,8 @@ const EVENTS = new Set(['app_open', 'quiz_start', 'quiz_done', 'quiz_skip', 'fir
   'limit_hit', 'premium_seen', 'premium_start', 'premium_paid', 'nudge_mail',
   // the two free ways out of the limit: more likes today for sending the invitation, and "tell me tomorrow"
   'wall_invite', 'remind_on',
+  // the gift page: it was opened, the button was pressed; and, in the app, the partner opened the link of a gift
+  'gift_seen', 'gift_start', 'gift_opened',
   // the account: the screen came up at the third like, a code was asked for, the code was right
   'account_ask', 'account_start', 'account_done', 'news_yes', 'invite_ask',
   // a heart tapped on a list page of the site (public/like.js): once per page opened
@@ -236,6 +238,7 @@ async function snapshot(env, user, body, { full = false, base = user.rev, token 
 }
 
 const appLink = (meta, lang, hash = '') => `${meta.base}/${/^(es|en|fr|de|it|pt)$/.test(lang) ? lang : 'en'}/app${hash}`
+const GIFT_PAGE = { es: 'regalo', en: 'gift', fr: 'cadeau', de: 'geschenk', it: 'regalo', pt: 'presente' } // SEGMENTS in src/i18n/config.ts
 const offLink = (meta, person) => (person.mail_key ? appLink(meta, person.lang, '#u=' + person.mail_key) : '')
 
 /**
@@ -397,7 +400,10 @@ async function pay(env, body, auth, meta) {
   user = saved.user
   const snap = await snapshot(env, user, body, { base: saved.base, token })
   if (snap.plan === 'premium') return { data: snap, token: token || auth.token }
-  const session = await checkout(env, user, { lang: cleanLang(body.lang) || user.lang, back: appLink(meta, cleanLang(body.lang) || user.lang) })
+  const lang = cleanLang(body.lang) || user.lang
+  // Someone who changes their mind about a gift goes back to the gift page, not into the app.
+  const cancel = body.gift === true && GIFT_PAGE[lang] ? `${meta.base}/${lang}/${GIFT_PAGE[lang]}` : undefined
+  const session = await checkout(env, user, { lang, back: appLink(meta, lang), cancel })
   if (!session) return { data: { ...snap, ok: false, error: 'pay' }, token: token || auth.token }
   await env.DB.prepare('UPDATE users SET pay_ref = ?, pay_at = ? WHERE id = ?').bind(session.id, now(), user.id).run()
   return { data: { ...snap, url: session.url }, token: token || auth.token }

@@ -5,6 +5,7 @@ import { allLists, listByKey } from '@/lib/lists'
 import { dayPages, daySlug, hasDayPage, monthSlug } from '@/lib/saints'
 import { STUDY } from '@/lib/study'
 import { blogPath, hasBlog, posts, versionPath } from '@/lib/blog'
+import { GIFT_UPDATED } from '@/i18n/gift'
 import UPDATED from '@/lib/updated.json'
 
 export const dynamic = 'force-static'
@@ -46,6 +47,7 @@ export default async function sitemap({ id }: { id: string }): Promise<MetadataR
     { url: u(paths.names(l)), lastModified: lists, changeFrequency: 'weekly', priority: 0.9, alternates: langs(paths.names) },
     { url: u(paths.lists(l)), lastModified: lists, changeFrequency: 'weekly', priority: 0.9, alternates: langs(paths.lists) },
     { url: u(paths.saints(l)), lastModified: saints, changeFrequency: 'monthly', priority: 0.7, alternates: langs(paths.saints) },
+    { url: u(paths.gift(l)), lastModified: day(GIFT_UPDATED), changeFrequency: 'monthly', priority: 0.7, alternates: langs(paths.gift) },
     { url: u(paths.privacy(l)), lastModified: site, changeFrequency: 'yearly', priority: 0.2, alternates: langs(paths.privacy) },
     // The legal notice is left out on purpose: it is not meant to be found through a search engine.
     { url: u(paths.cookies(l)), lastModified: site, changeFrequency: 'yearly', priority: 0.1, alternates: langs(paths.cookies) },
