@@ -4,6 +4,7 @@ description: Daniela è il nome biblico da femmina più dato in Spagna dal 2020,
 date: 2026-12-15
 kind: dato
 hero: 8.461 | bambine di nome Daniela nate dal 2020, il nome biblico in testa
+video: https://www.youtube.com/shorts/_ZMiys9HHGI
 ref: nombres-de-nina-de-la-biblia-mas-puestos
 ---
 

@@ -4,6 +4,7 @@ description: Daniela ist seit 2020 der häufigste biblische Mädchenname in Span
 date: 2026-12-15
 kind: dato
 hero: 8.461 | Mädchen namens Daniela seit 2020: der biblische Name mit den meisten
+video: https://www.youtube.com/shorts/_ZMiys9HHGI
 ref: nombres-de-nina-de-la-biblia-mas-puestos
 ---
 

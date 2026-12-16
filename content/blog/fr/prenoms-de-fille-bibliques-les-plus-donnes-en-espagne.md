@@ -4,6 +4,7 @@ description: Daniela est le prénom biblique de fille le plus donné en Espagne 
 date: 2026-12-15
 kind: dato
 hero: 8 461 | filles prénommées Daniela nées depuis 2020, la biblique en tête
+video: https://www.youtube.com/shorts/_ZMiys9HHGI
 ref: nombres-de-nina-de-la-biblia-mas-puestos
 ---
 

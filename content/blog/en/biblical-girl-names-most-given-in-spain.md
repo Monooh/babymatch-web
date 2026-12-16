@@ -4,6 +4,7 @@ description: Daniela is the biblical girl name given most in Spain since 2020, w
 date: 2026-12-15
 kind: dato
 hero: 8,461 | girls named Daniela born since 2020, the biblical name with the most
+video: https://www.youtube.com/shorts/_ZMiys9HHGI
 ref: nombres-de-nina-de-la-biblia-mas-puestos
 ---
 

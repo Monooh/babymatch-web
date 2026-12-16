@@ -4,6 +4,7 @@ description: Daniela es el nombre bíblico de niña que más se ha puesto en Esp
 date: 2026-12-15
 kind: dato
 hero: 8.461 | niñas llamadas Daniela nacidas desde 2020, la bíblica que más suma
+video: https://www.youtube.com/shorts/_ZMiys9HHGI
 ---
 
 **Daniela («Dios es mi juez») es el nombre de niña de la Biblia que más se ha puesto en España desde 2020: 8.461 niñas nacidas entre 2020 y 2024. Le siguen Ana, con 5.076, Manuela, con 4.933, Marta, con 3.689, y Elia, con 1.536, según el INE.**

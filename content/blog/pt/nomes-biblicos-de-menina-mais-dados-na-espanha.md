@@ -4,6 +4,7 @@ description: Daniela é o nome bíblico de menina mais dado na Espanha desde 202
 date: 2026-12-15
 kind: dato
 hero: 8.461 | meninas chamadas Daniela nascidas desde 2020, a bíblica que mais soma
+video: https://www.youtube.com/shorts/_ZMiys9HHGI
 ref: nombres-de-nina-de-la-biblia-mas-puestos
 ---
 
