@@ -1004,3 +1004,4 @@ main:has(> .saved-bar:not([hidden])) { padding-bottom: 88px; }
   .gift-get h3 { font-size: var(--text-xl); }
   .gift-get p { font-size: var(--text-md); }
 }
+.hero-gift { padding-block: var(--space-xs); }

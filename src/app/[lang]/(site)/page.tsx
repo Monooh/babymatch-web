@@ -96,6 +96,8 @@ export default async function Home({ params }: Props) {
               <a className="btn btn--primary" href={paths.app(l)}>{d.home.ctaPrimary}</a>
               <a className="btn" href={paths.lists(l)}>{d.home.ctaSecondary}</a>
             </div>
+            {/* The gift videos say "babymatch.app": whoever types it must see the gift without scrolling. */}
+            <a className="link hero-gift" href={paths.gift(l)}>{giftWords(l).nav}</a>
           </div>
           <div className="hero-stage">
             <Torn seed={11} depth={9} />
