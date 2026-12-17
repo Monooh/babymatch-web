@@ -4,6 +4,7 @@ description: Before you settle on a baby name, use it at home for a week. How to
 date: 2026-12-16
 kind: guia
 hero: 7 days | calling the baby by the name before you call it decided
+video: https://www.youtube.com/shorts/Y9_-OwJAKZ0
 ref: prueba-de-la-semana-nombre-del-bebe
 ---
 

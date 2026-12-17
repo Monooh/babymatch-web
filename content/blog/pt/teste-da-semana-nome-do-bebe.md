@@ -4,6 +4,7 @@ description: Antes de decidir o nome do bebê, usem ele em casa por uma semana. 
 date: 2026-12-16
 kind: guia
 hero: 7 dias | chamando o bebê pelo nome antes de dar o nome por decidido
+video: https://www.youtube.com/shorts/Y9_-OwJAKZ0
 ref: prueba-de-la-semana-nombre-del-bebe
 ---
 

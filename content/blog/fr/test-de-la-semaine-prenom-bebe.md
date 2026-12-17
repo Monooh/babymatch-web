@@ -4,6 +4,7 @@ description: Avant de choisir le prénom du bébé, utilisez-le une semaine à l
 date: 2026-12-16
 kind: guia
 hero: 7 jours | à appeler le bébé par son prénom avant de le décider
+video: https://www.youtube.com/shorts/Y9_-OwJAKZ0
 ref: prueba-de-la-semana-nombre-del-bebe
 ---
 

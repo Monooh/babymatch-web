@@ -4,6 +4,7 @@ description: Bevor ihr euch festlegt, benutzt den Babynamen eine Woche zu Hause.
 date: 2026-12-16
 kind: guia
 hero: 7 Tage | das Baby beim Namen nennen, bevor er feststeht
+video: https://www.youtube.com/shorts/Y9_-OwJAKZ0
 ref: prueba-de-la-semana-nombre-del-bebe
 ---
 

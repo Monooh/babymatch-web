@@ -4,6 +4,7 @@ description: Antes de decidir el nombre del bebé, usadlo una semana en casa. C�
 date: 2026-12-16
 kind: guia
 hero: 7 días | llamando al bebé por su nombre antes de darlo por decidido
+video: https://www.youtube.com/shorts/Y9_-OwJAKZ0
 ---
 
 **La prueba de la semana consiste en usar el nombre favorito en casa durante siete días, como si ya fuera el del bebé, antes de decidirlo. Si el domingo os sigue sonando bien a los dos, es ese; si a mitad de semana ya os chirría, mejor saberlo ahora.**

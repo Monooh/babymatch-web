@@ -4,6 +4,7 @@ description: Prima di decidere il nome del bebè, usatelo a casa per una settima
 date: 2026-12-16
 kind: guia
 hero: 7 giorni | a chiamare il bebè per nome prima di darlo per deciso
+video: https://www.youtube.com/shorts/Y9_-OwJAKZ0
 ref: prueba-de-la-semana-nombre-del-bebe
 ---
 
