@@ -4,6 +4,7 @@ description: Triana é o nome moderno de menina mais dado na Espanha desde 2020,
 date: 2026-12-17
 kind: dato
 hero: 5.142 | meninas chamadas Triana nascidas desde 2020, a moderna que lidera
+video: https://www.youtube.com/shorts/pfIf_WTGvcE
 ref: nombres-de-nina-modernos-mas-puestos
 ---
 

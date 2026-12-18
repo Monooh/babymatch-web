@@ -4,6 +4,7 @@ description: Triana es el nombre de niña moderno que más se ha puesto en Espa�
 date: 2026-12-17
 kind: dato
 hero: 5.142 | niñas llamadas Triana nacidas desde 2020, la moderna que más suma
+video: https://www.youtube.com/shorts/pfIf_WTGvcE
 ---
 
 **Triana («del emperador Trajano») es el nombre de niña moderno que más se ha puesto en España desde 2020: 5.142 niñas nacidas entre 2020 y 2024. Le siguen Gala, con 5.063, Amira, con 3.210, Ona, con 2.568, y Cloe, con 1.608, según el INE.**

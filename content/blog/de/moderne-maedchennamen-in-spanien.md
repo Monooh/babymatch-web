@@ -4,6 +4,7 @@ description: Triana ist der moderne Mädchenname, der in Spanien seit 2020 am h�
 date: 2026-12-17
 kind: dato
 hero: 5.142 | Mädchen namens Triana seit 2020 geboren, der moderne Spitzenname
+video: https://www.youtube.com/shorts/pfIf_WTGvcE
 ref: nombres-de-nina-modernos-mas-puestos
 ---
 

@@ -4,6 +4,7 @@ description: Triana is the modern girl name given most in Spain since 2020, with
 date: 2026-12-17
 kind: dato
 hero: 5,142 | girls named Triana born since 2020, the modern name with the most
+video: https://www.youtube.com/shorts/pfIf_WTGvcE
 ref: nombres-de-nina-modernos-mas-puestos
 ---
 

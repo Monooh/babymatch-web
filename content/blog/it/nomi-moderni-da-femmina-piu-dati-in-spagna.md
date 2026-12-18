@@ -4,6 +4,7 @@ description: Triana è il nome moderno da femmina più dato in Spagna dal 2020, 
 date: 2026-12-17
 kind: dato
 hero: 5.142 | bambine di nome Triana nate dal 2020, la moderna in testa
+video: https://www.youtube.com/shorts/pfIf_WTGvcE
 ref: nombres-de-nina-modernos-mas-puestos
 ---
 

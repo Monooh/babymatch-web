@@ -4,6 +4,7 @@ description: Triana est le prénom de fille moderne le plus donné en Espagne de
 date: 2026-12-17
 kind: dato
 hero: 5 142 | filles prénommées Triana nées depuis 2020, la moderne en tête
+video: https://www.youtube.com/shorts/pfIf_WTGvcE
 ref: nombres-de-nina-modernos-mas-puestos
 ---
 
