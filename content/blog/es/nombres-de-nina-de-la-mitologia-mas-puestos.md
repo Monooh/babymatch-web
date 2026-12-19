@@ -1,7 +1,7 @@
 ---
 title: "Nombres de niña mitológicos: Lara, Ariadna, Iris, Diana y Helena"
 description: Lara es el nombre de la mitología que más se ha puesto a las niñas en España desde 2020, con 7.495 niñas. Le siguen Ariadna, Iris, Diana y Helena, según el INE.
-date: 2026-12-22
+date: 2027-01-04
 kind: dato
 hero: 7.495 | niñas llamadas Lara nacidas desde 2020, la primera de las cinco
 ---

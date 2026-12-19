@@ -1,7 +1,7 @@
 ---
 title: "Nomi mitologici per femmina: Lara, Ariadna, Iris, Diana e Helena"
 description: Lara è il nome mitologico più dato alle bambine in Spagna dal 2020, con 7.495 bambine. Seguono Ariadna, Iris, Diana e Helena, secondo l'INE.
-date: 2026-12-22
+date: 2027-01-04
 kind: dato
 hero: 7.495 | bambine di nome Lara nate dal 2020, la prima delle cinque
 ref: nombres-de-nina-de-la-mitologia-mas-puestos

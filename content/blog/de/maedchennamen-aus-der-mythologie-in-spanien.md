@@ -1,7 +1,7 @@
 ---
 title: "Mädchennamen aus der Mythologie: Lara, Ariadna, Iris, Diana, Helena"
 description: Lara ist seit 2020 der häufigste Mädchenname aus der Mythologie in Spanien, mit 7.495 Mädchen. Es folgen Ariadna, Iris, Diana und Helena, laut INE.
-date: 2026-12-22
+date: 2027-01-04
 kind: dato
 hero: 7.495 | Mädchen namens Lara seit 2020 geboren, die Erste der fünf
 ref: nombres-de-nina-de-la-mitologia-mas-puestos

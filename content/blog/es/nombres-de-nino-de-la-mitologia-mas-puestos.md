@@ -1,7 +1,7 @@
 ---
 title: "Nombres de niño mitológicos: Héctor, Aitor, Ares, Ulises y Leandro"
 description: Héctor es el nombre de la mitología que más se ha puesto en España desde 2020, con 3.438 niños. Le siguen Aitor, Ares, Ulises y Leandro, según el INE.
-date: 2026-12-20
+date: 2026-12-21
 kind: dato
 hero: 3.438 | niños llamados Héctor nacidos desde 2020, el primero de los cinco
 ---

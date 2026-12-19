@@ -1,7 +1,7 @@
 ---
 title: "Nomi mitologici per maschio: Héctor, Aitor, Ares, Ulises e Leandro"
 description: Héctor è il nome mitologico più dato ai bambini in Spagna dal 2020, con 3.438 maschi. Seguono Aitor, Ares, Ulises e Leandro, secondo l'INE.
-date: 2026-12-20
+date: 2026-12-21
 kind: dato
 hero: 3.438 | bambini di nome Héctor nati dal 2020, il primo dei cinque
 ref: nombres-de-nino-de-la-mitologia-mas-puestos

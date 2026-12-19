@@ -1,7 +1,7 @@
 ---
 title: "Nomes mitológicos para menino: Héctor, Aitor, Ares, Ulises e Leandro"
 description: Héctor é o nome mitológico mais dado a meninos na Espanha desde 2020, com 3.438 meninos. Depois vêm Aitor, Ares, Ulises e Leandro, segundo o INE.
-date: 2026-12-20
+date: 2026-12-21
 kind: dato
 hero: 3.438 | meninos chamados Héctor nascidos desde 2020, o primeiro dos cinco
 ref: nombres-de-nino-de-la-mitologia-mas-puestos

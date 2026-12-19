@@ -1,7 +1,7 @@
 ---
 title: "Prénoms de fille en hausse en Espagne : Aria, Alana et Camila"
 description: Aria est le prénom de fille qui grimpe le plus parmi les cent plus donnés aux bébés nées en Espagne en 2025 : de la 90e à la 64e place. Puis Alana, Camila et Layan.
-date: 2026-12-21
+date: 2026-12-28
 kind: dato
 hero: +26 | places gagnées par Aria parmi les prénoms de fille de 2025
 ref: nombres-de-nina-que-mas-suben-en-espana

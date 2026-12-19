@@ -1,7 +1,7 @@
 ---
 title: "Os nomes de menina que mais sobem na Espanha: Aria, Alana e Camila"
 description: Aria é o nome de menina que mais sobe entre os cem mais dados às bebês nascidas na Espanha em 2025: do 90º ao 64º lugar. Depois vêm Alana, Camila e Layan.
-date: 2026-12-21
+date: 2026-12-28
 kind: dato
 hero: +26 | posições que Aria subiu entre os nomes de menina de 2025
 ref: nombres-de-nina-que-mas-suben-en-espana

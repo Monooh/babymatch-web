@@ -1,7 +1,7 @@
 ---
 title: "Los nombres de niña que más suben en España: Aria, Alana y Camila"
 description: Aria es el nombre de niña que más sube entre los cien más puestos a las bebés de 2025: del puesto 90 al 64. Le siguen Alana, Camila y Layan.
-date: 2026-12-21
+date: 2026-12-28
 kind: dato
 hero: +26 | puestos sube Aria entre los nombres de niña más puestos de 2025
 ---

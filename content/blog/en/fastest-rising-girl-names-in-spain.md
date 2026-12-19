@@ -1,7 +1,7 @@
 ---
 title: "The fastest-rising girl names in Spain: Aria, Alana and Camila"
 description: Aria is the girl name climbing fastest among the top 100 given to baby girls born in Spain in 2025: from 90th to 64th. Next come Alana, Camila and Layan.
-date: 2026-12-21
+date: 2026-12-28
 kind: dato
 hero: +26 | places climbed by Aria among the top girl names of 2025
 ref: nombres-de-nina-que-mas-suben-en-espana

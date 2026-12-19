@@ -1,7 +1,7 @@
 ---
 title: "Nomi femminili in maggiore crescita in Spagna: Aria, Alana e Camila"
 description: Aria è il nome femminile che sale di più tra i cento più dati alle bambine nate in Spagna nel 2025: dal 90º al 64º posto. Seguono Alana, Camila e Layan.
-date: 2026-12-21
+date: 2026-12-28
 kind: dato
 hero: +26 | posizioni guadagnate da Aria tra i nomi femminili del 2025
 ref: nombres-de-nina-que-mas-suben-en-espana

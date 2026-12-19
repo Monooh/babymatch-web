@@ -1,7 +1,7 @@
 ---
 title: "Prénoms mythologiques : Héctor, Aitor, Ares, Ulises et Leandro"
 description: Héctor est le prénom mythologique le plus donné aux garçons en Espagne depuis 2020, avec 3 438 garçons. Suivent Aitor, Ares, Ulises et Leandro, selon l'INE.
-date: 2026-12-20
+date: 2026-12-21
 kind: dato
 hero: 3 438 | garçons prénommés Héctor nés depuis 2020, le premier des cinq
 ref: nombres-de-nino-de-la-mitologia-mas-puestos

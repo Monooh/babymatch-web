@@ -1,7 +1,7 @@
 ---
 title: "Prénoms mythologiques : Lara, Ariadna, Iris, Diana et Helena"
 description: Lara est le prénom mythologique le plus donné aux filles en Espagne depuis 2020, avec 7 495 filles. Suivent Ariadna, Iris, Diana et Helena, selon l'INE.
-date: 2026-12-22
+date: 2027-01-04
 kind: dato
 hero: 7 495 | filles prénommées Lara nées depuis 2020, la première des cinq
 ref: nombres-de-nina-de-la-mitologia-mas-puestos

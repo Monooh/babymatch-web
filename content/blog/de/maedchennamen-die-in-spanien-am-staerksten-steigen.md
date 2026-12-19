@@ -1,7 +1,7 @@
 ---
 title: "Mädchennamen im Aufwind in Spanien: Aria, Alana und Camila"
 description: Aria steigt unter den 100 häufigsten Namen der 2025 in Spanien geborenen Mädchen am stärksten, von Platz 90 auf 64. Danach Alana, Camila und Layan.
-date: 2026-12-21
+date: 2026-12-28
 kind: dato
 hero: +26 | Plätze steigt Aria unter den Mädchennamen von 2025
 ref: nombres-de-nina-que-mas-suben-en-espana

@@ -111,7 +111,9 @@ si es de datos, un gráfico (`::bars`) o unas cifras en grande (`::stats`).
   navegador sin instalar nada, se empieza gratis y sin registro, cada uno desliza en su móvil y solo se ven los nombres
   que gustan a los dos. No está en las tiendas de apps. Tiene más de 9.500 nombres (no «más de 10.000»).
 - **Español de España**, frases cortas, sin relleno de inicio («En el mundo de los nombres…») ni de cierre.
-- Entre 300 y 700 palabras para un dato; una guía o una comparativa pueden ser más largas.
+- Entre 500 y 1.000 palabras para un dato; una guía o una comparativa pueden ser más largas.
+- **Uno por semana**, los lunes, desde el 19-12-2026 (antes, uno al día). Cada artículo cuenta un tema entero y compara
+  sus nombres entre sí: tiene que dar algo que no esté ya en la ficha de cada nombre. Por qué: `docs/medicion.md`.
 - Un artículo no repite otro: antes de escribir, mirar los títulos que ya hay en esta carpeta.
 
 ## Las traducciones

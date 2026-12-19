@@ -1,7 +1,7 @@
 ---
 title: "Mythology boy names: Héctor, Aitor, Ares, Ulises and Leandro"
 description: Héctor is the mythology name given most to boys in Spain since 2020, with 3,438 boys. Aitor, Ares, Ulises and Leandro follow, according to the INE.
-date: 2026-12-20
+date: 2026-12-21
 kind: dato
 hero: 3,438 | boys named Héctor born since 2020, the first of the five
 ref: nombres-de-nino-de-la-mitologia-mas-puestos

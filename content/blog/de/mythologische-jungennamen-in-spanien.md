@@ -1,7 +1,7 @@
 ---
 title: "Jungennamen aus der Mythologie: Héctor, Aitor, Ares, Ulises, Leandro"
 description: Héctor ist seit 2020 der häufigste Jungenname aus der Mythologie in Spanien, mit 3.438 Jungen. Es folgen Aitor, Ares, Ulises und Leandro, laut INE.
-date: 2026-12-20
+date: 2026-12-21
 kind: dato
 hero: 3.438 | Jungen namens Héctor seit 2020 geboren, der Erste der fünf
 ref: nombres-de-nino-de-la-mitologia-mas-puestos

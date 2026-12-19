@@ -1,7 +1,7 @@
 ---
 title: "Mythology girl names: Lara, Ariadna, Iris, Diana and Helena"
 description: Lara is the mythology name given most to girls in Spain since 2020, with 7,495 girls. Ariadna, Iris, Diana and Helena follow, according to the INE.
-date: 2026-12-22
+date: 2027-01-04
 kind: dato
 hero: 7,495 | girls named Lara born since 2020, the first of the five
 ref: nombres-de-nina-de-la-mitologia-mas-puestos
