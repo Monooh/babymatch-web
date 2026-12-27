@@ -21,6 +21,19 @@ export const payOn = env => !!env.STRIPE_KEY || devPay(env)
 // Europe have ends there.
 const CONSENT = 'One-time payment, no subscription. Premium turns on right away and covers you and your partner. If you are in the EU or the UK, you agree that the right of withdrawal ends once it is active.'
 
+// How the payment page looks: the name and the drawing of the app instead of those of the Stripe account, its colors,
+// and dollars for everyone (without this Stripe offers a buyer abroad their own currency first). Links and receipts of
+// Stripe still carry the account's name: that one is changed in its dashboard.
+const LOOK = {
+  'adaptive_pricing[enabled]': 'false',
+  'branding_settings[display_name]': 'BabyMatch',
+  'branding_settings[icon][type]': 'url',
+  'branding_settings[icon][url]': 'https://babymatch.app/icon-512.png',
+  'branding_settings[background_color]': '#f8f5ea',
+  'branding_settings[button_color]': '#f5d21b',
+  'branding_settings[border_style]': 'rounded',
+}
+
 function paidDev() {
   if (!globalThis.__paid) globalThis.__paid = new Set()
   return globalThis.__paid
@@ -47,15 +60,20 @@ export async function checkout(env, user, { back, cancel = back }) {
     'custom_text[submit][message]': CONSENT,
   })
   if (user.email && user.email_ok) form.set('customer_email', user.email)
-  const res = await fetch(STRIPE + '/checkout/sessions', {
-    method: 'POST', body: form,
-    headers: { Authorization: 'Bearer ' + env.STRIPE_KEY, 'Content-Type': 'application/x-www-form-urlencoded' },
-  })
-  const data = await res.json().catch(() => null)
-  if (!res.ok || !data || !data.id || !data.url) {
+  const create = async body => {
+    const res = await fetch(STRIPE + '/checkout/sessions', {
+      method: 'POST', body,
+      headers: { Authorization: 'Bearer ' + env.STRIPE_KEY, 'Content-Type': 'application/x-www-form-urlencoded' },
+    })
+    const data = await res.json().catch(() => null)
+    if (res.ok && data && data.id && data.url) return data
     console.error('stripe checkout', res.status, data && data.error ? data.error.message : '')
-    return null
+    return res.status === 400 ? false : null
   }
+  // The look must never cost a sale: if Stripe refuses it, the same payment is asked for without it.
+  let data = await create(new URLSearchParams([...form, ...Object.entries(LOOK)]))
+  if (data === false) data = await create(form)
+  if (!data) return null
   return { id: data.id, url: data.url }
 }
 
@@ -68,8 +86,7 @@ export async function paid(env, user, ref) {
   const s = await res.json().catch(() => null)
   if (!res.ok || !s) return { paid: false }
   // The session is one this Worker created (its id was kept on the person, and it carries their id twice), so the price
-  // is ours. Stripe may show and charge it in the buyer's own currency (euros for dollars), so the currency and the
-  // amount of the session are not compared with ours.
+  // is ours. The currency and the amount are not compared: a session from before the 27-12-2026 could be in euros.
   const ok = s.mode === 'payment' && s.payment_status === 'paid' && s.client_reference_id === user.id && !!s.metadata && s.metadata.user === user.id
   return { paid: ok, email: ok && s.customer_details && typeof s.customer_details.email === 'string' ? s.customer_details.email : null }
 }
