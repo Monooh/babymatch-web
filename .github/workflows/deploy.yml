@@ -72,8 +72,12 @@ jobs:
       - name: Check the live site
         if: steps.creds.outputs.ready == 'true'
         run: |
-          for path in /en /en/names/olivia /en/app /en/vote /en/panel /en/lists /en/blog /en/gift /robots.txt /sitemap.xml /sitemap/en.xml /sitemap/en-top.xml /data/names.en.json /en/name-days/march; do
-            code=$(curl -s -o /dev/null -m 30 -w '%{http_code}' "https://babymatch.app$path")
+          for path in /en '/en?fbclid=x' /en/names/olivia /en/app /en/vote /en/panel /en/lists /en/blog /en/gift /robots.txt /sitemap.xml /sitemap/en.xml /sitemap/en-top.xml /data/names.en.json /en/name-days/march; do
+            for try in 1 2 3 4 5 6; do
+              code=$(curl -s -o /dev/null -m 30 -w '%{http_code}' "https://babymatch.app$path")
+              [ "$code" = "200" ] && break
+              sleep 10
+            done
             echo "$path -> $code"
             [ "$code" = "200" ] || { echo "::error::https://babymatch.app$path answered $code"; exit 1; }
           done
@@ -88,7 +92,12 @@ jobs:
           done
           # The addresses of the five languages published until 27-12-2026 open the same page in English.
           while read -r from to; do
-            got=$(curl -s -o /dev/null -m 30 -w '%{http_code} %{redirect_url}' "https://babymatch.app$from")
+            # A new rule takes a few seconds to reach every Cloudflare server.
+            for try in 1 2 3 4 5 6; do
+              got=$(curl -s -o /dev/null -m 30 -w '%{http_code} %{redirect_url}' "https://babymatch.app$from")
+              [ "$got" = "301 https://babymatch.app$to" ] && break
+              sleep 10
+            done
             echo "$from -> $got"
             [ "$got" = "301 https://babymatch.app$to" ] || { echo "::error::https://babymatch.app$from answered $got, expected 301 to $to"; exit 1; }
           done <<'MOVED'

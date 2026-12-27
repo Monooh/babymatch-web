@@ -85,6 +85,8 @@ function addShared(assets, { everything }) {
   copyFileSync(join(CF, '_headers'), join(assets, '_headers'))
 }
 
+// A route is matched against the whole address, query included: with `/en` and `/en/*`, a link that Instagram had
+// turned into /en?fbclid=… went to the root Worker and got its 404 (27-12-2026). `/en*` takes them all.
 const report = []
 for (const l of LOCALES) {
   const dir = join(DIST, l), assets = join(dir, 'assets')
@@ -98,7 +100,7 @@ for (const l of LOCALES) {
     compatibility_date: COMPAT,
     assets: { directory: './assets', html_handling: 'auto-trailing-slash', not_found_handling: '404-page' },
     workers_dev: true,
-    ...(ROUTES ? { routes: [{ pattern: `${DOMAIN}/${l}`, zone_name: DOMAIN }, { pattern: `${DOMAIN}/${l}/*`, zone_name: DOMAIN }] } : {}),
+    ...(ROUTES ? { routes: [{ pattern: `${DOMAIN}/${l}*`, zone_name: DOMAIN }] } : {}),
   })
   report.push([`babymatch-${l}`, count(assets)])
 }
@@ -113,7 +115,7 @@ for (const l of RETIRED) {
     compatibility_date: COMPAT,
     assets: { directory: './assets', not_found_handling: '404-page' },
     workers_dev: true,
-    ...(ROUTES ? { routes: [{ pattern: `${DOMAIN}/${l}`, zone_name: DOMAIN }, { pattern: `${DOMAIN}/${l}/*`, zone_name: DOMAIN }] } : {}),
+    ...(ROUTES ? { routes: [{ pattern: `${DOMAIN}/${l}*`, zone_name: DOMAIN }] } : {}),
   })
   report.push([`babymatch-${l}`, count(assets)])
 }
