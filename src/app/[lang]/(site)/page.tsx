@@ -1,7 +1,7 @@
-import { priceNow } from '@/lib/price'
+import { CURRENCY, priceNow, priceVars } from '@/lib/price'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { HREFLANG, LOCALES, SITE_NAME, SITE_URL, isLocale, paths, LOCALE_CULTURES, type Locale } from '@/i18n/config'
+import { HREFLANG, SITE_NAME, SITE_URL, isLocale, paths, LOCALE_CULTURES, type Locale } from '@/i18n/config'
 import { getDict } from '@/i18n/dict'
 import { cultureLabel, tagLabel } from '@/i18n/taxonomy'
 import { allNames, nameCount, topNames } from '@/lib/names'
@@ -73,9 +73,9 @@ export default async function Home({ params }: Props) {
     description: t(d.meta.homeDesc, { count: nf(total) }), isAccessibleForFree: true,
     screenshot: (['swipe', 'match', 'lists'] as Shot[]).map(x => SITE_URL + shotSrc(l, x)),
     // Free to start (a daily limit of likes); Premium is one payment that lifts it.
-    offers: [{ '@type': 'Offer', name: 'Free', price: '0', priceCurrency: 'EUR' }, { '@type': 'Offer', name: 'Premium', price: (priceNow() / 100).toFixed(2), priceCurrency: 'EUR' }],
+    offers: [{ '@type': 'Offer', name: 'Free', price: '0', priceCurrency: CURRENCY }, { '@type': 'Offer', name: 'Premium', price: (priceNow() / 100).toFixed(2), priceCurrency: CURRENCY }],
   }
-  const faqVars = { count: nf(total), lists: nf(lists.length), langs: LOCALES.length, cultures: nf(cultures.length), likes: FREE_LIKES, supers: FREE_SUPERS }
+  const faqVars = { count: nf(total), lists: nf(lists.length), cultures: nf(cultures.length), likes: FREE_LIKES, supers: FREE_SUPERS, ...priceVars() }
   const faq = d.home.faq.map(([q, a]) => [q, t(a, faqVars)] as [string, string])
   const alt = (what: string) => t(d.home.shotAlt, { what })
   const inside: [Shot, string][] = [
@@ -214,7 +214,7 @@ export default async function Home({ params }: Props) {
             <dl className="figures">
             <div className="figure"><dt><span>{d.home.figNames}</span></dt><dd><b>{nf(total)}</b></dd></div>
             <div className="figure"><dt><span>{d.home.figLists}</span></dt><dd><b>{nf(lists.length)}</b></dd></div>
-            <div className="figure"><dt><span>{d.home.figLangs}</span></dt><dd><b>{LOCALES.length}</b></dd></div>
+            <div className="figure"><dt><span>{d.home.figCultures}</span></dt><dd><b>{nf(cultures.length)}</b></dd></div>
             </dl>
           </div>
         </section>

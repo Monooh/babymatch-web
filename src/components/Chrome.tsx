@@ -1,4 +1,4 @@
-import { LOCALES, LOCALE_NAMES, SITE_NAME, SOCIAL, SOCIAL_LIVE, STUDY, paths, type Locale } from '@/i18n/config'
+import { LOCALES, LOCALE_NAMES, SITE_NAME, SOCIAL, SOCIAL_LIVE, paths, type Locale } from '@/i18n/config'
 import type { Dict } from '@/i18n/dict'
 import { giftWords } from '@/i18n/gift'
 import { blogPath, blogWords, hasBlog } from '@/lib/blog'
@@ -56,20 +56,18 @@ export function SiteFooter({ lang, d }: { lang: Locale; d: Dict }) {
           <ul>
             <li><a href={paths.names(lang)}>{d.nav.names}</a></li>
             <li><a href={paths.lists(lang)}>{d.nav.lists}</a></li>
-            <li><a href={paths.saints(lang)}>{d.saints.nav}</a></li>
             {hasBlog(lang) ? <li><a href={blogPath(lang)}>{blogWords(lang).nav}</a></li> : null}
-            {lang === 'es' ? <li><a href={STUDY.path}>{STUDY.nav}</a></li> : null}
             <li><a href={paths.gift(lang)}>{giftWords(lang).nav}</a></li>
             <li><a href={paths.app(lang)}>{d.nav.openApp}</a></li>
           </ul>
         </nav>
-        <nav className="footer-langs" aria-label={d.nav.language}>
+        {LOCALES.length > 1 ? <nav className="footer-langs" aria-label={d.nav.language}>
           <ul>
             {LOCALES.map(l => (
               <li key={l}><a href={paths.home(l)} hrefLang={l} lang={l} aria-current={l === lang ? 'true' : undefined}>{LOCALE_NAMES[l]}</a></li>
             ))}
           </ul>
-        </nav>
+        </nav> : null}
         <div className="footer-base">
           <p>{d.footer.note}</p>
           <ul>

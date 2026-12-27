@@ -6,7 +6,7 @@ import puppeteer from 'puppeteer-core'
 
 const APP = (process.argv[2] || 'http://localhost:3210').replace(/\/$/, '')
 const API = (process.env.API || 'http://localhost:8787').replace(/\/$/, '')
-const L = process.argv[3] || 'es'
+const L = process.argv[3] || 'en'
 const PAGE = { es: 'regalo', en: 'gift', fr: 'cadeau', de: 'geschenk', it: 'regalo', pt: 'presente' }[L]
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 const sleep = ms => new Promise(r => setTimeout(r, ms))

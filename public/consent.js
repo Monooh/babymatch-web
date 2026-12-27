@@ -1,6 +1,6 @@
 // Arrivals at the site, counted without cookies and without storing anything on the device: one anonymous tick when
 // a page is opened from somewhere else (a search engine, an assistant, another site, a typed address). Moving around
-// inside the site, reloads and crawlers do not count. Read in the panel (/es/panel); see docs/medicion.md.
+// inside the site, reloads and crawlers do not count. Read in the panel (/en/panel); see docs/medicion.md.
 // The tick waits for the first sign of a person (a touch, a key, the mouse): a crawler that runs scripts with an
 // ordinary browser's name gives none, and thousands of its page loads would otherwise each write to the database.
 (function () {

@@ -237,9 +237,9 @@ async function snapshot(env, user, body, { full = false, base = user.rev, token 
   return out
 }
 
-const appLink = (meta, lang, hash = '') => `${meta.base}/${/^(es|en|fr|de|it|pt)$/.test(lang) ? lang : 'en'}/app${hash}`
-const GIFT_PAGE = { es: 'regalo', en: 'gift', fr: 'cadeau', de: 'geschenk', it: 'regalo', pt: 'presente' } // SEGMENTS in src/i18n/config.ts
-const offLink = (meta, person) => (person.mail_key ? appLink(meta, person.lang, '#u=' + person.mail_key) : '')
+// One language since 27-12-2026: whoever has another one saved gets the English app and English emails.
+const appLink = (meta, hash = '') => `${meta.base}/en/app${hash}`
+const offLink = (meta, person) => (person.mail_key ? appLink(meta, '#u=' + person.mail_key) : '')
 
 /**
  * The partner is away and this request gave them something to come back for: new names in common or, failing that,
@@ -260,7 +260,7 @@ async function tellMatches(env, meta, user, p, gained) {
   // Whoever moves mail_at first sends; a second request racing this one finds it moved and stays quiet.
   const won = await env.DB.prepare('UPDATE users SET mail_at = ? WHERE id = ? AND mail_at = ?').bind(t, p.id, p.mail_at).run()
   if (won.meta.changes !== 1) return
-  meta.ctx.waitUntil(send(env, p.email, compose(kind, p.lang, { name: p.name, partner: user.name, count: n, link: appLink(meta, p.lang), off: offLink(meta, p) })))
+  meta.ctx.waitUntil(send(env, p.email, compose(kind, { name: p.name, partner: user.name, count: n, link: appLink(meta), off: offLink(meta, p) })))
 }
 
 async function sync(env, body, auth, meta) {
@@ -350,7 +350,7 @@ async function join(env, body, auth, meta) {
     await env.DB.batch(steps)
     user = await getUser(env, user.id)
     if (host.email && host.email_ok && mailOn(env)) {
-      meta.ctx.waitUntil(send(env, host.email, compose('joined', host.lang, { name: host.name, partner: user.name, link: appLink(meta, host.lang), off: offLink(meta, host) })))
+      meta.ctx.waitUntil(send(env, host.email, compose('joined', { name: host.name, partner: user.name, link: appLink(meta), off: offLink(meta, host) })))
     }
   }
   return { data: { ...(await snapshot(env, user, body, { full: true, token })), joined: true }, token: token || auth.token }
@@ -400,10 +400,9 @@ async function pay(env, body, auth, meta) {
   user = saved.user
   const snap = await snapshot(env, user, body, { base: saved.base, token })
   if (snap.plan === 'premium') return { data: snap, token: token || auth.token }
-  const lang = cleanLang(body.lang) || user.lang
   // Someone who changes their mind about a gift goes back to the gift page, not into the app.
-  const cancel = body.gift === true && GIFT_PAGE[lang] ? `${meta.base}/${lang}/${GIFT_PAGE[lang]}` : undefined
-  const session = await checkout(env, user, { lang, back: appLink(meta, lang), cancel })
+  const cancel = body.gift === true ? `${meta.base}/en/gift` : undefined
+  const session = await checkout(env, user, { back: appLink(meta), cancel })
   if (!session) return { data: { ...snap, ok: false, error: 'pay' }, token: token || auth.token }
   await env.DB.prepare('UPDATE users SET pay_ref = ?, pay_at = ? WHERE id = ?').bind(session.id, now(), user.id).run()
   return { data: { ...snap, url: session.url }, token: token || auth.token }
@@ -456,7 +455,7 @@ async function email(env, body, auth, meta) {
     user = await getUser(env, user.id)
     const t = await mailToken(env, user, address)
     // Waited for, unlike the notes: "we have sent you a link" must not be said when the provider refused the email.
-    const sent = await send(env, address, compose('confirm', user.lang, { name: user.name, link: appLink(meta, user.lang, '#m=' + t) }))
+    const sent = await send(env, address, compose('confirm', { name: user.name, link: appLink(meta, '#m=' + t) }))
     if (!sent) return { data: { ...(await snapshot(env, user, body, { base: saved.base, token })), ok: false, error: 'mail' }, token: token || auth.token }
   }
   return { data: await snapshot(env, user, body, { base: saved.base, token }), token: token || auth.token }
@@ -486,8 +485,7 @@ async function account(env, body, auth, meta) {
   // `news`: the box "send me ideas and news" was ticked. It only counts once the address is proved (openMail).
   await env.DB.prepare('INSERT INTO mail_tokens (hash, user_id, email, created_at, code, news) VALUES (?, ?, ?, ?, ?, ?)')
     .bind(await sha(link), target.id, address, now(), await sha(address + ':' + code), body.news === true ? 1 : 0).run()
-  const lang = cleanLang(body.lang) || user.lang
-  const sent = await send(env, address, compose('code', lang, { name: target.name, code, link: appLink(meta, lang, '#m=' + link) }))
+  const sent = await send(env, address, compose('code', { name: target.name, code, link: appLink(meta, '#m=' + link) }))
   return sent ? snap({ sent: true }) : snap({ ok: false, error: 'mail' })
 }
 
@@ -576,7 +574,7 @@ async function sendReminders(env, base, t = now()) {
     const p = u.partner_id ? await getUser(env, u.partner_id) : null
     if (u.plan === 'premium' || (p && p.plan === 'premium') || u.updated_at > u.remind_at - 6 * 3600_000) continue
     const meta = { base }
-    if (await send(env, u.email, compose('remind', u.lang, { name: u.name, count: FREE_LIKES, link: appLink(meta, u.lang), off: offLink(meta, u) }))) sent++
+    if (await send(env, u.email, compose('remind', { name: u.name, count: FREE_LIKES, link: appLink(meta), off: offLink(meta, u) }))) sent++
   }
   return sent
 }
@@ -595,8 +593,7 @@ async function emailLogin(env, body, auth, meta) {
   const user = await env.DB.prepare('SELECT * FROM users WHERE email = ? AND email_ok = 1 ORDER BY updated_at DESC LIMIT 1').bind(address).first()
   if (user && !(await tooMany(env, user))) {
     const t = await mailToken(env, user, address)
-    const lang = cleanLang(body.lang) || user.lang
-    meta.ctx.waitUntil(send(env, address, compose('login', lang, { name: user.name, link: appLink(meta, lang, '#m=' + t) })))
+      meta.ctx.waitUntil(send(env, address, compose('login', { name: user.name, link: appLink(meta, '#m=' + t) })))
   }
   return { data: { ok: true } }
 }

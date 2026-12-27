@@ -1,15 +1,17 @@
 #!/usr/bin/env node
 // Merges data/raw/*.txt (pipe-separated, see data/BRIEF.md) into:
 //   src/data/master.json            every name with every language (server only)
-//   public/data/names.<lang>.json   compact rows for the app, one file per language
+//   public/data/names.<lang>.json   compact rows for the app, one file per published language
 //   data/ids.json                   slug -> numeric id, append-only so shared links keep working
+import { americanMeaning } from '../src/lib/american.mjs'
 import { readFileSync, writeFileSync, readdirSync, mkdirSync, existsSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const RAW = join(ROOT, 'data/raw')
-const LOCALES = ['es', 'en', 'fr', 'de', 'it', 'pt']
+const LOCALES = ['es', 'en', 'fr', 'de', 'it', 'pt'] // the columns of data/raw
+const PUBLISHED = ['en'] // LOCALES in src/i18n/config.ts
 const ROOTS = ['latin', 'greek', 'hebrew', 'germanic', 'celtic', 'norse', 'slavic', 'arabic', 'persian', 'turkish', 'sanskrit', 'japanese', 'chinese', 'korean', 'african', 'polynesian', 'basque', 'native', 'other']
 const CULTURES = ['spanish', 'basque', 'catalan', 'galician', 'portuguese', 'french', 'italian', 'german', 'english', 'irish', 'scottish', 'welsh', 'scandinavian', 'dutch', 'russian', 'polish', 'greek', 'hebrew', 'arabic', 'turkish', 'persian', 'indian', 'japanese', 'chinese', 'korean', 'african', 'hawaiian', 'intl']
 const TAGS = ['biblical', 'saint', 'mythology', 'nature', 'flower', 'celestial', 'sea', 'royal', 'literary', 'classic', 'vintage', 'modern', 'trendy', 'strong', 'sweet', 'virtue', 'gem', 'animal', 'place', 'warrior', 'light', 'love', 'music']
@@ -63,7 +65,7 @@ for (const file of readdirSync(RAW).filter(f => f.endsWith('.txt')).sort()) {
     if (m.some(x => !x || x.length > 90)) return fail('meaning')
     const slug = slugify(name)
     if (!slug) return fail('slug')
-    const rec = { name, g, root, cs, p, ts, m: Object.fromEntries(LOCALES.map((l, k) => [l, m[k][0].toUpperCase() + m[k].slice(1)])) }
+    const rec = { name, g, root, cs, p, ts, m: Object.fromEntries(LOCALES.map((l, k) => { const said = l === 'en' ? americanMeaning(m[k]) : m[k]; return [l, said[0].toUpperCase() + said.slice(1)] })) }
     if (!bySlug.has(slug)) bySlug.set(slug, [])
     else stats.merged++
     bySlug.get(slug).push(rec)
@@ -193,6 +195,29 @@ for (const l of LOCALES) {
   official[l] = out
 }
 
+// How common each name is in the United States, from the births the Social Security Administration counts
+// (data/stats/en.json). The site speaks to American parents, so there "popular" means popular there: a name that is
+// everywhere in Spain and on a dozen American babies a year is a rare one.
+// Cultures whose names keep their own list even when they are common in the United States: not mixed into the default deck.
+const APART = ['spanish', 'basque', 'catalan', 'galician', 'portuguese']
+const american = readJson(join(ROOT, 'data/stats/en.json'))
+if (american) {
+  const sexes = readJson(join(ROOT, 'data/stats/en-gender.json')) || {} // scripts/us-gender.py
+  const recordsOf = slug => { const r = american.names[slug]; return !r ? [] : 'n' in r ? [r] : Object.values(r) }
+  for (const e of master) {
+    const records = recordsOf(e.slug)
+    const births = Math.max(0, ...records.map(r => r.last?.[1] || 0)), ever = Math.max(0, ...records.map(r => r.n))
+    let p = births >= 2500 ? 5 : births >= 700 ? 4 : births >= 150 ? 3 : births >= 20 ? 2 : 1
+    // Everybody knows a Jennifer or a Gary, however few babies get the name now.
+    p = Math.max(p, ever >= 250000 ? 4 : ever >= 40000 ? 3 : 1)
+    e.us = [p, births, births >= 1000 && !APART.includes(e.c[0]) ? 1 : 0]
+    if (sexes[e.slug]) e.g.en = sexes[e.slug]
+    // A birth certificate in most states takes no accents, and the SSA prints none: Nora, not Nóra; Lucia, not Lucía.
+    const name = e.f.en || e.f._, plain = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    if (births >= 100 && plain !== name) e.f.en = plain
+  }
+}
+
 mkdirSync(join(ROOT, 'src/data'), { recursive: true })
 mkdirSync(join(ROOT, 'public/data'), { recursive: true })
 writeFileSync(join(ROOT, 'src/data/master.json'), JSON.stringify(master))
@@ -200,14 +225,14 @@ writeFileSync(join(ROOT, 'src/data/fame.json'), JSON.stringify(fame))
 writeFileSync(join(ROOT, 'src/data/official.json'), JSON.stringify(official))
 writeFileSync(idsPath, JSON.stringify(ids))
 
-// Each language sees its own cultures first, so a Spanish reader meets Helena as a Spanish name.
+// Each language sees its own cultures first, so an English reader meets Sophia as an English name.
 const homeFirst = (cs, l) => [...cs.filter(c => LOCALE_CULTURES[l].includes(c)), ...cs.filter(c => !LOCALE_CULTURES[l].includes(c))]
-for (const l of LOCALES) {
+for (const l of PUBLISHED) {
   const rows = master.map(e => [
-    e.id, e.slug, e.f[l] || e.f._, e.g[l] || e.g._, ROOTS.indexOf(e.root), homeFirst(e.c, l).map(c => CULTURES.indexOf(c)), e.p,
+    e.id, e.slug, e.f[l] || e.f._, e.g[l] || e.g._, ROOTS.indexOf(e.root), homeFirst(e.c, l).map(c => CULTURES.indexOf(c)), (l === 'en' && e.us?.[0]) || e.p,
     e.t.map(t => TAGS.indexOf(t)), e.s, e.m[l],
-    e.c.some(c => LOCALE_CULTURES[l].includes(c)) ? 2 : e.c.includes('intl') ? 1 : 0,
-    (e.k || []).map(k => FAME.indexOf(k)), e.r?.[l]?.[0] || 0, e.r?.[l]?.[1] || 0, e.r?.[l]?.[2] || '',
+    e.c.some(c => LOCALE_CULTURES[l].includes(c)) ? 2 : e.c.includes('intl') || (l === 'en' && e.us?.[2]) ? 1 : 0,
+    (e.k || []).map(k => FAME.indexOf(k)), e.r?.[l]?.[0] || 0, e.r?.[l]?.[1] || 0, e.r?.[l]?.[2] || '', l === 'en' ? e.us?.[1] || 0 : 0,
   ])
   writeFileSync(join(ROOT, `public/data/names.${l}.json`), JSON.stringify(rows))
 }

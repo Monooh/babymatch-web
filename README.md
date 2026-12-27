@@ -1,6 +1,9 @@
 # BabyMatch
 
-Web y web app para elegir el nombre del bebé deslizando tarjetas, en seis idiomas (es, en, fr, de, it, pt).
+Web y web app para elegir el nombre del bebé deslizando tarjetas. **Desde el 27-12-2026, solo en inglés americano y en
+dólares**: el público es quien espera un bebé en Estados Unidos. Los otros cinco idiomas (es, fr, de, it, pt) siguen en
+el código y en los datos, pero no se publican: sus direcciones llevan a la página inglesa que les corresponde
+(`LOCALES` y `RETIRED_ON` en `src/i18n/config.ts`, `src/app/moved.json/route.ts` y `scripts/build-cf.mjs`).
 Todo vive en este proyecto Next.js: la web de SEO y la app comparten datos, diseño y traducciones.
 
 ## Qué hay
@@ -9,11 +12,12 @@ Todo vive en este proyecto Next.js: la web de SEO y la app comparten datos, dise
 | --- | --- |
 | `/{idioma}` | Home con la baraja real en el hero |
 | `/{idioma}/app` | La app: cuestionario, swipe, filtros, listas, favoritos y match con la pareja |
-| `/{idioma}/nombres/{nombre}` | Ficha de cada nombre (significado, origen, parecidos). El segmento se traduce: `names`, `prenoms`, `vornamen`, `nomi`, `nomes` |
-| `/{idioma}/listas/{lista}` | Listas por origen, estilo, inicial, longitud y popularidad, con slug traducido |
-| `/sitemap/{idioma}.xml`, `/robots.txt` | Sitemaps con hreflang por idioma |
+| `/{idioma}/nombres/{nombre}` | Ficha de cada nombre (significado, origen, parecidos, bebés por año en Estados Unidos): `/en/names/lucy` |
+| `/{idioma}/listas/{lista}` | Listas por origen, estilo, inicial, longitud y popularidad: `/en/lists/irish-baby-names` |
+| `/en/gift`, `/en/blog`, `/en/panel` | El regalo, el blog y el panel del dueño (este, en español) |
+| `/sitemap/{idioma}.xml`, `/robots.txt` | Sitemaps |
 
-`/` redirige al idioma del navegador. Las URLs de la primera versión (`/nombres/...`, `/app`) redirigen a `/es/...`.
+`/` redirige a `/en`. Las direcciones de la primera versión (`/nombres/...`, `/app`) redirigen a `/en/...`.
 Ambas cosas las hace Cloudflare (ver «Despliegue»).
 
 ## Sin registro, con copia en el servidor
@@ -69,7 +73,9 @@ Cómo se usa la app, en cifras: `npm run stats` y `docs/medicion.md`.
 - `data/raw/*.txt`: una línea por nombre, con el significado en los seis idiomas. El formato está en `data/BRIEF.md`.
 - `npm run data` (o `npm run build`, que lo ejecuta antes) fusiona duplicados y genera:
   - `src/data/master.json`: todos los nombres con todos los idiomas (solo servidor).
-  - `public/data/names.{idioma}.json`: filas compactas para la app.
+  - `public/data/names.en.json`: filas compactas para la app. Los nombres ingleses van primero y, entre ellos, los que
+    más se ponen hoy en Estados Unidos (`data/stats/en.json`). El género es el de allí (`scripts/us-gender.py`), la
+    ortografía de los significados se pasa a la americana (`src/lib/american.mjs`) y se quitan los acentos.
   - `data/ids.json`: id numérico estable de cada nombre. No lo borres: los enlaces de pareja dependen de él.
 - Para añadir nombres, crea más ficheros en `data/raw/` con el mismo formato y vuelve a ejecutar `npm run data`.
 - Los significados se generaron con IA a partir de la etimología más aceptada; conviene revisar los nombres
@@ -114,8 +120,8 @@ El año de los títulos es el del día en que se construye el sitio, así que es
 
 ## Capturas de la app
 
-Las imágenes y los clips de la portada, las fichas y las listas son la app de verdad, capturada en cada idioma:
-`npm run shots` abre la app publicada en un Chrome sin interfaz, la maneja como lo haría una persona (preguntas,
+Las imágenes y los clips de la portada, las fichas y las listas son la app de verdad:
+`npm run shots` abre la app publicada en un Chrome sin interfaz, en inglés, la maneja como lo haría una persona (preguntas,
 deslizar, filtros, listas, favoritos, invitación y match) y guarda en `public/shots/{idioma}/` ocho pantallas en
 WebP y dos clips en MP4. Necesita Google Chrome y `ffmpeg`. Vuelve a ejecutarlo cuando cambie el aspecto de la app.
 
@@ -123,14 +129,15 @@ WebP y dos clips en MP4. Necesita Google Chrome y `ffmpeg`. Vuelve a ejecutarlo 
 
 - Textos de interfaz: `src/i18n/dict/{idioma}.ts` (el inglés define las claves).
 - Etiquetas de orígenes, estilos y gramática de los títulos de lista: `src/i18n/taxonomy.ts`.
-- Para añadir un idioma: súmalo en `src/i18n/config.ts`, crea su diccionario, añade su columna en
+- Para volver a publicar un idioma: súmalo a `LOCALES` en `src/i18n/config.ts` y a `LOCALES` en `scripts/build-cf.mjs`.
+- Para añadir uno nuevo: súmalo en `src/i18n/config.ts`, crea su diccionario, añade su columna en
   `taxonomy.ts` y la columna de significados en los datos.
 
 ## Desarrollo
 
 ```bash
 npm install
-npm run dev          # http://localhost:3000 (redirige "/" a /es)
+npm run dev          # http://localhost:3000 (redirige "/" a /en)
 npm run build:quick  # build rápido: solo las fichas de los nombres más populares
 npm run build        # datos + exportación estática completa + empaquetado para Cloudflare
 ```
@@ -145,8 +152,9 @@ va en su propio Worker de solo ficheros y uno pequeño atiende el resto:
 
 | Worker | Ruta | Contenido |
 | --- | --- | --- |
-| `babymatch-es`, `-en`, `-fr`, `-de`, `-it`, `-pt` | `babymatch.app/es`, `/es/*`… | Todas las páginas de ese idioma |
-| `babymatch-root` | `babymatch.app/*` | Redirección de `/` según el idioma del navegador, URLs antiguas, `robots.txt`, sitemaps, `/_next`, `/data` |
+| `babymatch-en` | `babymatch.app/en`, `/en/*` | Todas las páginas |
+| `babymatch-es`, `-fr`, `-de`, `-it`, `-pt` | `babymatch.app/es`, `/es/*`… | Solo redirecciones a la página inglesa |
+| `babymatch-root` | `babymatch.app/*` | Redirección de `/` a `/en`, URLs antiguas, `robots.txt`, sitemaps, `/_next`, `/data` |
 
 Las peticiones que responde un fichero estático no ejecutan código: son gratuitas e ilimitadas. El único código
 es `cloudflare/root-worker.js`, que solo corre para `/` y para URLs que no existen.

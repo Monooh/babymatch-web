@@ -1,7 +1,7 @@
-import { SITE_NAME, STUDY, paths, type Locale } from '@/i18n/config'
-import { INE_URL, blogPath, blogWords, longDate, type Block, type Post } from '@/lib/blog'
+import { SITE_NAME, paths, type Locale } from '@/i18n/config'
+import { SSA_URL, blogPath, blogWords, longDate, type Block, type Post } from '@/lib/blog'
 import type { N } from '@/lib/model'
-import { inline } from '@/lib/study'
+import { inline } from '@/lib/inline'
 import { t } from '@/lib/t'
 
 /** The figure an article is about, large, on a panel in the colour of its kind. The picture of the article. */
@@ -139,7 +139,7 @@ export function SourceBox({ lang, post }: { lang: Locale; post: Post }) {
         <h2>{data ? W.sourceH : W.aboutH}</h2>
         <p>{data ? W.sourceP : W.aboutP}</p>
         {data ? (
-          <p className="source-links"><a href={INE_URL} rel="noopener">{W.sourceIne}</a><a href={STUDY.path} hrefLang="es">{W.sourceStudy}</a></p>
+          <p className="source-links"><a href={SSA_URL} rel="noopener">{W.sourceLink}</a></p>
         ) : (
           <p className="source-links"><a href={paths.home(lang)}>{SITE_NAME}</a></p>
         )}

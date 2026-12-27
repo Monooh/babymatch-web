@@ -1,4 +1,5 @@
 import 'server-only'
+import { americanBio } from './american.mjs'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { HREFLANG, type Locale } from '@/i18n/config'
@@ -64,7 +65,7 @@ function show(p: Stored, l: Locale): Saint | null {
   if (!m || !name) return null
   const month = Number(m[1]), day = Number(m[2])
   const title = p.w[l]
-  return { id: p.id, month, day, date: dayLabel(l, month, day), name, about: p.t[l] || '', url: title ? `https://${l}.wikipedia.org/wiki/${encodeURIComponent(title.replace(/ /g, '_'))}` : null }
+  return { id: p.id, month, day, date: dayLabel(l, month, day), name, about: l === 'en' ? americanBio(p.t[l] || '') : p.t[l] || '', url: title ? `https://${l}.wikipedia.org/wiki/${encodeURIComponent(title.replace(/ /g, '_'))}` : null }
 }
 
 /** The saints a name is celebrated for, the best known first. The first one gives the name its day. */

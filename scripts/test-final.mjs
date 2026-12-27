@@ -7,7 +7,7 @@
 import puppeteer from 'puppeteer-core'
 
 const APP = (process.argv[2] || 'http://localhost:3210').replace(/\/$/, '')
-const L = process.argv[3] || 'es'
+const L = process.argv[3] || 'en'
 const API = (process.argv[4] || 'http://localhost:8787').replace(/\/$/, '')
 const LOCAL = /localhost|127\.0\.0\.1/.test(APP)
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'

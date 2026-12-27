@@ -32,11 +32,11 @@ export const OWNER = {
   name: 'Bruno Velázquez',
   nif: '72808851M',
   address: 'C/ Trinidad Fernández Arenas 2, 31002 Pamplona (Navarra), España',
-  email: 'hola@babymatch.app',
+  email: 'hello@babymatch.app',
 } as const
 
 /** The day these texts were last changed. */
-export const LEGAL_UPDATED = '2026-11-28'
+export const LEGAL_UPDATED = '2026-12-27'
 
 const LEGAL: Record<Locale, Legal> = { es, en, fr, de, it, pt }
 export const getLegal = (l: Locale): Legal => LEGAL[l]

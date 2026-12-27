@@ -18,21 +18,21 @@ const legal: Legal = {
       {
         h: 'What BabyMatch is',
         p: [
-          'BabyMatch is a free site for choosing a baby name. It gathers name pages with meaning, origin, name day and official figures, and an app where two people mark the names they like and see which ones they share.',
+          'BabyMatch is a site for choosing a baby name, free to start. It has name pages with meaning, origin, name day and official figures, and an app where two people mark the names they like and see which ones they share.',
           'Use of the site is covered by the [terms of use]({termsUrl}), the [privacy policy]({privacyUrl}) and the [cookie policy]({cookiesUrl}).',
         ],
       },
       {
         h: 'Intellectual property',
         p: [
-          'The texts, design, code, logo and the BabyMatch name belong to the owner. The usage figures for each name come from public statistics offices, credited on the page where they appear, and keep their own licence.',
+          'The texts, design, code, logo and the BabyMatch name belong to the owner. The usage figures for each name come from public statistics offices, credited on the page where they appear, and keep their own license.',
           'You may quote the content and link to it with credit. Copying the site in bulk or reusing it commercially needs written permission.',
         ],
       },
       {
         h: 'Liability',
         p: [
-          'Information about names is given as a guide. It is checked with care but may contain mistakes, and it does not replace what your country’s civil registry says about which names can be registered.',
+          'Information about names is given as a guide. It is checked with care but may contain mistakes, and it does not replace what your state or country says about which names can be registered.',
           'The site links to third-party pages. The owner is not responsible for their content or for how they handle your data.',
         ],
       },
@@ -106,14 +106,14 @@ const legal: Legal = {
     sections: [
       {
         h: 'What a cookie is',
-        p: ['A small file a website saves in your browser so it can recognise it later. The browser’s local storage does a similar job and is explained here in the same way.'],
+        p: ['A small file a website saves in your browser so it can recognize it later. The browser’s local storage does a similar job and is explained here in the same way.'],
       },
       {
         h: 'First-party cookies, strictly necessary',
         p: [
           'They are only created when you start using the app. Your list cannot be saved without them, which is why they need no consent.',
           [
-            'bm_s: holds the key that recognises your list on the server. Lasts 400 days from your last visit.',
+            'bm_s: holds the key that recognizes your list on the server. Lasts 400 days from your last visit.',
             'bm_u: tells the app that this browser already has a saved list. Lasts 400 days.',
           ],
         ],
@@ -155,18 +155,18 @@ const legal: Legal = {
       {
         h: 'The service',
         p: [
-          'BabyMatch can be used for free and without signing up. Your list is saved in your browser and in a copy on the server so you do not lose it. If you want, you can create an account with your email, with no password, to open your list from any device.',
+          'You can start using BabyMatch for free and without signing up. Your list is saved in your browser and in a copy on the server so you do not lose it. If you want, you can create an account with your email, with no password, to open your list from any device.',
           'The free version has a limited number of likes and superlikes a day. The site may change, add or remove features.',
         ],
       },
       {
         h: 'BabyMatch Premium',
         p: [
-          'Premium removes the daily limits on likes and superlikes. It costs €9.99 (taxes included) and is paid once: it is not a subscription and does not renew. Until 31 December 2026 there is a launch price of €4.99 (taxes included); the price charged is always the one shown before you pay.',
-          'You do not need an account before buying Premium. If you have none, the email you give when paying becomes your BabyMatch account, with no password, unless that email already belongs to another account. Premium stays with your account: you have it on any device where you sign in with it.',
+          'Premium removes the daily limits on likes and superlikes. It costs {price} (US dollars) and is paid once: it is not a subscription and does not renew.{launch} The price charged is always the one shown before you pay, with nothing added at checkout; if your card is in another currency, your bank or Stripe converts it.',
+          'You do not need an account before buying Premium. If you don’t have one, the email you give when paying becomes your BabyMatch account, with no password, unless that email already belongs to another account. Premium stays with your account: you have it on any device where you sign in with it.',
           'It covers you and the person you have joined your list with, for as long as you stay joined. If you separate the lists, Premium stays with whoever paid.',
-          'The payment is handled by Stripe. Access starts as soon as the payment is confirmed; by paying you agree that it starts immediately and that, once it is active, the 14-day right of withdrawal no longer applies.',
-          'If you have paid and Premium is not active, write to {email} and we will sort it out or refund you.',
+          'The payment is handled by Stripe. Access starts as soon as the payment is confirmed; by paying you agree that it starts immediately. If you live in the European Union or the United Kingdom, that also means the 14-day right of withdrawal no longer applies once Premium is active.',
+          'If you have paid and Premium is not active, write to {email} and we will fix it or refund you.',
         ],
       },
       {
@@ -189,7 +189,7 @@ const legal: Legal = {
       {
         h: 'Information about names',
         p: [
-          'Meanings, origins, name days and figures are given as a guide and may contain mistakes. Before registering a name, check the rules of your country’s civil registry.',
+          'Meanings, origins, name days and figures are given as a guide and may contain mistakes. Before you put a name on a birth certificate, check the rules of your state or country.',
         ],
       },
       {

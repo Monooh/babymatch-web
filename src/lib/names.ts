@@ -1,12 +1,13 @@
 import 'server-only'
 import master from '@/data/master.json'
-import { LOCALES, LOCALE_CULTURES, type Locale } from '@/i18n/config'
+import { ALL_LOCALES, LOCALE_CULTURES, type Locale } from '@/i18n/config'
 import { type N, type Culture, type Fame, type Gender, type Root, type Tag, firstLetter } from './model'
 
 type Master = {
   id: number; slug: string; f: Record<string, string>; g: Record<string, string>; root: string
   c: string[]; p: number; t: string[]; s: number; m: Record<string, string>
   k?: string[]; r?: Record<string, [number, number, 'f' | 'm']>
+  us?: [pop: number, births: number, fit: 0 | 1] // how common it is in the United States (scripts/build-data.mjs)
 }
 const MASTER = master as unknown as Master[]
 
@@ -16,8 +17,8 @@ function build(l: Locale) {
   const native = LOCALE_CULTURES[l]
   const all: N[] = MASTER.map(e => ({
     id: e.id, slug: e.slug, name: e.f[l] || e.f._, g: (e.g[l] || e.g._) as Gender, root: e.root as Root,
-    cultures: [...e.c.filter(c => native.includes(c)), ...e.c.filter(c => !native.includes(c))] as Culture[], pop: e.p, tags: e.t as Tag[], syl: e.s, meaning: e.m[l],
-    fit: e.c.includes('intl') || e.c.some(c => native.includes(c)), home: e.c.some(c => native.includes(c)),
+    cultures: [...e.c.filter(c => native.includes(c)), ...e.c.filter(c => !native.includes(c))] as Culture[], pop: (l === 'en' && e.us?.[0]) || e.p, births: l === 'en' ? e.us?.[1] || 0 : 0, tags: e.t as Tag[], syl: e.s, meaning: e.m[l],
+    fit: e.c.includes('intl') || e.c.some(c => native.includes(c)) || (l === 'en' && e.us?.[2] === 1), home: e.c.some(c => native.includes(c)),
     fame: (e.k || []) as Fame[], rank: e.r?.[l]?.[0] || 0, rise: e.r?.[l]?.[1] || 0, rankG: e.r?.[l]?.[2] || '',
   }))
   const bySlug = new Map(all.map(n => [n.slug, n]))
@@ -45,7 +46,7 @@ export function otherForms(slug: string, l: Locale): string[] {
   const e = MASTER.find(x => x.slug === slug)
   if (!e) return []
   const mine = e.f[l] || e.f._
-  return [...new Set([e.f._, ...LOCALES.map(x => e.f[x]).filter(Boolean)])].filter(f => f !== mine)
+  return [...new Set([e.f._, ...ALL_LOCALES.map(x => e.f[x]).filter(Boolean)])].filter(f => f !== mine)
 }
 
 /** Names that feel close: same gender, sharing culture, tags or root; best known first. */
@@ -71,7 +72,7 @@ const native = (l: Locale, n: N) => LOCALE_CULTURES[l].includes(n.cultures[0])
 
 export function topNames(l: Locale, g: Gender, limit: number): N[] {
   return data(l).all.filter(n => n.home && n.g === g && n.pop >= 4)
-    .sort((a, b) => Number(native(l, b)) - Number(native(l, a)) || b.pop - a.pop || a.slug.localeCompare(b.slug)).slice(0, limit)
+    .sort((a, b) => Number(native(l, b)) - Number(native(l, a)) || b.pop - a.pop || b.births - a.births || a.slug.localeCompare(b.slug)).slice(0, limit)
 }
 
 const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()

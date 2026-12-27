@@ -17,7 +17,7 @@ import type { Ctx } from './types'
  */
 export function AccountScreen({ ctx, ask, pay = false, remind = false, onClose }: { ctx: Ctx; ask: boolean; pay?: boolean; remind?: boolean; onClose: () => void }) {
   const { d, c, hrefs, lang } = ctx
-  const buyLabel = t(d.premium.buy, { price: money(priceNow(), lang) })
+  const buyLabel = t(d.premium.buy, { price: money(priceNow()) })
   const A = d.account
   const s = useStore()
   const [step, setStep] = useState<'email' | 'code' | 'pay' | 'done'>('email')

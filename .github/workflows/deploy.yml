@@ -1,6 +1,6 @@
 name: Deploy to Cloudflare
 
-# Every push to main rebuilds the static site and publishes the seven Workers behind babymatch.app.
+# Every push to main rebuilds the static site and publishes the Workers behind babymatch.app.
 # A push that only touches notes (.md) does not, except the articles of the blog, which are .md files and are the site.
 # Once a day it is built again even with no push: an article dated for a later day appears with the build of its day.
 on:
@@ -13,7 +13,7 @@ on:
       - '!.gitignore'
       - 'content/blog/**'
   schedule:
-    - cron: '40 5 * * *'   # 06:40 in Madrid in winter, 07:40 in summer: after the daily article, before the first video
+    - cron: '40 5 * * *'   # 00:40 in New York in winter, 01:40 in summer: the articles are dated in UTC
   workflow_dispatch:
 
 # A newer push replaces a deploy that is still running.
@@ -72,29 +72,45 @@ jobs:
       - name: Check the live site
         if: steps.creds.outputs.ready == 'true'
         run: |
-          for path in /es /en/names/olivia /fr/prenoms/emma /de/vornamen/emma /it/nomi/sofia /pt/nomes/helena /es/app /robots.txt /sitemap.xml /sitemap/es.xml /sitemap/es-top.xml /es/santoral /es/santoral/diciembre /en/name-days/march; do
+          for path in /en /en/names/olivia /en/app /en/vote /en/panel /en/lists /en/blog /en/gift /robots.txt /sitemap.xml /sitemap/en.xml /sitemap/en-top.xml /data/names.en.json /en/name-days/march; do
             code=$(curl -s -o /dev/null -m 30 -w '%{http_code}' "https://babymatch.app$path")
             echo "$path -> $code"
             [ "$code" = "200" ] || { echo "::error::https://babymatch.app$path answered $code"; exit 1; }
           done
           # What is offered to Google and what is not (src/lib/indexed.ts): a slip here hides the site or floods it again.
-          for path in /es /es/nombres/lucia /en/names/olivia /es/listas/nombres-de-futbolistas-para-nino; do
+          for path in /en /en/names/lucy /en/names/olivia /en/lists/irish-baby-names; do
             curl -s -m 30 "https://babymatch.app$path" | grep -q 'name="robots" content="index' || { echo "::error::https://babymatch.app$path is not offered to search engines"; exit 1; }
           done
-          curl -s -m 30 https://babymatch.app/es/nombres/odilon | grep -q 'name="robots" content="noindex' || { echo "::error::/es/nombres/odilon should say noindex"; exit 1; }
+          curl -s -m 30 https://babymatch.app/en/names/odilon | grep -q 'name="robots" content="noindex' || { echo "::error::/en/names/odilon should say noindex"; exit 1; }
           # The gift page sells: without its scripts the button is there and does nothing (it happened on 16-12-2026).
-          for path in /es/regalo /en/gift /fr/cadeau /de/geschenk /it/regalo /pt/presente; do
+          for path in /en/gift; do
             curl -s -m 30 "https://babymatch.app$path" | grep -q '_next/static/chunks' || { echo "::error::https://babymatch.app$path has no scripts: its button is dead"; exit 1; }
           done
+          # The addresses of the five languages published until 27-12-2026 open the same page in English.
+          while read -r from to; do
+            got=$(curl -s -o /dev/null -m 30 -w '%{http_code} %{redirect_url}' "https://babymatch.app$from")
+            echo "$from -> $got"
+            [ "$got" = "301 https://babymatch.app$to" ] || { echo "::error::https://babymatch.app$from answered $got, expected 301 to $to"; exit 1; }
+          done <<'MOVED'
+          /es /en
+          /es/nombres/lucia /en/names/lucia
+          /es/app?n=lucia /en/app?n=lucia
+          /es/regalo /en/gift
+          /regalo /en/gift
+          /fr/prenoms/emma /en/names/emma
+          /de/vornamen/emma /en/names/emma
+          /it/nomi/sofia /en/names/sofia
+          /pt/nomes/helena /en/names/helena
+          MOVED
           # The API that keeps the lists: a request with nothing to save must answer, and create nothing.
           body=$(curl -s -m 30 -X POST -H 'Content-Type: application/json' -d '{}' https://babymatch.app/api/sync)
           echo "/api/sync -> $body"
           echo "$body" | grep -q '"anon":true' || { echo "::error::https://babymatch.app/api/sync answered: $body"; exit 1; }
           # The bare domain and www must redirect when asked the way a browser asks (Sec-Fetch-Mode: navigate):
           # Cloudflare treats those requests differently from a plain curl.
-          for check in "https://babymatch.app/ 307" "https://www.babymatch.app/ 301" "https://www.babymatch.app/es 301" "https://babymatch.app/no-such-page 404"; do
+          for check in "https://babymatch.app/ 301" "https://www.babymatch.app/ 301" "https://www.babymatch.app/en 301" "https://babymatch.app/no-such-page 404" "https://babymatch.app/en/no-such-page 404"; do
             set -- $check
-            code=$(curl -s -o /dev/null -m 30 -H 'Sec-Fetch-Mode: navigate' -H 'Accept-Language: es' -w '%{http_code}' "$1")
+            code=$(curl -s -o /dev/null -m 30 -H 'Sec-Fetch-Mode: navigate' -w '%{http_code}' "$1")
             echo "$1 -> $code"
             [ "$code" = "$2" ] || { echo "::error::$1 answered $code, expected $2"; exit 1; }
           done

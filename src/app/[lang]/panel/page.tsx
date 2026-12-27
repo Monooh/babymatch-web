@@ -8,12 +8,12 @@ type Props = { params: Promise<{ lang: string }> }
 
 export const dynamicParams = false
 export function generateStaticParams() {
-  return [{ lang: 'es' }]
+  return [{ lang: 'en' }]
 }
 export const metadata: Metadata = { title: 'Panel', robots: { index: false, follow: false } }
 
 export default async function PanelPage({ params }: Props) {
   const { lang } = await params
-  if (lang !== 'es') notFound()
+  if (lang !== 'en') notFound()
   return <main id="main"><Panel /></main>
 }

@@ -9,7 +9,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { LANGS, ineTables, parsePost } from '../src/lib/blog-parse.mjs'
+import { LANGS, parsePost, ssaTables } from '../src/lib/blog-parse.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const OUT = join(root, 'public/og/blog')
@@ -55,7 +55,7 @@ function cover(post, logo) {
 async function main() {
   rmSync(OUT, { recursive: true, force: true })
   const { ImageResponse } = await import(pathToFileURL(join(root, 'node_modules/next/dist/compiled/@vercel/og/index.node.js')).href)
-  const ine = ineTables(readFileSync(join(root, 'public/datos/nombres-ine/nombres-con-1000-personas-o-mas.csv'), 'utf8'))
+  const ssa = ssaTables(readFileSync(join(root, 'data/stats/en.json'), 'utf8'))
   // public/logo.png holds a JPEG under its name: the address says what the bytes are, or the logo is not drawn.
   const bytes = readFileSync(join(root, 'public/logo.png'))
   const logo = `data:image/${bytes[0] === 0xff && bytes[1] === 0xd8 ? 'jpeg' : 'png'};base64,` + bytes.toString('base64')
@@ -66,7 +66,7 @@ async function main() {
     const dir = join(root, 'content/blog', lang)
     if (!existsSync(dir)) continue
     for (const file of readdirSync(dir).filter(f => f.endsWith('.md') && f !== 'LEEME.md')) {
-      const post = parsePost(readFileSync(join(dir, file), 'utf8'), file.slice(0, -3), ine, lang)
+      const post = parsePost(readFileSync(join(dir, file), 'utf8'), file.slice(0, -3), ssa, lang)
       if (post.date > today) continue
       const png = Buffer.from(await new ImageResponse(cover(post, logo), { width: W, height: H, fonts: letter }).arrayBuffer())
       mkdirSync(join(OUT, lang), { recursive: true })

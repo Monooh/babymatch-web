@@ -1,7 +1,7 @@
 'use client'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
-// The owner's usage panel (/es/panel). It draws what cloudflare/api/admin.js returns: the anonymous daily counters
+// The owner's usage panel (/en/panel). It draws what cloudflare/api/admin.js returns: the anonymous daily counters
 // of every step and the saved lists in aggregate. Getting in is a link sent by email; this browser then keeps a
 // secret of its own. Spanish only, like the person who reads it.
 
@@ -28,7 +28,7 @@ type Sales = {
 
 const nf = new Intl.NumberFormat('es-ES')
 const num = (n: number | undefined | null) => nf.format(n || 0)
-const money = (cents: number, currency = 'eur') => new Intl.NumberFormat('es-ES', { style: 'currency', currency: currency.toUpperCase() }).format(cents / 100)
+const money = (cents: number, currency = 'usd') => new Intl.NumberFormat('es-ES', { style: 'currency', currency: currency.toUpperCase() }).format(cents / 100)
 const pct = (a: number, b: number, digits = 0) => (b > 0 ? `${new Intl.NumberFormat('es-ES', { maximumFractionDigits: digits }).format((a / b) * 100)} %` : 'sin datos')
 const dayLabelOf = (iso: string) => new Date(iso + 'T12:00:00Z').toLocaleDateString('es-ES', { day: 'numeric', month: 'short', timeZone: 'UTC' })
 /** An hour as the panel receives it ('YYYY-MM-DDTHH', UTC), said in the reader's own time: «vie, 14 h». */
@@ -190,7 +190,7 @@ export function Panel() {
   ]
   // Sales. The steps before the payment page are counted as events (times it happened); from the payment page on they
   // are people, read from what is kept on each one, so the last two bars are exact.
-  const sales = stats.sales, price = sales?.price || 999, cur = sales?.currency || 'eur'
+  const sales = stats.sales, price = sales?.price || 999, cur = sales?.currency || 'usd'
   const soldNow = sales?.soldNow || 0, startedNow = sales?.startedNow || 0
   const paySteps: [string, number, string][] = [
     ['Llegan al límite del día', e('limit_hit'), 'veces'], ['Ven la oferta de Premium', e('premium_seen'), 'veces; también se abre desde el menú'],

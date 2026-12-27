@@ -33,7 +33,7 @@ export async function adminLogin(env, body, auth, meta) {
   if (admins.length && recent < 3) {
     const token = secret()
     await env.DB.prepare('INSERT INTO admin_tokens (hash, created_at) VALUES (?, ?)').bind(await sha(token), t).run()
-    const mail = compose('panel', 'es', { link: `${meta.base}/es/panel#k=${token}` })
+    const mail = compose('panel', { link: `${meta.base}/en/panel#k=${token}` })
     meta.ctx.waitUntil(Promise.all(admins.map(a => send(env, a.email, mail))))
   }
   return { data: { ok: true } }

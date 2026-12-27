@@ -38,7 +38,7 @@ let r = await a.call('/api/sync', {})
 ok(r.anon === true && !a.token, 'no person is created without something to save', r)
 
 // 2. The first saved name creates the person, the secret and the cookies.
-r = await a.call('/api/sync', { ops: [[10, 1, T], [11, 0, T], [12, 2, T]], name: ' Lucía ', lang: 'es' })
+r = await a.call('/api/sync', { ops: [[10, 1, T], [11, 0, T], [12, 2, T]], name: ' Lucía ', lang: 'en' })
 ok(r.ok && a.token && r.rev === 1 && !r.state, 'first save creates a person at rev 1', r)
 ok(r.set.some(c => c.startsWith('bm_s=') && /HttpOnly/.test(c) && /Max-Age=34560000/.test(c)), 'secret cookie is HttpOnly and long-lived', r.set)
 ok(r.set.some(c => c.startsWith('bm_u=1')), 'marker cookie is set', r.set)
@@ -82,7 +82,7 @@ r = await a.call('/api/join', { code })
 ok(r.own === true, 'opening your own link does not pair you with yourself', r)
 
 const b = device()
-r = await b.call('/api/join', { code, ops: [[11, 1, T], [1000, 2, T], [77, 1, T]], name: 'Dani', lang: 'es' })
+r = await b.call('/api/join', { code, ops: [[11, 1, T], [1000, 2, T], [77, 1, T]], name: 'Dani', lang: 'en' })
 ok(r.joined && r.partner && r.partner.name === 'Lucía' && r.partner.likes.includes(11) && r.partner.likes.includes(1000), 'the partner joins and sees the host’s likes', r)
 r = await a.call('/api/sync', {})
 ok(r.partner && r.partner.name === 'Dani' && r.partner.likes.sort().join() === '1000,11,77' && r.partner.supers.join() === '1000', 'the host sees the partner, likes and superlikes', r.partner)
@@ -146,14 +146,14 @@ r = await mate.call('/api/sync', {})
 ok(r.ok && r.partner === null, 'and their partner is simply unpaired', r)
 
 // 15. Usage counters.
-r = await a.call('/api/e', { ev: { app_open: 1, made_up: 3, match: 2 }, lang: 'es' })
+r = await a.call('/api/e', { ev: { app_open: 1, made_up: 3, match: 2 }, lang: 'en' })
 ok(r.ok === true, 'events are accepted', r)
 
 // 16. The final round: each person's ranking travels like the list, and the partner can read it.
 const x = device(), y = device()
-await x.call('/api/sync', { ops: [[1, 1, T], [2, 1, T], [3, 2, T]], name: 'Xena', lang: 'es' })
+await x.call('/api/sync', { ops: [[1, 1, T], [2, 1, T], [3, 2, T]], name: 'Xena', lang: 'en' })
 const xcode = (await x.call('/api/invite', {})).invite
-await y.call('/api/join', { code: xcode, ops: [[2, 1, T], [3, 1, T]], name: 'Yago', lang: 'es' })
+await y.call('/api/join', { code: xcode, ops: [[2, 1, T], [3, 1, T]], name: 'Yago', lang: 'en' })
 const blob = JSON.stringify({ duel: { 2: [1016, 1], 3: [984, 1] } })
 r = await x.call('/api/sync', { final: { at: T + 10, data: blob } })
 ok(r.ok && r.rev > 0, 'a ranking is saved', r)
@@ -163,7 +163,7 @@ r = await x.call('/api/sync', { final: { at: T + 5, data: '{"duel":{}}' }, rev: 
 ok(r.state && r.state.final === blob && r.state.finalAt === T + 10, 'an older ranking never replaces a newer one', r.state)
 
 // 17. Family and friends vote on the finalists.
-r = await x.call('/api/poll', { names: [[2, 'Lucía'], [3, 'Vega'], [2, 'again'], ['x', 'bad'], [4, '<b>Noa</b>']], lang: 'es' })
+r = await x.call('/api/poll', { names: [[2, 'Lucía'], [3, 'Vega'], [2, 'again'], ['x', 'bad'], [4, '<b>Noa</b>']], lang: 'en' })
 const pcode = r.poll && r.poll.code
 ok(r.ok && pcode && r.poll.names.length === 3 && r.poll.names[2][1] === 'bNoa/b' && r.poll.who.join('+') === 'Xena+Yago', 'a poll is created with clean names and both partners on it', r)
 r = await y.call('/api/poll/mine', {})
@@ -182,7 +182,7 @@ r = await voter.call('/api/vote', { code: pcode, voter: 'short', id: 2 })
 ok(r.status === 400, 'nor can a vote without a proper voter id', r)
 r = await x.call('/api/poll/mine', {})
 ok(r.poll.total === 2 && r.poll.voters.length === 1 && r.poll.voters[0][0] === 'Abuela Carmen' && r.poll.voters[0][1] === 3, 'the couple sees who voted what', r)
-r = await x.call('/api/poll', { names: [[2, 'Lucía'], [4, 'Noa']], lang: 'es' })
+r = await x.call('/api/poll', { names: [[2, 'Lucía'], [4, 'Noa']], lang: 'en' })
 ok(r.poll.code === pcode && r.poll.total === 0, 'changing the names keeps the link and drops votes for names taken off', r)
 r = await device().call('/api/poll', { names: [[2, 'Lucía'], [4, 'Noa']] })
 ok(r.status === 401, 'a poll needs a person', r)
@@ -211,7 +211,7 @@ if (/localhost|127\.0\.0\.1/.test(BASE)) {
   ok(r.ok && r.mail === true && r.email && r.email[0] === mail && r.email[1] === 0, 'an address is kept, unconfirmed', r)
   let sent = await lastTo(mail)
   const mtoken = sent && (sent.text.match(/#m=([\w-]+)/) || [])[1]
-  ok(sent && mtoken && /\/es\/app#m=/.test(sent.text) && /Xena/.test(sent.text), 'the confirmation email goes out in the person\'s language', sent)
+  ok(sent && mtoken && /\/en\/app#m=/.test(sent.text) && /Xena/.test(sent.text), 'the confirmation email goes out in the person\'s language', sent)
   // Opened on a new phone that already had a list of its own.
   const phone = device()
   await phone.call('/api/sync', { ops: [[50, 1, T]] })
@@ -233,7 +233,7 @@ if (/localhost|127\.0\.0\.1/.test(BASE)) {
   r = await y.call('/api/sync', { ops: [[1, 1, T + 50]] }, { headers: { 'X-Test-Away': '1' } })
   await new Promise(res => setTimeout(res, 300))
   sent = await lastTo(mail)
-  ok(sent && /Yago/.test(sent.text) && /un nombre nuevo/.test(sent.subject) && /#u=[a-z0-9]{16,}/.test(sent.text), 'new matches are announced by email, with a way out', sent)
+  ok(sent && /Yago/.test(sent.text) && /a new match/.test(sent.subject) && /#u=[a-z0-9]{16,}/.test(sent.text), 'new matches are announced by email, with a way out', sent)
   const before = (await outbox()).length
   await y.call('/api/sync', { ops: [[50, 1, T + 60]] }, { headers: { 'X-Test-Away': '1' } })
   await new Promise(res => setTimeout(res, 300))
@@ -247,7 +247,7 @@ if (/localhost|127\.0\.0\.1/.test(BASE)) {
   await guest.call('/api/join', { code: (await host.call('/api/invite', {})).invite, name: 'Inès', ops: [[7, 1, T]] })
   await new Promise(res => setTimeout(res, 300))
   sent = await lastTo(hmail)
-  ok(sent && /Inès t’a rejoint/.test(sent.subject), 'the host hears by email that the partner joined', sent)
+  ok(sent && /Inès joined you/.test(sent.subject), 'the host hears by email that the partner joined', sent)
   const offKey = (sent.text.match(/#u=([a-z0-9]+)/) || [])[1]
   r = await device().call('/api/email/off', { key: offKey })
   ok(r.ok === true, 'the link in the email turns it off', r)
@@ -256,7 +256,7 @@ if (/localhost|127\.0\.0\.1/.test(BASE)) {
 
   const codeFor = async to => { const m = (await outbox()).filter(x => x.to === to).pop(); return m ? (m.subject.match(/\d{6}/) || [''])[0] : '' }
   /** Make (or open) the account of that address on a device. */
-  const signUp = async (dev, to) => { await dev.call('/api/account', { email: to, lang: 'es' }); return dev.call('/api/account/code', { email: to, code: await codeFor(to) }) }
+  const signUp = async (dev, to) => { await dev.call('/api/account', { email: to, lang: 'en' }); return dev.call('/api/account/code', { email: to, code: await codeFor(to) }) }
 
   // 20b. Premium: the server can take the payment (made up locally), one of the couple pays and both have it.
   {
@@ -267,10 +267,10 @@ if (/localhost|127\.0\.0\.1/.test(BASE)) {
     r = await a.call('/api/pay/check', {})
     ok(r.ok && r.plan === 'free', 'asking without having paid changes nothing', r.plan)
     // No account is asked for first: the payment page takes the address.
-    r = await a.call('/api/pay', { lang: 'es' })
-    ok(r.ok && typeof r.url === 'string' && /\/es\/app#paid$/.test(r.url) && r.plan === 'free' && r.email === null, 'someone without an account is sent to the payment page', [r.url, r.email])
+    r = await a.call('/api/pay', { lang: 'en' })
+    ok(r.ok && typeof r.url === 'string' && /\/en\/app#paid$/.test(r.url) && r.plan === 'free' && r.email === null, 'someone without an account is sent to the payment page', [r.url, r.email])
     const fresh = device()
-    r = await fresh.call('/api/pay', { ops: [[102, 1, Date.now()]], lang: 'es' })
+    r = await fresh.call('/api/pay', { ops: [[102, 1, Date.now()]], lang: 'en' })
     ok(r.ok && typeof r.url === 'string' && !!fresh.token, 'and so is a device the server has never seen: a person is made for it', r)
     r = await a.call('/api/pay/check', {})
     ok(r.plan === 'free', 'a payment that was started but not made is not Premium', r.plan)
@@ -283,7 +283,7 @@ if (/localhost|127\.0\.0\.1/.test(BASE)) {
     ok(r.ok && r.plan === 'premium', 'once the payment went through, the person is Premium', r.plan)
     r = await b.call('/api/sync', {})
     ok(r.plan === 'premium', 'and so is the partner, without paying', r.plan)
-    r = await a.call('/api/pay', { lang: 'es' })
+    r = await a.call('/api/pay', { lang: 'en' })
     ok(r.ok && !r.url && r.plan === 'premium', 'a Premium person is not sent to pay again', [r.url, r.plan])
     r = await b.call('/api/leave', {})
     r = await b.call('/api/sync', {})
@@ -295,7 +295,7 @@ if (/localhost|127\.0\.0\.1/.test(BASE)) {
   // 20b2. "Tell me tomorrow": only an account can ask, it is sent once when due, and never to someone Premium.
   {
     const a = device(), to = `aviso${Date.now()}@example.test`
-    r = await a.call('/api/sync', { ops: [[111, 1, Date.now()]], lang: 'es' })
+    r = await a.call('/api/sync', { ops: [[111, 1, Date.now()]], lang: 'en' })
     r = await a.call('/api/remind', { at: Date.now() + 9 * 3600_000 })
     ok(r.ok === false && r.error === 'account', 'a reminder needs an address to write to', r)
     await signUp(a, to)
@@ -305,10 +305,10 @@ if (/localhost|127\.0\.0\.1/.test(BASE)) {
     ok(r.ok && r.remind < Date.now() + 37 * 3600_000, 'never further than a day and a half away', r.remind)
     const due = r.remind
     let sent = await fetch(`${BASE}/api/_remind?at=${Date.now()}`).then(res => res.json())
-    ok(sent.sent === 0 && !(await outbox()).some(x => x.to === to && /5 «me gusta»/.test(x.subject)), 'nothing is sent before its time')
+    ok(sent.sent === 0 && !(await outbox()).some(x => x.to === to && /5 likes/.test(x.subject)), 'nothing is sent before its time')
     sent = await fetch(`${BASE}/api/_remind?at=${due + 7 * 3600_000}`).then(res => res.json())
     const m = (await outbox()).filter(x => x.to === to).pop()
-    ok(sent.sent === 1 && m && /5 «me gusta»/.test(m.subject) && /#u=[a-z0-9]{16,}/.test(m.text), 'when it is due, one email says the likes are back, with a way out', [sent, m && m.subject])
+    ok(sent.sent === 1 && m && /5 likes/.test(m.subject) && /#u=[a-z0-9]{16,}/.test(m.text), 'when it is due, one email says the likes are back, with a way out', [sent, m && m.subject])
     r = await a.call('/api/sync', {})
     ok(r.remind === 0, 'and the reminder is spent', r.remind)
     sent = await fetch(`${BASE}/api/_remind?at=${due + 8 * 3600_000}`).then(res => res.json())
@@ -318,10 +318,10 @@ if (/localhost|127\.0\.0\.1/.test(BASE)) {
   // 20b3. The partner is away and the other one likes a handful of names: one email says so, when there is no match to tell.
   {
     const a = device(), b = device(), to = `pareja${Date.now()}@example.test`
-    await a.call('/api/sync', { ops: [[121, 1, T]], name: 'Alba', lang: 'es' })
+    await a.call('/api/sync', { ops: [[121, 1, T]], name: 'Alba', lang: 'en' })
     await signUp(a, to)
     r = await a.call('/api/invite', {})
-    await b.call('/api/join', { code: r.invite, name: 'Bea', lang: 'es', ops: [[122, 1, T]] })
+    await b.call('/api/join', { code: r.invite, name: 'Bea', lang: 'en', ops: [[122, 1, T]] })
     await new Promise(res => setTimeout(res, 300))
     const before = (await outbox()).filter(x => x.to === to).length
     const t0 = Date.now()
@@ -331,7 +331,7 @@ if (/localhost|127\.0\.0\.1/.test(BASE)) {
     await b.call('/api/sync', { ops: [[127, 1, t0 + 5]] }, { headers: { 'X-Test-Away': '1' } })
     await new Promise(res => setTimeout(res, 300))
     const m = (await outbox()).filter(x => x.to === to).pop()
-    ok((await outbox()).filter(x => x.to === to).length === before + 1 && m && /Bea tiene 5 nombres nuevos/.test(m.subject), 'the fifth is: the partner hears about them', m && m.subject)
+    ok((await outbox()).filter(x => x.to === to).length === before + 1 && m && /Bea liked 5 new names/.test(m.subject), 'the fifth is: the partner hears about them', m && m.subject)
     await b.call('/api/sync', { ops: [[128, 1, t0 + 6], [129, 1, t0 + 7]] }, { headers: { 'X-Test-Away': '1' } })
     await new Promise(res => setTimeout(res, 300))
     ok((await outbox()).filter(x => x.to === to).length === before + 1, 'and only once a day', null)
@@ -341,11 +341,11 @@ if (/localhost|127\.0\.0\.1/.test(BASE)) {
   {
     const mail = `cuenta${Date.now()}@example.test`
     const a = device(), b = device(), c = device()
-    r = await a.call('/api/sync', { ops: [[201, 1, Date.now()], [202, 2, Date.now()], [203, 1, Date.now()]], lang: 'es' })
+    r = await a.call('/api/sync', { ops: [[201, 1, Date.now()], [202, 2, Date.now()], [203, 1, Date.now()]], lang: 'en' })
     const aId = r.id
     r = await a.call('/api/account', { email: 'not an email' })
     ok(r.ok === false && r.error === 'email', 'an address that is not one is refused', r.error)
-    r = await a.call('/api/account', { email: mail, lang: 'es' })
+    r = await a.call('/api/account', { email: mail, lang: 'en' })
     ok(r.ok && r.sent === true && r.email === null, 'asking for a code writes nothing on the person yet', [r.sent, r.email])
     const code = await codeFor(mail)
     ok(/^\d{6}$/.test(code), 'the email carries a six-digit code', code)
@@ -357,9 +357,9 @@ if (/localhost|127\.0\.0\.1/.test(BASE)) {
     ok(r.ok === false && r.error === 'expired', 'a code works once', r.error)
 
     // Coming back from a new device that already has a couple of names: same call, same answer, and the lists are joined.
-    r = await b.call('/api/sync', { ops: [[204, 1, Date.now()]], lang: 'es' })
+    r = await b.call('/api/sync', { ops: [[204, 1, Date.now()]], lang: 'en' })
     const bId = r.id
-    r = await b.call('/api/account', { email: mail, lang: 'es' })
+    r = await b.call('/api/account', { email: mail, lang: 'en' })
     ok(r.ok && r.sent === true && r.email === null && r.id === bId, 'asking from another device answers the same, and says nothing about the account', [r.sent, r.email])
     r = await b.call('/api/account/code', { email: mail, code: await codeFor(mail) })
     ok(r.ok && r.id === aId && JSON.stringify(likesOf(r.state)) === '[201,202,203,204]', 'the code opens the account there, with what that device had', r.state && likesOf(r.state))
@@ -367,17 +367,17 @@ if (/localhost|127\.0\.0\.1/.test(BASE)) {
     ok(r.state && likesOf(r.state).includes(204), 'and the first device sees it too', r.state && likesOf(r.state))
 
     // Premium is the account's: paid on one device, it is there on every device that opens the account.
-    r = await a.call('/api/pay', { lang: 'es' })
+    r = await a.call('/api/pay', { lang: 'en' })
     await fetch(`${BASE}/api/_pay?user=${aId}`)
     r = await a.call('/api/pay/check', {})
     ok(r.plan === 'premium', 'the account pays', r.plan)
-    r = await c.call('/api/sync', { ops: [[205, 1, Date.now()]], lang: 'es' })
+    r = await c.call('/api/sync', { ops: [[205, 1, Date.now()]], lang: 'en' })
     ok(r.plan === 'free', 'a new device is free', r.plan)
     r = await signUp(c, mail)
     ok(r.ok && r.id === aId && r.plan === 'premium', 'and Premium once it opens the account', [r.id === aId, r.plan])
     // …and it stays there: opening another account from a Premium device does not hand Premium over.
     const second = device(), omail = `segunda${Date.now()}@example.test`
-    await second.call('/api/sync', { ops: [[206, 1, Date.now()]], lang: 'es' })
+    await second.call('/api/sync', { ops: [[206, 1, Date.now()]], lang: 'en' })
     const oId = (await signUp(second, omail)).id
     r = await signUp(c, omail)
     ok(r.ok && r.id === oId && r.plan === 'free', 'one account does not give its Premium to another', [r.id === oId, r.plan])
@@ -429,14 +429,14 @@ if (/localhost|127\.0\.0\.1/.test(BASE)) {
   const owner = `owner${Date.now()}@example.test`
   await fetch(`${BASE}/api/_admin?email=${owner}`)
   const visitor = device()
-  await visitor.call('/api/e', { lang: 'es', ev: { visit: 2, src_search: 2, land_name: 2, app_open: 1, made_up: 5 } })
-  await visitor.call('/api/e', { lang: 'es', ev: { visit: 7 } }, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; Googlebot/2.1)' } })
+  await visitor.call('/api/e', { lang: 'en', ev: { visit: 2, src_search: 2, land_name: 2, app_open: 1, made_up: 5 } })
+  await visitor.call('/api/e', { lang: 'en', ev: { visit: 7 } }, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; Googlebot/2.1)' } })
   r = await device().call('/api/admin/login', { email: 'someone@else.test' })
   ok(r.ok === true, 'asking for the link always answers the same', r)
   await new Promise(done => setTimeout(done, 400))
   ok(!(await lastTo('someone@else.test')), 'the link never goes to an address the visitor gives')
   const note = await lastTo(owner)
-  const link = note && note.text.match(/\/es\/panel#k=([\w-]{20,})/)
+  const link = note && note.text.match(/\/en\/panel#k=([\w-]{20,})/)
   ok(!!link && /panel/i.test(note.subject), 'it goes to the owner, in an email with the link', note && note.subject)
   r = await device().call('/api/admin/open', { token: link[1] })
   const adminKey = r.key
@@ -448,12 +448,12 @@ if (/localhost|127\.0\.0\.1/.test(BASE)) {
   const todayOf = name => r.events.filter(e => e[0] === r.today && e[1] === name).reduce((a, e) => a + e[2], 0)
   ok(r.ok && r.days === 7 && todayOf('visit') >= 2 && todayOf('src_search') >= 2 && todayOf('made_up') === 0, 'the figures include today\'s arrivals and no event that is not on the list', r.events && r.events.slice(0, 5))
   const seen = todayOf('visit')
-  await visitor.call('/api/e', { lang: 'es', ev: { visit: 3 } }, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; bingbot/2.0)' } })
+  await visitor.call('/api/e', { lang: 'en', ev: { visit: 3 } }, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; bingbot/2.0)' } })
   r = await device().call('/api/admin/stats', { days: 7 }, admin)
   ok(todayOf('visit') === seen, 'crawlers are not counted as visits', [seen, todayOf('visit')])
   ok(r.users && typeof r.users.total === 'number' && r.depth && Array.isArray(r.cohorts) && r.couples && !JSON.stringify(r).includes('@'), 'people come as totals only: no address, no list', Object.keys(r))
   const sl = r.sales || {}
-  ok(sl.on === true && (sl.price === 499 || sl.price === 999) && sl.currency === 'eur' && sl.sold >= 2 && sl.soldNow <= sl.sold && sl.started >= sl.sold && sl.unpaid === sl.started - sl.sold
+  ok(sl.on === true && (sl.price === 499 || sl.price === 999) && sl.currency === 'usd' && sl.sold >= 2 && sl.soldNow <= sl.sold && sl.started >= sl.sold && sl.unpaid === sl.started - sl.sold
     // (a local database that has been tested on other weeks holds older sales too: the days only add up to the period's)
     && sl.byDay.reduce((a, d) => a + d[1], 0) === sl.soldNow && sl.startedByDay.reduce((a, d) => a + d[1], 0) === sl.startedNow && sl.langs.reduce((a, d) => a + d[1], 0) === sl.sold
     && sl.last.length >= 2 && sl.last.every(x => x.at > 0 && x.days >= 0 && Object.keys(x).join() === 'at,lang,days'),

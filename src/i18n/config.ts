@@ -1,5 +1,10 @@
-export const LOCALES = ['es', 'en', 'fr', 'de', 'it', 'pt'] as const
-export type Locale = (typeof LOCALES)[number]
+/** Every language the site has texts for, in the order its tables use (src/i18n/taxonomy.ts). It is also the list of
+ *  countries whose official name figures we hold: `es` Spain, `en` United States… */
+export const ALL_LOCALES = ['es', 'en', 'fr', 'de', 'it', 'pt'] as const
+export type Locale = (typeof ALL_LOCALES)[number]
+/** The languages that are published. English only since 27-12-2026: BabyMatch speaks to parents in the United States.
+ *  The addresses of the other five redirect to the same page in English (src/app/moved.json, scripts/build-cf.mjs). */
+export const LOCALES: readonly Locale[] = ['en']
 export const DEFAULT_LOCALE: Locale = 'en'
 
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://babymatch.app').replace(/\/$/, '')
@@ -11,7 +16,7 @@ export function isLocale(v: string): v is Locale {
   return (LOCALES as readonly string[]).includes(v)
 }
 
-/** Localised URL segments: /es/nombres/lucia, /en/names/lucia, /fr/prenoms/lucia… */
+/** URL segments: /en/names/lucia. The other languages are kept to know where their old addresses lead. */
 export const SEGMENTS: Record<Locale, { names: string; lists: string; privacy: string; saints: string; legal: string; cookies: string; terms: string; gift: string }> = {
   es: { names: 'nombres', lists: 'listas', privacy: 'privacidad', saints: 'santoral', legal: 'aviso-legal', cookies: 'cookies', terms: 'condiciones', gift: 'regalo' },
   en: { names: 'names', lists: 'lists', privacy: 'privacy', saints: 'name-days', legal: 'legal-notice', cookies: 'cookies', terms: 'terms', gift: 'gift' },
@@ -59,15 +64,6 @@ export const paths = {
   saintsDay: (l: Locale, day: string) => `/${l}/${SEGMENTS[l].saints}/${day}`,
 }
 
-/** The INE study page. Spanish only: see src/lib/study.tsx. `files` is where its CSV tables are served from. */
-export const STUDY = {
-  path: '/es/datos/nombres-ine',
-  files: '/datos/nombres-ine',
-  nav: 'Estudio: nombres y edad (INE)',
-  crumb: 'Datos del INE',
-  published: '2026-11-24',
-} as const
-
 /** The accounts linked from the footer. SOCIAL_LIVE hides them (if a handle is ever lost or renamed). */
 export const SOCIAL_LIVE = true
 export const SOCIAL = [
@@ -76,14 +72,14 @@ export const SOCIAL = [
   { name: 'YouTube', href: 'https://www.youtube.com/@babymatchapp' },
 ] as const
 
-/** The sitemaps of each language, by kind of page, so Search Console says how each kind is doing and a crawler with
- *  little time for a new site starts with what matters: `es` (home, hubs, lists, blog, name days), `es-top` (the
- *  names that language offers to search engines: src/lib/indexed.ts). Served at /sitemap/<id>.xml.
+/** The sitemaps, by kind of page, so Search Console says how each kind is doing and a crawler with little time for a
+ *  new site starts with what matters: `en` (home, hubs, lists, blog, name days), `en-top` (the names offered to
+ *  search engines: src/lib/indexed.ts). Served at /sitemap/<id>.xml.
  *
- *  `es-names` is temporary: the pages taken out of the index on RETIRED_ON. A crawler has to visit a page again to
+ *  `en-names` is temporary: the pages taken out of the index on RETIRED_ON. A crawler has to visit a page again to
  *  read its `noindex`, and being in a sitemap with a fresh date is what makes it come. After RETIRED_UNTIL the daily
  *  build stops writing it by itself. */
-export const RETIRED_ON = '2026-12-16'
+export const RETIRED_ON = '2026-12-27'
 export const RETIRED_UNTIL = '2027-03-01'
 export const SITEMAP_PARTS = ['', '-top', ...(Date.now() < Date.parse(RETIRED_UNTIL) ? ['-names'] : [])]
 export const sitemapIds = () => LOCALES.flatMap(l => SITEMAP_PARTS.map(part => l + part))

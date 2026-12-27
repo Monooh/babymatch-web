@@ -1,9 +1,9 @@
-import { LOCALES, type Locale } from './config'
+import { ALL_LOCALES, type Locale } from './config'
 import { type Culture, type Fame, type Tag, type Root, type Gender, type ListKey, parseListKey, slugify } from '@/lib/model'
 import type { Dict } from './dict/en'
 
 type Six = [string, string, string, string, string, string] // es, en, fr, de, it, pt
-const at = (six: Six, l: Locale) => six[LOCALES.indexOf(l)]
+const at = (six: Six, l: Locale) => six[ALL_LOCALES.indexOf(l)]
 
 // ── Cultures: [label for chips, plural adjective for titles] per language ──
 // English and German derive the adjective from the label ("Basque", "Baskisch" → "baskische").
@@ -158,7 +158,7 @@ const FAME_MOD: Record<Fame, Six> = {
   influencer: ['de influencers', 'of famous influencers', 'd’influenceurs', 'von Influencern', 'di influencer', 'de influencers'],
   singer: ['de cantantes', 'of famous singers', 'de chanteurs et chanteuses', 'von Sängerinnen und Sängern', 'di cantanti', 'de cantores'],
   actor: ['de actores y actrices', 'of famous actors', 'd’acteurs et d’actrices', 'von Schauspielerinnen und Schauspielern', 'di attori e attrici', 'de atores e atrizes'],
-  footballer: ['de futbolistas', 'of famous footballers', 'de footballeurs', 'von Fußballern', 'di calciatori', 'de jogadores de futebol'],
+  footballer: ['de futbolistas', 'of famous soccer players', 'de footballeurs', 'von Fußballern', 'di calciatori', 'de jogadores de futebol'],
   model: ['de modelos', 'of famous models', 'de mannequins', 'von Models', 'di modelle e modelli', 'de modelos'],
   // Stories: "Nombres de personajes de Harry Potter", "Names of Harry Potter characters".
   'harry-potter': ['de personajes de Harry Potter', 'of Harry Potter characters', 'de personnages de Harry Potter', 'von Figuren aus Harry Potter', 'di personaggi di Harry Potter', 'de personagens de Harry Potter'],

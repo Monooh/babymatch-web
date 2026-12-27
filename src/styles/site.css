@@ -288,6 +288,7 @@ h2.h-sm { margin-bottom: var(--space-xl); }
 /* Tables of words (a comparison) wrap inside their cells; figures stay on one line. */
 .prose--post .datatable td:not(.r) { white-space: normal; min-width: 7.5rem; }
 .prose--post .datatable td:first-child { min-width: 6rem; font-weight: 600; }
+.prose--post .datatable td:first-child a { overflow-wrap: normal; } /* a name is never cut in two: the table scrolls instead */
 /* Blog article: the cover with its figure, the takeaways, figures in a row, bars, boxes, contents and sources. */
 .chip--dato { background: var(--color-uni); color: var(--color-uni-ink); }
 .chip--guia { background: var(--color-accent); color: var(--color-accent-ink); }

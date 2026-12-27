@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { HREFLANG, paths, type Locale } from '@/i18n/config'
+import { priceVars } from '@/lib/price'
 import { LEGAL_UPDATED, OWNER, getLegal, type Section } from '@/i18n/legal'
 
 export type LegalKind = 'legal' | 'cookies' | 'terms'
@@ -9,9 +10,9 @@ export type LegalKind = 'legal' | 'cookies' | 'terms'
 function rich(l: Locale, text: string): ReactNode[] {
   const values: Record<string, string> = {
     name: OWNER.name, nif: OWNER.nif, address: OWNER.address,
-    noticeUrl: paths.legal(l), privacyUrl: paths.privacy(l), cookiesUrl: paths.cookies(l), termsUrl: paths.terms(l),
+    noticeUrl: paths.legal(l), privacyUrl: paths.privacy(l), cookiesUrl: paths.cookies(l), termsUrl: paths.terms(l), ...priceVars(),
   }
-  const filled = text.replace(/\{(name|nif|address|noticeUrl|privacyUrl|cookiesUrl|termsUrl)\}/g, (_, k: string) => values[k])
+  const filled = text.replace(/\{(name|nif|address|noticeUrl|privacyUrl|cookiesUrl|termsUrl|price|launch)\}/g, (_, k: string) => values[k])
   const out: ReactNode[] = []
   const re = /\[([^\]]+)\]\(([^)]+)\)|\{email\}/g
   let at = 0, m: RegExpExecArray | null

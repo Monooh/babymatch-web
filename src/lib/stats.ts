@@ -1,7 +1,7 @@
 import 'server-only'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { LOCALES, type Locale } from '@/i18n/config'
+import { ALL_LOCALES, type Locale } from '@/i18n/config'
 
 // Official figures per name, one file per country (scripts/fetch-stats.mjs): how many people carry it, how old they
 // are, where they live, and how its use moved over the decades. Only what the statistics offices publish.
@@ -76,8 +76,9 @@ function one(country: Locale, slug: string): NameStats | null {
   }
 }
 
-/** Figures for a name: the reader's own country first (when it has a file), then the others, largest first. */
+/** Figures for a name: those of the reader's own country, and nothing else. An American looking up Hazel has no use for
+ *  how many live in Spain, and each country drags its own source line along. */
 export function statsFor(l: Locale, slug: string): NameStats[] {
-  const all = LOCALES.map(c => one(c, slug)).filter((x): x is NameStats => !!x)
-  return all.sort((a, b) => Number(b.country === l) - Number(a.country === l) || b.n - a.n)
+  const own = one(l, slug)
+  return own ? [own] : []
 }

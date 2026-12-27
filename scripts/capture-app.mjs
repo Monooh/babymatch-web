@@ -1,8 +1,7 @@
 #!/usr/bin/env node
 // Screenshots and short clips of the real app, for the website. Everything shown is the app itself, driven like a
-// person would drive it, in each language.
-//   node scripts/capture-app.mjs            all six languages
-//   node scripts/capture-app.mjs es en      only those
+// person would drive it.
+//   node scripts/capture-app.mjs            the published language (English)
 // Needs Google Chrome and ffmpeg. Reads the live site by default (BM_CAPTURE_URL to point elsewhere).
 // Writes public/shots/<lang>/{quiz,swipe,filters,lists,likes,invite,matches,match}.webp and {swipe,match}.mp4
 // (H.264 only: every browser plays it and at this size it comes out smaller than VP9).
@@ -18,11 +17,11 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const BASE = (process.env.BM_CAPTURE_URL || 'https://babymatch.app').replace(/\/$/, '')
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 const FFMPEG = process.env.FFMPEG || 'ffmpeg'
-const ALL = ['es', 'en', 'fr', 'de', 'it', 'pt']
+const ALL = ['en']
 const locales = process.argv.slice(2).length ? process.argv.slice(2) : ALL
 const VIEW = { width: 390, height: 844, deviceScaleFactor: 2 }
 // The two people in the captures: [the one holding the phone, their partner].
-const WHO = { es: ['Lucía', 'Dani'], en: ['Emma', 'Sam'], fr: ['Léa', 'Hugo'], de: ['Mia', 'Jonas'], it: ['Giulia', 'Luca'], pt: ['Maria', 'Rui'] }
+const WHO = { es: ['Lucía', 'Dani'], en: ['Ashley', 'Ryan'], fr: ['Léa', 'Hugo'], de: ['Mia', 'Jonas'], it: ['Giulia', 'Luca'], pt: ['Maria', 'Rui'] }
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ['--hide-scrollbars'] })
@@ -34,7 +33,9 @@ async function capture(l) {
   // Well-known names of this language: [id, …, g at 3, pop at 6, fit at 10].
   const known = rows.filter(r => r[10] === 2 && r[6] >= 4)
   const top = g => known.filter(r => r[3] === g && r[6] === 5).map(r => r[0])
-  const liked = [...top('f').slice(2, 7), ...top('m').slice(2, 6)]
+  // Names an American couple would recognize as today's; the page falls back to the best known ones.
+  const named = ['Hazel', 'Charlotte', 'Violet', 'Nora', 'Ivy', 'Henry', 'Theodore', 'Owen', 'Jack'].map(n => (rows.find(r => r[2] === n) || [])[0]).filter(Boolean)
+  const liked = named.length === 9 ? named : [...top('f').slice(2, 7), ...top('m').slice(2, 6)]
   const now = Date.now()
   const state = {
     v: 1, quiz: { gender: 'any', styles: [], origin: 'mine', length: 'any', pop: 'any' }, quizSkipped: false,
@@ -50,6 +51,8 @@ async function capture(l) {
     page.setDefaultTimeout(60000)
     await page.evaluateOnNewDocument((s) => {
       try {
+        // `next dev` floats its own button over the page.
+        addEventListener('DOMContentLoaded', () => { const css = document.createElement('style'); css.textContent = 'nextjs-portal{display:none}'; document.head.append(css) })
         localStorage.setItem('babymatch:consent', 'no') // keep the analytics notice out of the picture
         localStorage.setItem('babymatch:nosync', '1') // these made-up swipes must never reach the server
         // Every page shares one browser profile: always set or clear, or a first visit inherits the last state.

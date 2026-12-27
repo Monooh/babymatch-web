@@ -145,9 +145,11 @@ export function LikesTab({ ctx, onSwipe, onFinal }: { ctx: Ctx; onSwipe: () => v
 }
 
 // ───────────────────────── Matches ─────────────────────────
-/** `whatsapp`: a button that opens WhatsApp with the message written. Inside Instagram and TikTok the phone's own share sheet is often missing. */
-export function ShareRow({ ctx, link, message, onShared, whatsapp }: { ctx: Ctx; link: string; message: string; onShared?: () => void; whatsapp?: boolean }) {
+/** `text`: on a phone, a button that opens Messages with the text written, which is how a couple in the United States
+ *  sends anything. Inside Instagram and TikTok the phone's own share sheet is often missing. */
+export function ShareRow({ ctx, link, message, onShared, text }: { ctx: Ctx; link: string; message: string; onShared?: () => void; text?: boolean }) {
   const { c } = ctx
+  const sms = !!text && navigator.maxTouchPoints > 0
   const [copied, copy] = useCopy()
   const share = () => {
     onShared?.()
@@ -158,8 +160,8 @@ export function ShareRow({ ctx, link, message, onShared, whatsapp }: { ctx: Ctx;
     <>
       <div className="linkbox">{link}</div>
       <div className="share-row">
-        {whatsapp ? <a className="btn btn--primary" href={'https://wa.me/?text=' + encodeURIComponent(`${message} ${link}`.trim())} target="_blank" rel="noopener" onClick={() => onShared?.()}><IconChat size={20} />WhatsApp</a> : null}
-        <button type="button" className={whatsapp ? 'btn' : 'btn btn--primary'} onClick={share}><IconShare size={20} />{c.share}</button>
+        {sms ? <a className="btn btn--primary" href={'sms:?&body=' + encodeURIComponent(`${message} ${link}`.trim())} onClick={() => onShared?.()}><IconChat size={20} />{c.text}</a> : null}
+        <button type="button" className={sms ? 'btn' : 'btn btn--primary'} onClick={share}><IconShare size={20} />{c.share}</button>
         <button type="button" className="btn" onClick={() => { onShared?.(); copy(link) }}>{copied ? <IconCheck size={20} /> : <IconCopy size={20} />}{copied ? c.copied : c.copy}</button>
       </div>
     </>
@@ -192,7 +194,7 @@ export function InvitePanel({ ctx, title, text, onShared }: { ctx: Ctx; title?: 
       {link ? (
         <>
           <strong>{gift ? G.ready : M.linkReady}</strong>
-          <ShareRow ctx={ctx} whatsapp link={link} message={gift ? (me ? t(G.msg, { name: me }) : G.msgAnon) : me ? t(M.shareText, { name: me }) : M.shareTextAnon} onShared={() => { track('invite_shared'); onShared?.() }} />
+          <ShareRow ctx={ctx} text link={link} message={gift ? (me ? t(G.msg, { name: me }) : G.msgAnon) : me ? t(M.shareText, { name: me }) : M.shareTextAnon} onShared={() => { track('invite_shared'); onShared?.() }} />
           {gift ? null : <p role="status">{M.linkWait}</p>}
         </>
       ) : (

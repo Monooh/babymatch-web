@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { setState, useStore } from '@/lib/store'
 import { needsAccount, setReminder, startCheckout, track } from '@/lib/sync'
 import { FREE_LIKES, FREE_SUPERS, limitsOf, type Wall } from '@/lib/premium'
-import { LAUNCH_END, PRICE_CENTS, launchOn, money, priceNow } from '@/lib/price'
+import { LAUNCH_END, LAUNCH_ZONE, PRICE_CENTS, launchOn, money, priceNow } from '@/lib/price'
 import { t } from '@/lib/t'
 import { IconCheck, IconStar, IconX } from '../Icons'
 import { InvitePanel } from './Panels'
@@ -58,7 +58,7 @@ export function PremiumSheet({ ctx, why, left = 0, onClose, onAccount, onRemind 
   // After the invitation's extra likes the day's count is twice the plan's.
   const today = new Date(); today.setHours(0, 0, 0, 0)
   const quota = FREE_LIKES * (s.bonusAt >= today.getTime() ? 2 : 1)
-  const price = money(priceNow(), lang)
+  const price = money(priceNow())
   if (!premium && !got && !inviting) {
     const nf = new Intl.NumberFormat(lang)
     const days = Math.ceil((LAUNCH_END - Date.now()) / 86400_000)
@@ -93,11 +93,11 @@ export function PremiumSheet({ ctx, why, left = 0, onClose, onAccount, onRemind 
               {launch ? <span className="pw-badge">{t(P.badge, { pct: Math.round((1 - priceNow() / PRICE_CENTS) * 100) })}</span> : null}
               <div className="pw-plan-row">
                 <p><b>{P.once}</b><small>{P.each}</small></p>
-                <p className="pw-price"><strong>{price}</strong>{launch ? <s>{money(PRICE_CENTS, lang)}</s> : null}</p>
+                <p className="pw-price"><strong>{price}</strong>{launch ? <s>{money(PRICE_CENTS)}</s> : null}</p>
               </div>
               {launch ? (
                 <p className="pw-until">
-                  {t(P.until, { date: new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'long', timeZone: 'Europe/Madrid' }).format(LAUNCH_END - 1000) })}
+                  {t(P.until, { date: new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'long', timeZone: LAUNCH_ZONE }).format(LAUNCH_END - 1000) })}
                   {' · '}{days > 1 ? t(P.daysLeft, { n: days }) : P.lastDay}
                 </p>
               ) : null}

@@ -6,7 +6,7 @@ import puppeteer from 'puppeteer-core'
 
 const APP = (process.argv[2] || 'http://localhost:3210').replace(/\/$/, '')
 const API = (process.env.API || 'http://localhost:8787').replace(/\/$/, '') // where the test reads the emails the app would have sent
-const L = process.argv[3] || 'es'
+const L = process.argv[3] || 'en'
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 let passed = 0, failed = 0
@@ -183,7 +183,7 @@ await until(async () => (await state(F.page)).pay, 15000) // the menu offers Pre
 await F.page.click('.app-bar .icon-btn'); await sleep(200)
 await (await F.page.$$('.menu button'))[3].click()
 await F.page.waitForSelector('.pw .pw-cta')
-ok(/4,99/.test(await text(F.page, '.pw .pw-cta')) && /9,99/.test(await text(F.page, '.pw-plan')) && (await F.page.$$('.pw-table tbody tr')).length === 3 && !(await F.page.$('.pw-free')), 'the offer shows free beside Premium, the launch price and the price after it; with likes left, no other way on is needed', await text(F.page, '.pw-scroll'))
+ok(/4\.99|9\.99/.test(await text(F.page, '.pw .pw-cta')) && /9\.99/.test(await text(F.page, '.pw-plan')) && (await F.page.$$('.pw-table tbody tr')).length === 3 && !(await F.page.$('.pw-free')), 'the offer shows free beside Premium, the launch price and the price after it; with likes left, no other way on is needed', await text(F.page, '.pw-scroll'))
 await F.page.click('.pw .pw-cta')
 // Locally the payment page is made up: its address is the app's own, with the mark Stripe would come back with.
 let f = await until(async () => { const st = await state(F.page); return st.payAt > 0 && /#paid$/.test(F.page.url()) ? st : null }, 20000)
@@ -200,7 +200,7 @@ let h = await state(H.page)
 ok(Object.keys(h.likes).length === 4 && !(await H.page.$('.sheet-panel')), 'four likes go through on the free plan', Object.keys(h.likes).length)
 await H.page.click('.deck-actions .btn--primary'); await sleep(600)
 h = await state(H.page)
-ok(Object.keys(h.likes).length === 5 && /4,99/.test(await text(H.page, '.pw-plan')) && !!(await H.page.$('.pw-free .link')) && (await H.page.evaluate(() => { const c = document.querySelector('.pw-cta').getBoundingClientRect(), sc = document.querySelector('.pw-scroll'); return c.bottom <= innerHeight && c.top > 0 && sc.scrollHeight <= sc.clientHeight + 1 })) && (await H.page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)) === 0, 'the fifth, the last of the day, brings up the offer by itself: all of it on one screen, the button in sight, the invitation as a free way on', Object.keys(h.likes).length)
+ok(Object.keys(h.likes).length === 5 && /4\.99|9\.99/.test(await text(H.page, '.pw-plan')) && !!(await H.page.$('.pw-free .link')) && (await H.page.evaluate(() => { const c = document.querySelector('.pw-cta').getBoundingClientRect(), sc = document.querySelector('.pw-scroll'); return c.bottom <= innerHeight && c.top > 0 && sc.scrollHeight <= sc.clientHeight + 1 })) && (await H.page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)) === 0, 'the fifth, the last of the day, brings up the offer by itself: all of it on one screen, the button in sight, the invitation as a free way on', Object.keys(h.likes).length)
 await H.page.click('.pw-free .link')
 await H.page.waitForSelector('.sheet-panel .panel .btn--primary')
 await H.page.click('.sheet-panel .panel .btn--primary')
@@ -214,9 +214,9 @@ h = await state(H.page)
 ok(Object.keys(h.likes).length === 7 && !(await H.page.$('.sheet-panel')), 'and swiping goes on', Object.keys(h.likes).length)
 
 // ── "I like Julia" on the name's page of the site: the name is on the list before the opening questions ──
-if (L === 'es') {
+{
   const J = await phone()
-  await J.page.goto(`${APP}/es/app?n=julia&like=1`, { waitUntil: 'networkidle2' })
+  await J.page.goto(`${APP}/${L}/app?n=julia&like=1`, { waitUntil: 'networkidle2' })
   await J.page.waitForSelector('.welcome h1')
   const jj = await until(async () => { const st = await state(J.page); return Object.keys(st.likes || {}).length === 1 ? st : null }, 10000)
   ok(!!jj && /Julia/.test(await text(J.page, '.welcome h1')) && !/like=1/.test(J.page.url()), 'arriving from "I like Julia" puts Julia on the list and says so', await text(J.page, '.welcome h1'))
@@ -237,7 +237,7 @@ ok(!!(await G.page.$('.sheet-panel #invite-h')), 'at the sixth like the app asks
 await G.page.click('.sheet-panel .panel .btn--primary')
 await G.page.waitForSelector('.sheet-panel .share-row a')
 const wa = await G.page.$eval('.sheet-panel .share-row a', e => e.href)
-ok(/^https:\/\/wa\.me\/\?text=/.test(wa) && decodeURIComponent(wa).includes('#j=') && (await G.page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)) === 0, 'one tap makes the link, with a WhatsApp button that carries it', wa.slice(0, 80))
+ok(/^sms:\?&body=/.test(wa) && decodeURIComponent(wa).includes('#j=') && (await G.page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)) === 0, 'one tap makes the link, with a button that opens Messages with it', wa.slice(0, 80))
 await G.page.click('.sheet-head--bare .icon-btn'); await sleep(300)
 invited = 0
 await like(G.page, 2)

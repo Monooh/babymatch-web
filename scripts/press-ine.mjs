@@ -7,7 +7,7 @@
 //                                                    and the five provinces where each name is most frequent
 //   src/data/master.json                             our names: spelling with accents, slug of the page on the site
 //   docs/prensa/nota-nombres-ine.md                  the note itself, only to check it against what is computed here
-// Writes public/datos/nombres-ine/*.csv, which the study page /es/datos/nombres-ine offers for download, and
+// Writes data/ine/nombres-ine/*.csv, which the study page /es/datos/nombres-ine offers for download, and
 // docs/prensa/datos/cifras-de-la-nota.csv (UTF-8 with BOM, ";" between fields, decimal comma: opens as is in a Spanish Excel) and
 // prints the figures the note quotes, and a few more for context ("CIFRA key = value"), followed by the note's tables in Markdown.
 //
@@ -29,7 +29,7 @@ import { fileURLToPath } from 'node:url'
 import { inflateRawSync } from 'node:zlib'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
-const OUT = join(ROOT, 'public/datos/nombres-ine') // served as babymatch.app/datos/nombres-ine/*.csv
+const OUT = join(ROOT, 'data/ine/nombres-ine') // served as babymatch.app/datos/nombres-ine/*.csv
 const OUT_NOTE = join(ROOT, 'docs/prensa/datos')
 const NOTE = join(ROOT, 'docs/prensa/nota-nombres-ine.md')
 const SITE = 'https://babymatch.app/es/nombres/'
@@ -250,7 +250,7 @@ const withProvinces = detailed.filter(r => r.detail.topRate && r.detail.rate)
 // ───── CSV files ─────
 mkdirSync(OUT, { recursive: true })
 mkdirSync(OUT_NOTE, { recursive: true })
-console.log(`INE, fecha de referencia ${asOf}. Ficheros en public/datos/nombres-ine/:`)
+console.log(`INE, fecha de referencia ${asOf}. Ficheros en data/ine/nombres-ine/:`)
 const link = r => (r.slug ? SITE + r.slug : '')
 const ageHead = ['posicion', 'nombre', 'nombre_ine', 'sexo', 'personas', 'puesto_en_su_sexo', 'edad_media', 'desglose_por_decadas',
   'nacidos_antes_1930', ...DECADES.slice(1, -1).map(d => `nacidos_${d}_${+d + 9}`), 'nacidos_2020_2024', 'nacidos_desde_2010', 'pct_nacidos_desde_2010', 'ficha_babymatch']

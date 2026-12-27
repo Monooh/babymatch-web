@@ -1,6 +1,6 @@
 import type { Locale } from './config'
 
-// The gift page (/es/regalo) and the screens of the app that go with it: one of the two pays Premium once and sends
+// The gift page (/en/gift) and the screens of the app that go with it: one of the two pays Premium once and sends
 // the other a link. Kept out of the dictionaries because the sitemaps read those to date every page of the site.
 // What it promises is what the server does: Premium belongs to whoever pays and to the person their list is joined
 // with, so this is a gift for one's own partner and never for another couple.
@@ -18,7 +18,7 @@ export type GiftWords = {
   readyH: string; readyP: string; ready: string; later: string; make: string; bothH: string; bothP: string
   openH: string; openHAnon: string; openP: string; open: string
 }
-export const GIFT_UPDATED = '2026-12-16'
+export const GIFT_UPDATED = '2026-12-27'
 
 export const GIFT: Record<Locale, GiftWords> = {
   es: {
@@ -58,39 +58,39 @@ export const GIFT: Record<Locale, GiftWords> = {
     openH: '{partner} te ha hecho un regalo', openHAnon: 'Tu pareja te ha hecho un regalo', openP: 'BabyMatch Premium para los dos. Desliza nombres en tu móvil, sin límites: cuando a los dos os guste el mismo, aparece un match.', open: 'Abrir el regalo',
   },
   en: {
-    nav: 'Give BabyMatch',
-    title: 'A gift for the one expecting a baby with you',
-    desc: 'Give your partner BabyMatch Premium and choose your baby’s name together. One payment, no subscription, and it covers you both.',
+    nav: 'Give it as a gift',
+    title: 'A gift for your partner before the baby comes',
+    desc: 'Give your partner BabyMatch Premium and pick your baby’s name together. One payment, no subscription, and it covers both of you.',
     h1: 'Give them the fun of naming the baby with you',
     lead: 'You each swipe names on your own phone, and the ones you both like show up.',
-    cta: 'Give it for {price}', busy: 'Opening the payment…', error: 'The payment could not be opened. Please try again.', secure: 'Secure payment with Stripe.',
-    have: 'You already have Premium, and it covers you both.', haveCta: 'Send the gift',
-    cardTo: 'To', cardToWho: 'you and our baby', cardFrom: 'From', cardPh: 'Your name', cardWhat: 'BabyMatch Premium', cardLine: 'Good for choosing the name together', nameLabel: 'Sign your gift',
-    howH: 'How giving it works',
+    cta: 'Give the gift · {price}', busy: 'Opening the payment…', error: 'The payment could not be opened. Please try again.', secure: 'Secure payment with Stripe.',
+    have: 'You already have Premium, and it covers both of you.', haveCta: 'Send the gift',
+    cardTo: 'To', cardToWho: 'you and our baby', cardFrom: 'From', cardPh: 'Your name', cardWhat: 'BabyMatch Premium', cardLine: 'Good for one baby name you both love', nameLabel: 'Sign your gift',
+    howH: 'How it works',
     how: [
       ['You pay once', 'No subscription, and no account to create first.'],
-      ['You send the link', 'You get it when you pay. Send it now or keep it for the day.'],
-      ['You start together', 'Once it is opened, Premium is on for both phones.'],
+      ['You send the link', 'You get it as soon as you pay. Send it now or save it for the big day.'],
+      ['You start swiping together', 'Once it’s opened, Premium is on for both phones.'],
     ],
     msgH: 'What your partner gets',
-    msg: '{name} has a gift for you: choosing our baby’s name together. Open it here:', msgAnon: 'I have a gift for you: choosing our baby’s name together. Open it here:',
-    getH: 'What you will do together',
+    msg: '{name} has a gift for you: picking our baby’s name together. Open it here:', msgAnon: 'I have a gift for you: picking our baby’s name together. Open it here:',
+    getH: 'What you’ll do together',
     get: [
-      ['Swipe with no limit', 'Names with their meaning and origin, as many as you like every day.'],
-      ['Find out which ones you share', 'When you both like the same name, the match pops up on both phones.'],
+      ['Swipe with no limits', 'Names with their meaning and origin, as many as you want every day.'],
+      ['Find out which names you both love', 'When you both like the same name, the match pops up on both phones.'],
     ],
     faqH: 'Before you give it',
     faq: [
-      ['What does my partner get?', 'BabyMatch Premium: unlimited likes and superlikes. It covers you both, so you have it too.'],
-      ['Can I buy it today and give it another day?', 'Yes. When you pay you get a link you can send whenever you want. It is always in the Matches tab of the app.'],
-      ['Do they have to install anything or sign up?', 'No. They open the link in their phone’s browser and start swiping.'],
-      ['What if we already use BabyMatch?', 'Buy the gift from the phone you use the app on. Premium turns on for your list and your partner’s, and no name is lost.'],
-      ['Is it a subscription?', 'No. It is one payment and it never renews. Access starts right away, so the right of withdrawal no longer applies once you have paid.'],
-      ['Can I give it to a pregnant friend?', 'Not yet. Premium is for whoever pays and their partner. You can send another couple to babymatch.app, which is free to start.'],
+      ['What does my partner get?', 'BabyMatch Premium: unlimited likes and superlikes. It covers both of you, so you get it too.'],
+      ['Can I buy it today and give it later?', 'Yes. When you pay you get a link you can send whenever you want. It’s always in the Matches tab of the app.'],
+      ['Do they have to download anything or sign up?', 'No. They open the link in their phone’s browser and start swiping.'],
+      ['What if we already use BabyMatch?', 'Buy the gift from the phone you use the app on. Premium turns on for your list and your partner’s, and you don’t lose any names.'],
+      ['Is it a subscription?', 'No. It’s a one-time payment that never renews, and access starts right away. If you paid and Premium isn’t on, email hello@babymatch.app and we’ll fix it or refund you.'],
+      ['Can I give it to a pregnant friend?', 'Not yet. Premium is for whoever pays and their partner. You can send your friend to babymatch.app, where it’s free to start.'],
     ],
-    closeH: 'A name you both choose',
-    readyH: 'Your gift is ready', readyP: 'Premium is now yours, both of you. Send your partner this link now or keep it for the day: it will always be in Matches.', ready: 'Your gift link', later: 'I’ll send it later', make: 'Prepare the gift',
-    bothH: 'You both have Premium now', bothP: '{partner} has it too from now on. Let them know: you can both swipe with no limits.',
+    closeH: 'One name you both love',
+    readyH: 'Your gift is ready', readyP: 'Premium is on for both of you. Send your partner this link now or save it for the big day: it will always be in Matches.', ready: 'Your gift link', later: 'I’ll send it later', make: 'Get the gift ready',
+    bothH: 'You both have Premium now', bothP: '{partner} has it too, starting now. Let them know: you can both swipe with no limits.',
     openH: '{partner} has a gift for you', openHAnon: 'Your partner has a gift for you', openP: 'BabyMatch Premium for both of you. Swipe names on your phone, with no limits: when you both like the same one, it’s a match.', open: 'Open the gift',
   },
   fr: {

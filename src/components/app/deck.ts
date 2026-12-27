@@ -30,7 +30,9 @@ function mulberry(seed: number) {
   return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296 }
 }
 
-/** Unswiped names in the order they will be dealt: taste first, a partner's likes sprinkled early, the rest shuffled. */
+/** Unswiped names in the order they will be dealt: taste first, a partner's likes sprinkled early, the rest shuffled.
+ *  The language's own names lead by a wide margin (English, Irish, Scottish and Welsh ones), and among them the ones
+ *  parents give most today; names from elsewhere come after, unless the person asked for anywhere in the world. */
 export function buildDeck(names: N[], s: State, seed: number, firstSlug?: string | null): N[] {
   const rand = mulberry(seed)
   const q: Quiz | null = s.quiz
@@ -40,7 +42,9 @@ export function buildDeck(names: N[], s: State, seed: number, firstSlug?: string
   for (const n of names) {
     if (s.likes[n.id] || s.nopes[n.id]) continue
     if (!passes(n, s.filters, s.list)) continue
-    let score = rand() * 4 + n.pop * 0.35 + (n.home ? 2 : n.fit ? 1 : 0)
+    const anywhere = q?.origin === 'all' || s.filters.cultures.length > 0 || !!s.list
+    let score = rand() * 4 + n.pop * 0.6 + (anywhere ? (n.home ? 1 : 0) : n.home ? 3.5 : n.fit ? 1.5 : 0)
+    if (q?.pop !== 'rare') score += n.births >= 1000 ? 1.2 : n.births >= 300 ? 0.7 : 0 // given today, not only well known
     if (q) {
       score += n.tags.filter(t => q.styles.includes(t)).length * 1.8
       const len = nameLength(n.name)

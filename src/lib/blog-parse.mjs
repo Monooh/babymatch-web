@@ -3,35 +3,20 @@
 // it at build time (src/lib/blog.tsx) and `npm run blog:check` runs the very same code before anything is pushed, so
 // an article that would break the build is caught on the computer that wrote it. The format is in content/blog/LEEME.md.
 
-/** @typedef {'es'|'en'|'fr'|'de'|'it'|'pt'} Lang */
+/** @typedef {'en'} Lang */
 /** @typedef {{t:'table',caption:string|null,head:string[],right:boolean[],rows:string[][],note:string|null}} TableBlock */
 /** @typedef {{t:'bars',caption:string|null,rows:{label:string,value:string,n:number}[],max:number,note:string|null}} BarsBlock */
 /** @typedef {{t:'p',text:string}|{t:'h2',text:string,id:string}|{t:'ul'|'ol'|'key',items:string[]}|{t:'stats',items:[string,string][]}|{t:'callout',label:string|null,text:string}|{t:'note',text:string}|TableBlock|BarsBlock} Block */
 /** @typedef {'dato'|'guia'|'comparativa'} Kind */
-/** @typedef {{slug:string,lang:Lang,ref:string,title:string,description:string,date:string,updated:string,kind:Kind,video:string|null,hero:[string,string],lead:string,blocks:Block[],faq:[string,string][],faqTitle:string,toc:{id:string,text:string}[],links:string[],words:number,minutes:number}} Post */
+/** @typedef {{slug:string,lang:Lang,title:string,description:string,date:string,updated:string,kind:Kind,video:string|null,hero:[string,string],lead:string,blocks:Block[],faq:[string,string][],faqTitle:string,toc:{id:string,text:string}[],links:string[],words:number,minutes:number}} Post */
 
-export const LANGS = /** @type {const} */ (['es', 'en', 'fr', 'de', 'it', 'pt'])
+export const LANGS = /** @type {const} */ (['en'])
 export const KINDS = /** @type {const} */ (['dato', 'guia', 'comparativa'])
-/** The segment of a name page in each language (/es/nombres/lucia, /en/names/lucia). src/lib/blog.tsx checks it against the site's own. */
-export const NAME_SEG = /** @type {Record<Lang,string>} */ ({ es: 'nombres', en: 'names', fr: 'prenoms', de: 'vornamen', it: 'nomi', pt: 'nomes' })
-/** The one page that exists in Spanish only and every language may link to: the study with the full INE tables. */
-export const STUDY_PATH = '/es/datos/nombres-ine'
+/** The segment of a name page (/en/names/lucy). src/lib/blog.tsx checks it against the site's own. */
+export const NAME_SEG = /** @type {Record<Lang,string>} */ ({ en: 'names' })
 
-/** How the last section, the questions, is headed in each language. Anything may follow: "Preguntas frecuentes sobre Enzo". */
-const FAQ_HEAD = /** @type {Record<Lang,RegExp>} */ ({
-  es: /^preguntas\b/i, en: /^(frequently asked questions|faqs?|questions)\b/i, fr: /^(questions fréquentes|foire aux questions|faq)/i,
-  de: /^(häufige fragen|häufig gestellte fragen|faq)/i, it: /^domande frequenti/i, pt: /^perguntas frequentes/i,
-})
-// Thousands and decimals as each language writes them: 23.691 and 6,8 in Spanish, 23,691 and 6.8 in English.
-const SEP = /** @type {Record<Lang,[string,string]>} */ ({ es: ['.', ','], en: [',', '.'], fr: ['\u202f', ','], de: ['.', ','], it: ['.', ','], pt: ['.', ','] })
-const INE_T = /** @type {Record<Lang,{head:string[],sex:Record<string,string>,nd:string,note:string}>} */ ({
-  es: { head: ['Nombre', 'Sexo', 'Personas en España', 'Edad media', 'Nacidos desde 2010'], sex: { mujer: 'Mujer', hombre: 'Hombre' }, nd: 's. d.', note: 'Fuente: INE, residentes a 1 de enero de 2025. Elaboración: BabyMatch. «< 5»: el INE no publica las celdas con menos de cinco personas; «s. d.»: sin datos por década.' },
-  en: { head: ['Name', 'Sex', 'People in Spain', 'Average age', 'Born since 2010'], sex: { mujer: 'Female', hombre: 'Male' }, nd: 'n/a', note: 'Source: INE (Spain’s National Statistics Institute), residents on 1 January 2025. Compiled by BabyMatch. “< 5”: INE does not publish cells with fewer than five people; “n/a”: no breakdown by decade.' },
-  fr: { head: ['Prénom', 'Sexe', 'Personnes en Espagne', 'Âge moyen', 'Nés depuis 2010'], sex: { mujer: 'Femme', hombre: 'Homme' }, nd: 'n. d.', note: 'Source : INE (Institut national de statistique espagnol), résidents au 1er janvier 2025. Élaboration : BabyMatch. « < 5 » : l’INE ne publie pas les cases de moins de cinq personnes ; « n. d. » : pas de détail par décennie.' },
-  de: { head: ['Name', 'Geschlecht', 'Personen in Spanien', 'Durchschnittsalter', 'Seit 2010 geboren'], sex: { mujer: 'Weiblich', hombre: 'Männlich' }, nd: 'k. A.', note: 'Quelle: INE (spanisches Statistikamt), Einwohner am 1. Januar 2025. Auswertung: BabyMatch. „< 5“: Das INE veröffentlicht keine Felder mit weniger als fünf Personen; „k. A.“: keine Aufschlüsselung nach Jahrzehnten.' },
-  it: { head: ['Nome', 'Sesso', 'Persone in Spagna', 'Età media', 'Nati dal 2010'], sex: { mujer: 'Femmina', hombre: 'Maschio' }, nd: 'n. d.', note: 'Fonte: INE (Istituto nazionale di statistica spagnolo), residenti al 1º gennaio 2025. Elaborazione: BabyMatch. «< 5»: l’INE non pubblica le celle con meno di cinque persone; «n. d.»: senza dettaglio per decennio.' },
-  pt: { head: ['Nome', 'Sexo', 'Pessoas na Espanha', 'Idade média', 'Nascidos desde 2010'], sex: { mujer: 'Feminino', hombre: 'Masculino' }, nd: 's. d.', note: 'Fonte: INE (Instituto Nacional de Estatística da Espanha), residentes em 1º de janeiro de 2025. Elaboração: BabyMatch. “< 5”: o INE não publica as células com menos de cinco pessoas; “s. d.”: sem dados por década.' },
-})
+/** How the last section, the questions, is headed. Anything may follow: "Frequently asked questions about Lucy". */
+const FAQ_HEAD = /^(frequently asked questions|faqs?|questions)\b/i
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/
 const isDate = (/** @type {string} */ s) => DATE.test(s) && !Number.isNaN(Date.parse(s + 'T00:00:00Z')) && new Date(s + 'T00:00:00Z').toISOString().slice(0, 10) === s
@@ -41,51 +26,51 @@ const plain = (/** @type {string} */ s) => s.replace(/\*\*(.+?)\*\*/g, '$1').rep
 const idOf = (/** @type {string} */ s) => plain(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60)
 const count = (/** @type {string} */ s) => s.split(/\s+/).filter(Boolean).length
 
-/** The number a figure starts with, read as its language writes it: "6,8 años" is 6.8 in Spanish, "23,691" is 23691 in English. */
-export function toNumber(/** @type {string} */ s, /** @type {Lang} */ lang) {
-  const m = s.trim().match(/^[\d.,\s\u00a0\u202f]*\d/)
-  if (!m) return NaN
-  const x = m[0].replace(/[\s\u00a0\u202f]/g, '')
-  return Number(lang === 'en' ? x.replace(/,/g, '') : x.replace(/\./g, '').replace(',', '.'))
+/** The number a figure starts with: "20,818 babies" is 20818. */
+export function toNumber(/** @type {string} */ s) {
+  const m = s.trim().match(/^[\d.,]*\d/)
+  return m ? Number(m[0].replace(/,/g, '')) : NaN
 }
 
+/** @typedef {{n:number,peak?:[number,number],last?:[number,number,number?]}} Births */
 /**
- * The INE figures of a few names as a table, straight from the file the study page serves. A name is written as in
- * the file ("Enzo"); when it exists for both sexes, "Trinidad (mujer)" or "Cruz (hombre)" says which, in every language.
- * @param {string} csv  public/datos/nombres-ine/nombres-con-1000-personas-o-mas.csv
+ * The Social Security figures of a few names as a table, straight from the file the name pages use. A name given to
+ * both sexes takes the larger group, unless "Avery (girl)" or "Avery (boy)" says which.
+ * @param {string} json  data/stats/en.json
  * @returns {(names: string[], lang: Lang) => TableBlock}
  */
-export function ineTables(csv) {
-  const lines = csv.replace(/^\uFEFF/, '').trimEnd().split('\n').map(l => l.split(';'))
-  const col = Object.fromEntries(lines[0].map((h, i) => [h.trim(), i]))
-  for (const h of ['nombre', 'sexo', 'personas', 'edad_media', 'desglose_por_decadas', 'nacidos_desde_2010', 'ficha_babymatch']) if (!(h in col)) throw new Error(`the INE file has no column "${h}"`)
-  const rows = lines.slice(1)
-  const fold = (/** @type {string} */ s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
+export function ssaTables(json) {
+  /** @type {Record<string, Births | {f?: Births, m?: Births}>} */
+  const all = JSON.parse(json).names
+  const nf = (/** @type {number} */ n) => n.toLocaleString('en-US')
   return (names, lang) => {
-    const T = INE_T[lang], [thou, dec] = SEP[lang]
-    const thousands = (/** @type {string} */ n) => n.replace(/\B(?=(\d{3})+(?!\d))/g, thou)
-    if (!names.length || names.length > 15) throw new Error('::ine takes between 1 and 15 names')
-    const out = names.map(spec => {
-      const m = spec.match(/^(.+?)\s*(?:\((mujer|hombre)\))?$/i)
-      const want = fold(m ? m[1] : spec), sex = m && m[2] ? fold(m[2]) : ''
-      const found = rows.filter(r => fold(r[col.nombre]) === want && (!sex || fold(r[col.sexo]) === sex)).sort((a, b) => Number(b[col.personas]) - Number(a[col.personas]))[0]
-      if (!found) throw new Error(`::ine: "${spec}" is not in the INE file (names with 1,000 people or more)`)
-      const slug = ((found[col.ficha_babymatch] || '').trim().match(/\/nombres\/([^/#?]+)$/) || [])[1]
-      const since = found[col.desglose_por_decadas].trim() !== 'sí' ? T.nd : found[col.nacidos_desde_2010].trim() ? thousands(found[col.nacidos_desde_2010].trim()) : '< 5'
-      return [slug ? `[${found[col.nombre]}](/${lang}/${NAME_SEG[lang]}/${slug})` : found[col.nombre], T.sex[fold(found[col.sexo])] || found[col.sexo].trim(), thousands(found[col.personas].trim()), found[col.edad_media].trim().replace(',', dec), since]
+    if (!names.length || names.length > 15) throw new Error('::ssa takes between 1 and 15 names')
+    let year = 0
+    const rows = names.map(spec => {
+      const m = spec.match(/^(.+?)\s*(?:\((girl|boy)\))?$/i)
+      const name = m ? m[1] : spec, sex = m && m[2] ? (m[2].toLowerCase() === 'girl' ? 'f' : 'm') : null
+      const slug = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-')
+      const entry = all[slug]
+      const found = !entry ? null : 'n' in entry ? entry : sex ? entry[sex] : [entry.f, entry.m].filter(x => !!x).sort((a, b) => b.n - a.n)[0]
+      if (!found || !found.last || !found.peak) throw new Error(`::ssa: "${spec}" has no figures in data/stats/en.json`)
+      year = found.last[0]
+      return [`[${name}](/${lang}/${NAME_SEG[lang]}/${slug})`, nf(found.last[1]), found.last[2] ? 'No. ' + nf(found.last[2]) : 'n/a', `${found.peak[0]} (${nf(found.peak[1])})`, nf(found.n)]
     })
-    return { t: 'table', caption: null, head: T.head, right: [false, false, true, true, true], rows: out, note: T.note }
+    return {
+      t: 'table', caption: null, head: ['Name', `Babies in ${year}`, 'Rank', 'Biggest year', 'Babies since 1880'], right: [false, true, true, true, true], rows,
+      note: 'Source: Social Security Administration, national data, births in the United States. Compiled by BabyMatch.',
+    }
   }
 }
 
 /**
  * @param {string} text  the Markdown file
  * @param {string} slug  its file name without ".md": the address of the article
- * @param {(names: string[], lang: Lang) => TableBlock} ine
+ * @param {(names: string[], lang: Lang) => TableBlock} ssa
  * @param {Lang} [lang]  the folder it is in
  * @returns {Post}
  */
-export function parsePost(text, slug, ine, lang = 'es') {
+export function parsePost(text, slug, ssa, lang = 'en') {
   const fail = (/** @type {string} */ why) => { throw new Error(`blog/${lang}/${slug}.md: ${why}`) }
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug) || slug.length > 80) fail('the file name must be lower-case words joined by hyphens, 80 characters at most')
   const src = text.replace(/\r\n/g, '\n')
@@ -99,7 +84,7 @@ export function parsePost(text, slug, ine, lang = 'es') {
     if (!m) return fail(`this line of the heading block is not "key: value": ${line}`)
     meta[m[1]] = m[2].trim()
   }
-  for (const k of Object.keys(meta)) if (!['title', 'description', 'date', 'updated', 'kind', 'video', 'hero', 'ref'].includes(k)) fail(`unknown key "${k}"`)
+  for (const k of Object.keys(meta)) if (!['title', 'description', 'date', 'updated', 'kind', 'video', 'hero'].includes(k)) fail(`unknown key "${k}"`)
   const { title = '', description = '', date = '', kind = '' } = meta
   if (title.length < 20 || title.length > 70) fail(`the title has ${title.length} characters: between 20 and 70`)
   if (description.length < 90 || description.length > 165) fail(`the description has ${description.length} characters: between 90 and 165`)
@@ -109,13 +94,9 @@ export function parsePost(text, slug, ine, lang = 'es') {
   if (!(/** @type {readonly string[]} */ (KINDS)).includes(kind)) fail(`kind must be one of: ${KINDS.join(', ')}`)
   const video = meta.video || null
   if (video && !/^https:\/\/(www\.youtube\.com\/(watch\?v=|shorts\/)|youtu\.be\/)[\w-]{6,}/.test(video)) fail('video must be the address of a YouTube video')
-  // The figure of the cover: "6,8 | años de media tienen quienes se llaman Enzo".
+  // The figure of the cover: "20,818 | babies were named Liam in 2025".
   const hero = (meta.hero || '').split('|').map(s => s.trim())
   if (hero.length !== 2 || !hero[0] || hero[0].length > 9 || hero[1].length < 12 || hero[1].length > 80) fail('hero must be "figure | what it counts": a figure of 9 characters at most, a bar, and 12 to 80 characters saying what it is')
-  // Which article this one translates: the file name of the Spanish one. A Spanish article is its own.
-  const ref = meta.ref || slug
-  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(ref)) fail('ref must be the file name of the Spanish article, without ".md"')
-  if (lang === 'es' && ref !== slug) fail('a Spanish article takes no ref: it is the original')
 
   const lines = src.slice(fm[0].length).split('\n')
   /** @type {Block[]} */
@@ -137,7 +118,7 @@ export function parsePost(text, slug, ine, lang = 'es') {
     if (line.startsWith('## ')) {
       const h = line.slice(3).trim()
       if (faqTitle) fail('the questions must be the last section')
-      if (FAQ_HEAD[lang].test(h)) faqTitle = h; else blocks.push({ t: 'h2', text: h, id: idOf(h) })
+      if (FAQ_HEAD.test(h)) faqTitle = h; else blocks.push({ t: 'h2', text: h, id: idOf(h) })
       continue
     }
     if (faqTitle) {
@@ -153,7 +134,7 @@ export function parsePost(text, slug, ine, lang = 'es') {
       keyNext = true
       continue
     }
-    if (line.startsWith('::ine ')) { const t = ine(line.slice(6).split(',').map(s => s.trim()).filter(Boolean), lang); t.caption = pending; pending = null; blocks.push(t); continue }
+    if (line.startsWith('::ssa ')) { const t = ssa(line.slice(6).split(',').map(s => s.trim()).filter(Boolean), lang); t.caption = pending; pending = null; blocks.push(t); continue }
     if (line.startsWith('::stats ')) {
       const items = line.slice(8).split(' | ').map(s => { const k = s.indexOf(' = '); return /** @type {[string,string]} */ (k < 0 ? ['', ''] : [s.slice(0, k).trim(), s.slice(k + 3).trim()]) })
       if (items.length < 2 || items.length > 4 || items.some(([v, l]) => !v || v.length > 12 || l.length < 6 || l.length > 60)) fail('"::stats" takes 2 to 4 figures as "figure = what it counts", separated by " | "; a figure of 12 characters at most')
@@ -161,7 +142,7 @@ export function parsePost(text, slug, ine, lang = 'es') {
       continue
     }
     if (line.startsWith('::bars ')) {
-      const rows = line.slice(7).split(' | ').map(s => { const k = s.lastIndexOf(' = '); const value = k < 0 ? '' : s.slice(k + 3).trim(); return { label: k < 0 ? '' : s.slice(0, k).trim(), value, n: toNumber(value, lang) } })
+      const rows = line.slice(7).split(' | ').map(s => { const k = s.lastIndexOf(' = '); const value = k < 0 ? '' : s.slice(k + 3).trim(); return { label: k < 0 ? '' : s.slice(0, k).trim(), value, n: toNumber(value) } })
       if (rows.length < 2 || rows.length > 15 || rows.some(r => !r.label || !(r.n >= 0))) fail('"::bars" takes 2 to 15 rows as "label = figure", separated by " | "; each figure must start with a number')
       const max = Math.max(...rows.map(r => r.n))
       if (!(max > 0)) fail('"::bars": every figure is zero')
@@ -225,6 +206,6 @@ export function parsePost(text, slug, ine, lang = 'es') {
   if (new Set(toc.map(x => x.id)).size !== toc.length) fail('two sections have the same heading')
   const links = [...src.matchAll(/\]\(([^)\s]+)\)/g)].map(m => m[1])
   const own = new RegExp(`^/${lang}(/|$)`)
-  for (const l of links) if (!own.test(l) && !l.startsWith('https://') && l !== STUDY_PATH) fail(`links are "/${lang}/…" on this site, "${STUDY_PATH}" for the study, or full "https://" addresses: ${l}`)
-  return { slug, lang, ref, title, description, date, updated, kind: /** @type {Kind} */ (kind), video, hero: [hero[0], hero[1]], lead, blocks, faq, faqTitle, toc, links, words, minutes: Math.max(1, Math.round(words / 220)) }
+  for (const l of links) if (!own.test(l) && !l.startsWith('https://')) fail(`links are "/${lang}/…" on this site or full "https://" addresses: ${l}`)
+  return { slug, lang, title, description, date, updated, kind: /** @type {Kind} */ (kind), video, hero: [hero[0], hero[1]], lead, blocks, faq, faqTitle, toc, links, words, minutes: Math.max(1, Math.round(words / 220)) }
 }

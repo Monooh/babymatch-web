@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react'
 import { getState, setState, useStore } from '@/lib/store'
 import { startCheckout, startShop, track } from '@/lib/sync'
-import { PRICE_CENTS, LAUNCH_END, launchOn, money, priceNow } from '@/lib/price'
+import { PRICE_CENTS, LAUNCH_END, LAUNCH_ZONE, launchOn, money, priceNow } from '@/lib/price'
 import { t } from '@/lib/t'
 import type { GiftApp, GiftWords } from '@/i18n/gift'
 
@@ -66,16 +66,16 @@ export function GiftBuy({ w, p, lang, at, app, terms, main }: { w: BuyWords; p: 
       </div>
     )
   }
-  const launch = launchOn(now), price = money(priceNow(now), lang)
+  const launch = launchOn(now), price = money(priceNow(now))
   return (
     <div className="gift-buy">
       <div className="pw-plan">
         {launch ? <span className="pw-badge">{t(p.badge, { pct: Math.round((1 - priceNow(now) / PRICE_CENTS) * 100) })}</span> : null}
         <div className="pw-plan-row">
           <p><b>{p.once}</b><small>{p.each}</small></p>
-          <p className="pw-price"><strong>{price}</strong>{launch ? <s>{money(PRICE_CENTS, lang)}</s> : null}</p>
+          <p className="pw-price"><strong>{price}</strong>{launch ? <s>{money(PRICE_CENTS)}</s> : null}</p>
         </div>
-        {launch ? <p className="pw-until">{t(p.until, { date: new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'long', timeZone: 'Europe/Madrid' }).format(LAUNCH_END - 1000) })}</p> : null}
+        {launch ? <p className="pw-until">{t(p.until, { date: new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'long', timeZone: LAUNCH_ZONE }).format(LAUNCH_END - 1000) })}</p> : null}
       </div>
       <button type="button" className="btn btn--primary btn--wide" onClick={() => void buy()} disabled={state === 'busy'}>{state === 'busy' ? w.busy : t(w.cta, { price })}</button>
       {state === 'error' ? <p role="alert">{w.error}</p> : null}

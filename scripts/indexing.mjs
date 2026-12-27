@@ -1,19 +1,18 @@
 #!/usr/bin/env node
 // Which pages to ask Google to index today, by hand, in Search Console ("Inspección de URLs" → "Solicitar
-// indexación"). Google takes about ten such requests a day, and the site has sixty thousand pages, so the order
-// matters: what a person looks for first goes first.
+// indexación"). Google takes about ten such requests a day, so the order matters: what a person looks for first goes
+// first.
 //
 //   node scripts/indexing.mjs next [10]            the pages to ask for today, most important first
 //   node scripts/indexing.mjs done <url> <result>  what happened: indexed | requested | failed
 //   node scripts/indexing.mjs status               how many are indexed, asked for and waiting
 //
-// The order:
-//   1. the newest articles of the blog in Spanish (up to three a day), so each one is asked for the day it appears;
-//   2. Spanish: home, hubs and the study, then the names given most to babies since 2020 (INE) and the lists;
-//   3. the other languages, taking turns: home, hubs, their articles, then their most given names and their lists.
-// Of every ten, about four are Spanish and three from the other languages. Name days come last and the legal pages
-// never. A page Google already has is not asked for again; one asked for is left alone for thirty days and asked
-// for twice at most: after that it is Google's decision.
+// The order (the site is in English only, for the United States, since 27-12-2026):
+//   1. the newest articles of the blog, up to three a day;
+//   2. home, the app, the gift page and the hubs;
+//   3. the names given to most babies in the United States since 2020, and the lists.
+// Name days come last and the legal pages never. A page Google already has is not asked for again; one asked for is
+// left alone for thirty days and asked for twice at most: after that it is Google's decision.
 //
 // What has been done is kept in .indexing/state.json, on this machine only.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -22,10 +21,10 @@ import { fileURLToPath } from 'node:url'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const HOST = 'https://babymatch.app'
-const LANGS = ['es', 'en', 'fr', 'de', 'it', 'pt']
+const LANG = 'en'
 const DIR = join(ROOT, '.indexing')
 const FILE = join(DIR, 'state.json')
-const FRESH = 3          // newest Spanish articles a day
+const FRESH = 3          // newest articles a day
 const WAIT_DAYS = 30     // before looking again at a page that was asked for
 const MAX_REQUESTS = 2
 
@@ -63,7 +62,7 @@ async function queue(lang) {
   const isPost = (x) => new RegExp(`^/${lang}/blog/.+`).test(path(x))
   const posts = main.filter(isPost).sort((a, b) => b.lastmod.localeCompare(a.lastmod) || a.url.localeCompare(b.url))
   const rest = main.filter(x => !isPost(x) && x.priority > 0.2)
-  const core = rest.filter(x => x.priority >= 0.9 || path(x) === `/${lang}/blog` || path(x).startsWith(`/${lang}/datos/`)).sort((a, b) => b.priority - a.priority)
+  const core = rest.filter(x => x.priority >= 0.9 || path(x) === `/${lang}/blog`).sort((a, b) => b.priority - a.priority)
   const lists = rest.filter(x => x.priority === 0.8 && !core.includes(x))
   const saints = rest.filter(x => x.priority < 0.8)
   const score = demand(lang)
@@ -101,17 +100,10 @@ async function main() {
   }
   if (cmd !== 'next') throw new Error('use: indexing.mjs next [n] | done <url> <result> | status')
   const n = Number(a) || 10
-  const queues = Object.fromEntries(await Promise.all(LANGS.map(async l => [l, await queue(l)])))
+  const { posts, rest } = await queue(LANG)
   const open = (list) => list.filter(x => pending(state, x.url, day)).map(x => x.url)
-  const fresh = open(queues.es.posts), spanish = open(queues.es.rest)
-  // The other languages take turns, each with its articles ahead of its other pages after the home and the hubs.
-  const others = LANGS.slice(1).map(l => { const q = queues[l]; return open([...q.rest.slice(0, 4), ...q.posts, ...q.rest.slice(4)]) })
-  const turns = []
-  for (let i = 0; others.some(q => i < q.length); i++) for (const q of others) if (i < q.length) turns.push(q[i])
-  const out = fresh.slice(0, FRESH)
-  const share = Math.ceil((n - out.length) * 4 / 7)
-  out.push(...spanish.slice(0, share), ...turns.slice(0, n - out.length - Math.min(share, spanish.length)))
-  for (const u of [...fresh, ...spanish, ...turns]) { if (out.length >= n) break; if (!out.includes(u)) out.push(u) }
+  const fresh = open(posts), others = open(rest)
+  const out = [...fresh.slice(0, FRESH), ...others, ...fresh.slice(FRESH)]
   console.log(out.slice(0, n).join('\n'))
 }
 main().catch(e => { console.error(`indexing: ${e.message}`); process.exit(1) })

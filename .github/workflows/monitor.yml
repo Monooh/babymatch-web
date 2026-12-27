@@ -23,7 +23,7 @@ jobs:
         run: |
           # One retry after a pause, so a single slow answer does not send an alert.
           attempt() {
-            for path in /es /en/names/olivia /es/app /data/names.es.json; do
+            for path in /en /en/names/olivia /en/app /data/names.en.json; do
               code=$(curl -s -o /dev/null -m 30 -w '%{http_code}' "https://babymatch.app$path")
               [ "$code" = "200" ] || { echo "https://babymatch.app$path answered $code"; return 1; }
             done

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Capturas de la app real para las historias de Instagram (los destacados). En español, a tamaño de móvil.
+// Capturas de la app real para las historias de Instagram (los destacados). En inglés, a tamaño de móvil.
 //   node social/instagram/capturar.mjs
 // Lee la web publicada (BM_CAPTURE_URL para otra). Todo lo que se ve es inventado y no llega al servidor
 // («babymatch:nosync»). Escribe social/instagram/capturas/*.png.
@@ -16,22 +16,23 @@ const sleep = ms => new Promise(r => setTimeout(r, ms))
 mkdirSync(OUT, { recursive: true })
 
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ['--hide-scrollbars'] })
-const rows = await (await fetch(`${BASE}/data/names.es.json`)).json()
+const rows = await (await fetch(`${BASE}/data/names.en.json`)).json()
 const known = rows.filter(r => r[10] === 2 && r[6] >= 4)
 const top = g => known.filter(r => r[3] === g && r[6] === 5).map(r => r[0])
-const liked = [...top('f').slice(2, 7), ...top('m').slice(2, 6)]
+const named = ['Hazel', 'Charlotte', 'Violet', 'Nora', 'Ivy', 'Henry', 'Theodore', 'Owen', 'Jack'].map(n => (rows.find(r => r[2] === n) || [])[0]).filter(Boolean)
+const liked = named.length === 9 ? named : [...top('f').slice(2, 7), ...top('m').slice(2, 6)]
 const now = Date.now()
 const state = {
   v: 1, quiz: { gender: 'any', styles: [], origin: 'mine', length: 'any', pop: 'any' }, quizSkipped: false,
   likes: Object.fromEntries(liked.map((id, i) => [id, now - 86400000 * 2 - i * 60000])), nopes: {}, stars: liked.slice(0, 3),
-  filters: { g: [], cultures: [], tags: [], letters: [], len: [], pop: [], nativeOnly: true }, list: null, me: 'Lucía', surname: '', partner: null,
+  filters: { g: [], cultures: [], tags: [], letters: [], len: [], pop: [], nativeOnly: true }, list: null, me: 'Ashley', surname: '', partner: null,
   once: { invite_ask: 1, account_ask: 1 }, pay: true, plan: 'free',
 }
-const partner = { id: 'demo', rev: 1, name: 'Dani', likes: [...liked.slice(0, 5), ...known.map(r => r[0]).filter(id => !liked.includes(id))], supers: liked.slice(1, 3), at: now }
+const partner = { id: 'demo', rev: 1, name: 'Ryan', likes: [...liked.slice(0, 5), ...known.map(r => r[0]).filter(id => !liked.includes(id))], supers: liked.slice(1, 3), at: now }
 const withPartner = { ...state, seen: liked.slice(0, 5), partner }
 // La ronda final ya jugada: unos duelos resueltos, cuatro finalistas puestos a mano y los apellidos escritos.
 const duel = Object.fromEntries(liked.slice(0, 5).map((id, i) => [id, [1000 + (4 - i) * 40, 4]]))
-const withFinal = { ...withPartner, surname: 'García López', final: { duel, pick: null, top: liked.slice(0, 4) } }
+const withFinal = { ...withPartner, surname: 'Miller', final: { duel, pick: null, top: liked.slice(0, 4) } }
 
 async function open(saved) {
   const page = await browser.newPage()
@@ -41,10 +42,11 @@ async function open(saved) {
     try {
       localStorage.setItem('babymatch:consent', 'no')
       localStorage.setItem('babymatch:nosync', '1')
+      addEventListener('DOMContentLoaded', () => { const css = document.createElement('style'); css.textContent = 'nextjs-portal{display:none}'; document.head.append(css) })
       if (s) localStorage.setItem('babymatch:v1', s); else localStorage.removeItem('babymatch:v1')
     } catch {}
   }, saved ? JSON.stringify(saved) : null)
-  await page.goto(`${BASE}/es/app`, { waitUntil: 'networkidle0', timeout: 60000 })
+  await page.goto(`${BASE}/en/app`, { waitUntil: 'networkidle0', timeout: 60000 })
   return page
 }
 const shot = async (page, name) => { await sleep(800); writeFileSync(join(OUT, `${name}.png`), await page.screenshot({ type: 'png' })); console.log('  ' + name) }
@@ -90,19 +92,19 @@ await paso('final', async () => {
   const page = await open(withFinal)
   await page.waitForSelector('.card--top')
   await tab(page, 3)
-  const abrir = await page.evaluateHandle(() => [...document.querySelectorAll('.panel .btn')].find(b => /ronda final/i.test(b.textContent)))
+  const abrir = await page.evaluateHandle(() => [...document.querySelectorAll('.panel .btn')].find(b => /final round/i.test(b.textContent)))
   await abrir.click(); await page.waitForSelector('.seg')
   await seg(page, 0); await shot(page, 'duelo')
   await seg(page, 1); await shot(page, 'finalistas')
   await seg(page, 2); await shot(page, 'votacion')
   await page.close()
 })
-// La ficha de un nombre en la web, por donde están sus cifras del INE.
+// La ficha de un nombre en la web, por donde están sus cifras de Estados Unidos.
 await paso('ficha', async () => {
   const page = await browser.newPage()
   await page.setViewport(VIEW)
   await page.evaluateOnNewDocument(() => { try { localStorage.setItem('babymatch:consent', 'no') } catch {} })
-  await page.goto(`${BASE}/es/nombres/vega`, { waitUntil: 'networkidle0', timeout: 60000 })
+  await page.goto(`${BASE}/en/names/hazel`, { waitUntil: 'networkidle0', timeout: 60000 })
   await shot(page, 'ficha')
   await page.evaluate(() => { const s = document.querySelector('.stats'); if (s) window.scrollTo(0, s.getBoundingClientRect().top + window.scrollY - 90) })
   await shot(page, 'ficha-cifras')

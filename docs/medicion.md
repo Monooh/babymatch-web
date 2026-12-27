@@ -14,10 +14,10 @@ Cobrar tiene sentido cuando la 2 y la 3 dan que sí de forma sostenida. Los umbr
 
 | Qué | Dónde | Cuenta a… | Notas |
 |---|---|---|---|
-| Impresiones, clics y posición en Google | Search Console, propiedad `babymatch.app` | Todo el mundo | Con 2–3 días de retraso. Mirar por carpeta de idioma (`/es/`, `/en/`…) y por tipo de página (fichas, listas). |
+| Impresiones, clics y posición en Google | Search Console, propiedad `babymatch.app` | Todo el mundo | Con 2–3 días de retraso. Mirar `/en/` por tipo de página (fichas, listas, blog) y por país: el que importa es Estados Unidos. |
 | Visitas a la web y de dónde vienen | Google Analytics 4, propiedad «BabyMatch» | Solo quien acepta el aviso | Sirve para proporciones (fuentes, páginas de entrada), no para totales. |
 | Visitas totales, sin cookies | Cloudflare Web Analytics (panel de Cloudflare → Analytics & Logs → Web Analytics → babymatch.app) | Todo el mundo | Activo para todos los países desde el 23-11-2026 (antes excluía a la UE). Es el total fiable de visitas. |
-| Todo el embudo, de la llegada a la pareja unida | **Panel**: <https://babymatch.app/es/panel> | Todo el mundo | Se entra con un enlace que llega al correo del propietario (botón «Enviarme el enlace»). Periodos de 7, 30 y 90 días, cada uno comparado con el anterior. |
+| Todo el embudo, de la llegada a la pareja unida | **Panel**: <https://babymatch.app/en/panel> | Todo el mundo | Se entra con un enlace que llega al correo del propietario (botón «Enviarme el enlace»). Periodos de 7, 30 y 90 días, cada uno comparado con el anterior. |
 | Lo mismo, en el terminal | `npm run stats` | Todo el mundo | Contadores anónimos de la propia app y las listas guardadas. No dependen del aviso de cookies. |
 | Presencia en respuestas de IA | `.granola/mediciones/` (`/granola medir`) | — | Una pasada al mes con las mismas preguntas. |
 
@@ -75,7 +75,7 @@ Quién puede abrir el panel: la dirección que esté en la tabla `admins` de la 
 
 **Cada lunes, 10 minutos**
 
-- Search Console: clics e impresiones de la semana frente a la anterior, por idioma. Páginas indexadas.
+- Search Console: clics e impresiones de la semana frente a la anterior, en Estados Unidos. Páginas indexadas.
 - El panel, en 7 días: llegadas, aperturas, % que llega al primer deslizamiento, invitaciones creadas, parejas unidas.
 
 **Cada mes**
@@ -136,6 +136,18 @@ Lo que se vio en Search Console y en el contador propio:
 - **Qué mirar**: que bajen las indexadas (informe de páginas) y que vuelvan las impresiones de las listas. Recuperarse de algo
   así lleva de semanas a meses, y no está garantizado. No volver a abrir páginas a Google en masa: de pocas en pocas, y solo si
   las que ya están funcionan.
+
+## 27-12-2026: todo pasa al inglés americano
+
+No se había vendido nada en español. La web se publica solo en inglés, con precios en dólares y con los nombres y las
+cifras de Estados Unidos (Social Security Administration).
+
+- Las direcciones de los otros cinco idiomas (`/es/`, `/fr/`, `/de/`, `/it/`, `/pt/`) llevan con un 301 a la página
+  inglesa que les corresponde. En Search Console irán saliendo como «Página con redirección»: es lo que tiene que pasar.
+- Se ofrecen a los buscadores unas 1.800 páginas, todas inglesas: los nombres con 300 bebés o más al año en Estados
+  Unidos, las listas y el blog.
+- Lo que se pierde: las pocas páginas españolas con visitas, como la de los nombres de futbolistas.
+- Los totales de antes y de después de ese día no se comparan entre sí: cambia el público.
 
 ## Hecho
 

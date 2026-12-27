@@ -4,14 +4,13 @@ import { allNames } from '@/lib/names'
 import { allLists, listByKey } from '@/lib/lists'
 import { DAYS_INDEXED, listIn, listIndexed, nameIn, nameIndexed } from '@/lib/indexed'
 import { dayPages, daySlug, monthSlug } from '@/lib/saints'
-import { STUDY } from '@/lib/study'
 import { blogPath, hasBlog, posts, versionPath } from '@/lib/blog'
 import { GIFT_UPDATED } from '@/i18n/gift'
 import UPDATED from '@/lib/updated.json'
 
 export const dynamic = 'force-static'
 
-// Three sitemaps per language: /sitemap/es.xml, /sitemap/es-top.xml, /sitemap/es-names.xml…
+// Three sitemaps: /sitemap/en.xml, /sitemap/en-top.xml, /sitemap/en-names.xml
 export function generateSitemaps() {
   return sitemapIds().map(id => ({ id }))
 }
@@ -23,6 +22,7 @@ const latest = (...days: string[]) => day(days.sort().at(-1)!)
 
 const u = (p: string) => SITE_URL + p
 function langs(build: (l: Locale) => string | null) {
+  if (LOCALES.length < 2) return undefined
   const out: Record<string, string> = {}
   for (const l of LOCALES) { const p = build(l); if (p) out[HREFLANG[l]] = u(p) }
   return { languages: out }
@@ -62,7 +62,6 @@ export default async function sitemap({ id }: { id: string }): Promise<MetadataR
     // The legal notice is left out on purpose: it is not meant to be found through a search engine.
     { url: u(paths.cookies(l)), lastModified: site, changeFrequency: 'yearly', priority: 0.1, alternates: langs(paths.cookies) },
     { url: u(paths.terms(l)), lastModified: site, changeFrequency: 'yearly', priority: 0.1, alternates: langs(paths.terms) },
-    ...(l === 'es' ? [{ url: u(STUDY.path), lastModified: lists, changeFrequency: 'monthly' as const, priority: 0.8 }] : []),
     ...(hasBlog(l) ? [
       { url: u(blogPath(l)), lastModified: latest(...blog.map(p => p.updated)), changeFrequency: 'daily' as const, priority: 0.8, alternates: langs(o => (hasBlog(o) ? blogPath(o) : null)) },
       ...blog.map(p => ({ url: u(blogPath(l, p.slug)), lastModified: day(p.updated), changeFrequency: 'monthly' as const, priority: 0.8, alternates: langs(versionPath(p)) })),

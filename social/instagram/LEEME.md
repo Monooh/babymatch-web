@@ -2,14 +2,16 @@
 
 Los destacados del perfil `@babymatch.app` hacen de páginas de entrada: quien llega desde un vídeo ve ahí cómo va la
 app, la ronda final, el precio, los nombres y las dudas. Cada destacado es una tanda de historias.
+**Desde el 27-12-2026 son en inglés americano y en dólares.** Las imágenes en español siguen en `salida/`; las nuevas
+están en `salida/en/`.
 
 | Destacado | Color | Historias | Tarjeta de portada |
 |---|---|---|---|
-| Cómo va | verde | 7 + la tarjeta al final | corazón |
-| Ronda final | azul | la tarjeta + 5 | copa |
-| Precio | amarillo | la tarjeta + 4 | € |
-| Nombres | lila | la tarjeta + 6 | Aa |
-| Dudas | rosa | la tarjeta + 6 | ? |
+| How it works | verde | 7 + la tarjeta al final | corazón |
+| Final round | azul | la tarjeta + 5 | copa |
+| Price | amarillo | la tarjeta + 4 | $ |
+| Names | lila | la tarjeta + 5 | Aa |
+| Questions | rosa | la tarjeta + 6 | ? |
 
 En el perfil tienen que quedar en ese orden, de izquierda a derecha.
 
@@ -25,9 +27,9 @@ Saca las pantallas de la app publicada (con datos inventados que no llegan al se
 node social/instagram/hacer.mjs
 ```
 
-Dibuja las historias en `salida/<n>-<clave>/`: `01.png`, `02.png`… en orden, `00.png` (la tarjeta que abre el
-destacado; en «Cómo va» es la última, `08.png`, y lo cierra) y `portada.png`. Con una clave (`hacer.mjs precio`) rehace
-solo ese. El precio, el límite diario y el número de nombres están arriba del archivo (`PRECIO`, `LIKES`, `SUPERS`,
+Dibuja las historias en `salida/en/<n>-<clave>/`: `01.png`, `02.png`… en orden, `00.png` (la tarjeta que abre el
+destacado; en «How it works» es la última, `08.png`, y lo cierra) y `portada.png`. Con una clave (`hacer.mjs price`) rehace
+solo ese. El precio, el límite diario y el número de nombres están arriba del archivo (`PRECIO`, `LANZAMIENTO`, `LIKES`, `SUPERS`,
 `NOMBRES`): si cambian en la app, se cambian ahí y se rehace.
 
 Las dos carpetas (`capturas/` y `salida/`) no se suben al repositorio.
@@ -46,7 +48,7 @@ Instagram en el ordenador no deja subir historias. Se hace en Meta Business Suit
 - Una historia programada se puede adelantar: en Programadas, clic en la historia → «…» → «Compartir ahora». Se hace
   de una en una y en el orden en que tienen que verse, mirando antes en el panel cuál es.
 - El enlace tocable a `babymatch.app` dentro de una historia no se puede poner desde el ordenador. Las historias dicen
-  «El enlace está en el perfil».
+  «Link in bio».
 
 ## Crear el destacado
 
@@ -74,15 +76,15 @@ vieja.
 ## Las tres publicaciones fijadas
 
 Son la primera fila de la cuadrícula del perfil y cuentan lo mismo que los destacados a quien mira el feed y no los
-abre: «¿Qué es BabyMatch?» (verde), «Cómo se usa» (azul) y «¿Cuánto cuesta?» (amarillo), en ese orden de izquierda a
+abre: «What is BabyMatch?» (verde), «How to use it» (azul) y «How much is it?» (amarillo), en ese orden de izquierda a
 derecha.
 
 ```bash
 node social/instagram/hacer.mjs fijadas
 ```
 
-Dibuja los tres carruseles en `salida/fijadas/<n>-<clave>/`, a 1080 × 1350 (4:5), y el texto de cada uno en
-`salida/fijadas/textos.md`. La `01.png` es la tapa: lo que se ve en la cuadrícula, que la recorta a 3:4 por el centro.
+Dibuja los tres carruseles en `salida/en/fijadas/<n>-<clave>/`, a 1080 × 1350 (4:5), y el texto de cada uno en
+`salida/en/fijadas/textos.md`. La `01.png` es la tapa: lo que se ve en la cuadrícula, que la recorta a 3:4 por el centro.
 Reutilizan las historias de los destacados, así que al cambiar un precio o un paso allí cambian también aquí.
 
 Se publican en la web de Instagram (Crear → Publicación), de la 3 a la 1, eligiendo el recorte 4:5 en el primer

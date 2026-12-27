@@ -7,9 +7,12 @@ export const abs = (path: string) => SITE_URL + path
  *  With `noindex` the page stays out of search engines: it keeps its own address as canonical and names no versions. */
 export function pageMeta(l: Locale, opts: { title: string; description: string; path: (l: Locale) => string | null; absoluteTitle?: boolean; noindex?: boolean }): Metadata {
   const languages: Record<string, string> = {}
-  for (const x of LOCALES) { const p = opts.path(x); if (p) languages[HREFLANG[x]] = abs(p) }
-  const def = opts.path(DEFAULT_LOCALE)
-  if (def) languages['x-default'] = abs(def)
+  // With a single published language there are no versions to name.
+  if (LOCALES.length > 1) {
+    for (const x of LOCALES) { const p = opts.path(x); if (p) languages[HREFLANG[x]] = abs(p) }
+    const def = opts.path(DEFAULT_LOCALE)
+    if (def) languages['x-default'] = abs(def)
+  }
   const url = abs(opts.path(l) || `/${l}`)
   return {
     title: opts.absoluteTitle ? { absolute: opts.title } : opts.title,

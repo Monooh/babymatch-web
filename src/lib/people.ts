@@ -1,9 +1,10 @@
 import 'server-only'
+import { americanBio } from './american.mjs'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import fameData from '@/data/fame.json'
 import officialData from '@/data/official.json'
-import { LOCALES, type Locale } from '@/i18n/config'
+import { ALL_LOCALES, type Locale } from '@/i18n/config'
 import type { Fame } from './model'
 
 // Real-world data layered on the names: well-known bearers (Wikidata) and national rankings (statistics offices).
@@ -28,7 +29,7 @@ function show(p: Stored, l: Locale): Person | null {
   const title = p.w[l] // a Wikipedia article in the reader's language, or no link at all
   const years = p.b ? (p.d ? `${p.b}–${p.d}` : `${p.b}`) : ''
   return {
-    id: p.id, name, about: p.t[l] || '', years,
+    id: p.id, name, about: l === 'en' ? americanBio(p.t[l] || '') : p.t[l] || '', years,
     url: title ? `https://${l}.wikipedia.org/wiki/${encodeURIComponent(title.replace(/ /g, '_'))}` : null,
   }
 }
@@ -54,7 +55,7 @@ export const officialFor = (country: Locale) => OFFICIAL[country]
 
 export type RankRow = { country: Locale; g: 'f' | 'm'; rank: number; prev: number; year: number; prevYear: number | null }
 const ranks = new Map<string, RankRow[]>()
-for (const country of LOCALES) {
+for (const country of ALL_LOCALES) {
   const o = OFFICIAL[country]
   if (!o) continue
   for (const g of ['f', 'm'] as const) for (const [slug, rank, prev] of o[g]) {
@@ -62,7 +63,7 @@ for (const country of LOCALES) {
     ranks.get(slug)!.push({ country, g, rank, prev, year: o.year, prevYear: o.prevYear })
   }
 }
-/** Where a name stands in each country's latest ranking; the reader's own country first. */
+/** Where a name stands in the latest ranking of the reader's own country (a row per sex). */
 export function ranksFor(l: Locale, slug: string): RankRow[] {
-  return [...(ranks.get(slug) || [])].sort((a, b) => (a.country === l ? -1 : b.country === l ? 1 : 0) || a.rank - b.rank)
+  return (ranks.get(slug) || []).filter(r => r.country === l)
 }

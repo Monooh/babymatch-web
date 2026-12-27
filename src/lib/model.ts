@@ -38,7 +38,8 @@ export type N = {
   g: Gender
   root: Root
   cultures: Culture[]
-  pop: number // 1–5
+  pop: number // 1–5, in the United States for the English site
+  births: number // babies given the name in the United States in the last year the SSA counts (0: under 5, or not known)
   tags: Tag[]
   syl: number
   meaning: string
@@ -51,21 +52,21 @@ export type N = {
 }
 export const NEW_ENTRY = 999
 
-/** Compact row shipped to the client: [id, slug, name, g, rootIdx, cultureIdxs, pop, tagIdxs, syl, meaning, fit, fameIdxs, rank, rise, rankG] (fit: 2 home, 1 international, 0 foreign) */
-export type Row = [number, string, string, Gender, number, number[], number, number[], number, string, 0 | 1 | 2, number[]?, number?, number?, ('f' | 'm' | '')?]
+/** Compact row shipped to the client: [id, slug, name, g, rootIdx, cultureIdxs, pop, tagIdxs, syl, meaning, fit, fameIdxs, rank, rise, rankG, births] (fit: 2 home, 1 international, 0 foreign) */
+export type Row = [number, string, string, Gender, number, number[], number, number[], number, string, 0 | 1 | 2, number[]?, number?, number?, ('f' | 'm' | '')?, number?]
 
 export function fromRow(r: Row): N {
   return {
     id: r[0], slug: r[1], name: r[2], g: r[3], root: ROOTS[r[4]], cultures: r[5].map(i => CULTURES[i]),
     pop: r[6], tags: r[7].map(i => TAGS[i]), syl: r[8], meaning: r[9], fit: r[10] > 0, home: r[10] === 2,
-    fame: (r[11] || []).map(i => FAME[i]), rank: r[12] || 0, rise: r[13] || 0, rankG: r[14] || '',
+    fame: (r[11] || []).map(i => FAME[i]), rank: r[12] || 0, rise: r[13] || 0, rankG: r[14] || '', births: r[15] || 0,
   }
 }
 export function toRow(n: N): Row {
   return [
     n.id, n.slug, n.name, n.g, ROOTS.indexOf(n.root), n.cultures.map(c => CULTURES.indexOf(c)), n.pop,
     n.tags.map(t => TAGS.indexOf(t)), n.syl, n.meaning, n.home ? 2 : n.fit ? 1 : 0,
-    n.fame.map(k => FAME.indexOf(k)), n.rank, n.rise, n.rankG,
+    n.fame.map(k => FAME.indexOf(k)), n.rank, n.rise, n.rankG, n.births,
   ]
 }
 
@@ -152,7 +153,7 @@ export function listOrder(key: ListKey): (a: N, b: N) => number {
   if (kind === 'y') return (a, b) => Number(a.rise >= NEW_ENTRY) - Number(b.rise >= NEW_ENTRY) || (a.rise >= NEW_ENTRY ? 0 : b.rise - a.rise) || a.rank - b.rank || a.name.localeCompare(b.name)
   return byPopThenName
 }
-/** Sort used on list pages: familiar names first, then alphabetical. */
+/** Sort used on list pages: the language's own names first, the ones most babies get at the top, then alphabetical. */
 export function byPopThenName(a: N, b: N): number {
-  return (a.home === b.home ? 0 : a.home ? -1 : 1) || b.pop - a.pop || a.name.localeCompare(b.name)
+  return (a.home === b.home ? 0 : a.home ? -1 : 1) || b.births - a.births || b.pop - a.pop || a.name.localeCompare(b.name)
 }

@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 // Packages the static export (out/) for Cloudflare Workers static assets.
 //
-// A Worker version may hold 20,000 files on the free plan and the site has far more pages than that, so each
-// language gets its own assets-only Worker, routed by path prefix, and a small "root" Worker takes everything else:
+// A Worker version may hold 20,000 files on the free plan, so each language that ever existed has its own
+// assets-only Worker, routed by path prefix, and a small "root" Worker takes everything else:
 //
-//   babymatch.app/es, /es/*  -> babymatch-es   (dist/cf/es)
-//   …one per language…
-//   babymatch.app/*          -> babymatch-root (dist/cf/root): "/" language redirect, old-URL redirects,
+//   babymatch.app/en, /en/*  -> babymatch-en   (dist/cf/en): the site
+//   babymatch.app/es, /es/*  -> babymatch-es   (dist/cf/es): only redirects to the same page in English
+//   …the same for fr, de, it, pt (published until 27-12-2026)…
+//   babymatch.app/*          -> babymatch-root (dist/cf/root): "/" and old-URL redirects,
 //                                                              robots.txt, sitemaps, /_next, /data, icons
 //
 // Requests answered by a static file never run code, so they are free and unlimited.
@@ -18,7 +19,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const OUT = join(ROOT, 'out')
 const DIST = join(ROOT, 'dist/cf')
 const CF = join(ROOT, 'cloudflare')
-const LOCALES = ['es', 'en', 'fr', 'de', 'it', 'pt']
+const LOCALES = ['en'] // LOCALES in src/i18n/config.ts
+const RETIRED = ['es', 'fr', 'de', 'it', 'pt'] // the rest of ALL_LOCALES
 const DOMAIN = process.env.BM_DOMAIN || 'babymatch.app'
 // Routes need the domain to be an active zone on this Cloudflare account. Until then, deploy with BM_ROUTES=0
 // and each Worker is reachable on its own workers.dev address.
@@ -41,7 +43,7 @@ const SCRIPT_PRELOAD = /<link\b[^>]*\bas="script"[^>]*>/g
 const staticHtml = html => html.replace(NEXT_SCRIPT, '').replace(SCRIPT_PRELOAD, '')
 // These keep React: the home (live deck in the hero), the app, the vote page, the owner's panel and the gift
 // page, whose button starts the payment (SEGMENTS.gift in src/i18n/config.ts; the deploy checks it still works).
-const keepsScripts = rel => /^[a-z]{2}\.html$/.test(rel) || /^[a-z]{2}\/(app|vote|panel)\.html$/.test(rel) || /^(es\/regalo|en\/gift|fr\/cadeau|de\/geschenk|it\/regalo|pt\/presente)\.html$/.test(rel) || rel === '404.html'
+const keepsScripts = rel => /^[a-z]{2}\.html$/.test(rel) || /^[a-z]{2}\/(app|vote|panel)\.html$/.test(rel) || /^en\/gift\.html$/.test(rel) || rel === '404.html'
 
 let stripped = 0
 function copy(from, to, rel = '') {
@@ -60,7 +62,16 @@ const count = dir => readdirSync(dir, { withFileTypes: true }).reduce((n, e) => 
 
 const top = readdirSync(OUT)
 const isLocaleEntry = name => LOCALES.some(l => name === l || name === `${l}.html` || name === `${l}.txt`)
-const shared = top.filter(name => !isLocaleEntry(name) && !isRscPayload(name))
+const shared = top.filter(name => !isLocaleEntry(name) && !isRscPayload(name) && name !== 'moved.json')
+
+// Old addresses (src/app/moved.json). Cloudflare answers them itself, without running code, and reads up to 2,000
+// exact rules and 100 patterns per Worker.
+const MOVED = JSON.parse(readFileSync(join(OUT, 'moved.json'), 'utf8'))
+function redirects(l) {
+  const rules = MOVED[l] || [], patterns = rules.filter(([from]) => from.includes('*')).length
+  if (rules.length - patterns > 2000 || patterns > 100) { console.error(`too many redirects for ${l}: ${rules.length}`); process.exit(1) }
+  return rules.map(([from, to]) => `${from} ${to} 301`).join('\n') + '\n'
+}
 
 function writeConfig(dir, config) {
   writeFileSync(join(dir, 'wrangler.jsonc'), JSON.stringify(config, null, 2) + '\n')
@@ -81,10 +92,26 @@ for (const l of LOCALES) {
   copy(join(OUT, `${l}.html`), join(assets, `${l}.html`), `${l}.html`)
   copy(join(OUT, l), join(assets, l), l)
   addShared(assets, { everything: false })
+  if (MOVED[l]?.length) writeFileSync(join(assets, '_redirects'), redirects(l))
   writeConfig(dir, {
     name: `babymatch-${l}`,
     compatibility_date: COMPAT,
     assets: { directory: './assets', html_handling: 'auto-trailing-slash', not_found_handling: '404-page' },
+    workers_dev: true,
+    ...(ROUTES ? { routes: [{ pattern: `${DOMAIN}/${l}`, zone_name: DOMAIN }, { pattern: `${DOMAIN}/${l}/*`, zone_name: DOMAIN }] } : {}),
+  })
+  report.push([`babymatch-${l}`, count(assets)])
+}
+for (const l of RETIRED) {
+  const dir = join(DIST, l), assets = join(dir, 'assets')
+  mkdirSync(assets, { recursive: true })
+  if (!MOVED[l]?.some(([from]) => from === `/${l}/*`)) { console.error(`no redirects for ${l} in moved.json`); process.exit(1) }
+  writeFileSync(join(assets, '_redirects'), redirects(l))
+  copy(join(OUT, '404.html'), join(assets, '404.html'), '404.html')
+  writeConfig(dir, {
+    name: `babymatch-${l}`,
+    compatibility_date: COMPAT,
+    assets: { directory: './assets', not_found_handling: '404-page' },
     workers_dev: true,
     ...(ROUTES ? { routes: [{ pattern: `${DOMAIN}/${l}`, zone_name: DOMAIN }, { pattern: `${DOMAIN}/${l}/*`, zone_name: DOMAIN }] } : {}),
   })
@@ -96,7 +123,7 @@ for (const l of LOCALES) {
   mkdirSync(assets, { recursive: true })
   addShared(assets, { everything: true })
   copyFileSync(join(CF, '_redirects'), join(assets, '_redirects'))
-  // Next writes the sitemaps of each language (/sitemap/es.xml, es-top.xml and, until March 2027, es-names.xml:
+  // Next writes the sitemaps of each language (/sitemap/en.xml, en-top.xml and, until March 2027, en-names.xml:
   // src/i18n/config.ts) and no
   // index. Crawlers that are not told where to look try /sitemap.xml first, so it lists them all, each with the
   // newest date it declares.
