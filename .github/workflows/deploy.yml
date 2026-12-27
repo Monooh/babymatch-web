@@ -93,6 +93,7 @@ jobs:
             [ "$got" = "301 https://babymatch.app$to" ] || { echo "::error::https://babymatch.app$from answered $got, expected 301 to $to"; exit 1; }
           done <<'MOVED'
           /es /en
+          /es/blog /en/blog
           /es/nombres/lucia /en/names/lucia
           /es/app?n=lucia /en/app?n=lucia
           /es/regalo /en/gift

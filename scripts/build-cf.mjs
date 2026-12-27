@@ -105,7 +105,7 @@ for (const l of LOCALES) {
 for (const l of RETIRED) {
   const dir = join(DIST, l), assets = join(dir, 'assets')
   mkdirSync(assets, { recursive: true })
-  if (!MOVED[l]?.some(([from]) => from === `/${l}/*`)) { console.error(`no redirects for ${l} in moved.json`); process.exit(1) }
+  if (!MOVED[l]?.some(([from]) => from.endsWith('/*')) || MOVED[l].some(([from]) => from === `/${l}/*`)) { console.error(`moved.json must have the patterns of ${l} and no general /${l}/*: it would win over the others`); process.exit(1) }
   writeFileSync(join(assets, '_redirects'), redirects(l))
   copy(join(OUT, '404.html'), join(assets, '404.html'), '404.html')
   writeConfig(dir, {

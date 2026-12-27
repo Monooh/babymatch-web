@@ -11,7 +11,8 @@ export const dynamic = 'force-static'
 // English, and an old link has to open the same page in it, not an error. scripts/build-cf.mjs turns this into the
 // `_redirects` of each old language's Worker and of the English one; the file itself is not uploaded.
 //
-// Exact addresses first, then patterns: Cloudflare takes the first that matches.
+// Exact addresses first, then patterns, and no two patterns that match the same address: with a general `/es/*` in the
+// file, Cloudflare used it even when `/es/nombres/*` came before (27-12-2026).
 const TO: Locale = 'en'
 
 /** The articles that were about Spain, by the file name of the Spanish original, and the one that now answers the closest question. */
@@ -70,11 +71,10 @@ export function GET() {
     add(`/${l}/${from.names}/*`, `/${TO}/${to.names}/:splat`)
     add(`/${l}/${from.lists}/*`, paths.lists(TO))
     add(`/${l}/${from.saints}/*`, paths.saints(TO))
-    add(`/${l}/blog`, blogPath(TO))
     add(`/${l}/blog/*`, blogPath(TO))
     if (l === 'es') add('/es/datos/*', blogPath(TO))
-    add(`/${l}/*`, paths.home(TO))
-    out[l] = rules
+    add(`/${l}/blog`, blogPath(TO))
+    out[l] = [...rules.filter(([p]) => !p.includes('*')), ...rules.filter(([p]) => p.includes('*'))]
   }
   return Response.json(out)
 }
