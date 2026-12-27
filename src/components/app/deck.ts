@@ -1,5 +1,12 @@
-import { firstLetter, matchList, nameLength, type N } from '@/lib/model'
+import { firstLetter, matchList, nameLength, type Culture, type N } from '@/lib/model'
 import type { Filters, Quiz, State } from '@/lib/store'
+
+/** The origins to choose from, in the order an American family is likeliest to look for them. */
+export const ORIGINS: Culture[] = [
+  'english', 'irish', 'scottish', 'welsh', 'hebrew', 'french', 'italian', 'german', 'spanish', 'greek', 'african', 'hawaiian',
+  'arabic', 'indian', 'scandinavian', 'polish', 'russian', 'dutch', 'portuguese', 'japanese', 'chinese', 'korean', 'persian',
+  'turkish', 'basque', 'catalan', 'galician',
+]
 
 export function lenBucket(n: N): 'short' | 'medium' | 'long' {
   const len = nameLength(n.name)

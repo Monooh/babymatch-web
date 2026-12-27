@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Capturas de la app real para las historias de Instagram (los destacados). En inglés, a tamaño de móvil.
-//   node social/instagram/capturar.mjs
+//   node social/instagram/capturar.mjs [paso]
 // Lee la web publicada (BM_CAPTURE_URL para otra). Todo lo que se ve es inventado y no llega al servidor
 // («babymatch:nosync»). Escribe social/instagram/capturas/*.png.
 import puppeteer from 'puppeteer-core'
@@ -52,7 +52,8 @@ async function open(saved) {
 const shot = async (page, name) => { await sleep(800); writeFileSync(join(OUT, `${name}.png`), await page.screenshot({ type: 'png' })); console.log('  ' + name) }
 const tab = async (page, i) => { await (await page.$$('.tabs .tab'))[i].click(); await sleep(450) }
 const seg = async (page, i) => { await (await page.$$('.seg button'))[i].click(); await sleep(500) }
-const paso = async (nombre, hace) => { try { await hace() } catch (e) { console.log(`  ✗ ${nombre}: ${e.message.split('\n')[0]}`) } }
+const SOLO = process.argv[2] // un paso suelto: preguntas, sola, premium, pareja, final…
+const paso = async (nombre, hace) => { if (SOLO && SOLO !== nombre) return; try { await hace() } catch (e) { console.log(`  ✗ ${nombre}: ${e.message.split('\n')[0]}`) } }
 
 await paso('preguntas', async () => {
   const page = await open(null)
@@ -75,7 +76,7 @@ await paso('premium', async () => {
   await page.waitForSelector('.card--top')
   const pill = await page.$('.swipe-bar .pill')
   if (!pill) throw new Error('no hay botón de «me gusta» de hoy: el pago no está a la vista')
-  await pill.click(); await page.waitForSelector('.sheet-panel'); await shot(page, 'premium')
+  await pill.click(); await page.waitForSelector('.pw'); await shot(page, 'premium')
   await page.close()
 })
 await paso('pareja', async () => {

@@ -67,7 +67,7 @@ const DESTACADOS = [
       { tipo: 'pantalla', titulo: `More than ${NOMBRES} names`, texto: 'For girls, for boys and unisex. Each one with its meaning and origin.', captura: 'deslizar' },
       { tipo: 'pantalla', titulo: 'Filters', texto: 'By origin, by style, by letter, short or long, popular or rare.', captura: 'filtros' },
       { tipo: 'pantalla', titulo: 'Lists by theme', texto: 'Vintage, Irish, short, nature names… Open one and swipe only those.', captura: 'listas' },
-      { tipo: 'pantalla', titulo: 'Real U.S. numbers', texto: 'On our website, every name’s page shows how many babies got it, year by year, from the Social Security Administration.', captura: 'ficha-cifras' },
+      { tipo: 'pantalla', titulo: 'Real U.S. numbers', texto: 'On our website, name pages show how many babies got the name, year by year, from the Social Security Administration.', captura: 'ficha-cifras' },
       CTA,
     ],
   },

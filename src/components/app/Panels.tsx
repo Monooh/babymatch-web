@@ -1,12 +1,12 @@
 'use client'
 import { useEffect, useMemo, useState } from 'react'
-import { CULTURES, LETTERS, TAGS, fold, type Culture, type Gender, type N, type Tag } from '@/lib/model'
+import { LETTERS, TAGS, fold, type Gender, type N, type Tag } from '@/lib/model'
 import { actions, getState, setState, useStore, EMPTY_FILTERS, type Filters } from '@/lib/store'
 import { createInvite, deviceKey, leavePartner, track, useSyncStatus } from '@/lib/sync'
 import { askWall, limitsOf } from '@/lib/premium'
 import { t } from '@/lib/t'
 import { IconChat, IconCheck, IconCopy, IconShare, IconStar, IconTrash, IconX } from '../Icons'
-import { passes } from './deck'
+import { ORIGINS, passes } from './deck'
 import { FinalCard } from './Final'
 import type { Ctx } from './types'
 
@@ -16,13 +16,11 @@ function toggle<T>(arr: T[], v: T): T[] {
 
 // ───────────────────────── Filters ─────────────────────────
 export function FiltersSheet({ ctx, onClose }: { ctx: Ctx; onClose: () => void }) {
-  const { d, c, labels, names, nativeCultures } = ctx
+  const { d, c, labels, names } = ctx
   const s = useStore()
   const [f, setF] = useState<Filters>(s.filters)
   const F = d.filters
   const count = useMemo(() => names.reduce((acc, n) => acc + (!s.likes[n.id] && !s.nopes[n.id] && passes(n, f, s.list) ? 1 : 0), 0), [names, f, s.likes, s.nopes, s.list])
-  const cultures = useMemo(() => (CULTURES.filter(x => x !== 'intl') as Culture[])
-    .sort((x, y) => (nativeCultures.includes(y) ? 1 : 0) - (nativeCultures.includes(x) ? 1 : 0) || labels.cultures[x].localeCompare(labels.cultures[y])), [labels, nativeCultures])
   const Pill = ({ on, label, onClick }: { on: boolean; label: string; onClick: () => void }) => (
     <button type="button" className="pill" aria-pressed={on} onClick={onClick}>{label}</button>
   )
@@ -43,7 +41,7 @@ export function FiltersSheet({ ctx, onClose }: { ctx: Ctx; onClose: () => void }
               <input type="checkbox" checked={f.nativeOnly && !f.cultures.length} disabled={f.cultures.length > 0} onChange={e => setF({ ...f, nativeOnly: e.target.checked })} />
               <span>{F.nativeOnly}</span>
             </label>
-            <div className="pills">{cultures.map(cu => <Pill key={cu} on={f.cultures.includes(cu)} label={labels.cultures[cu]} onClick={() => setF({ ...f, cultures: toggle(f.cultures, cu) })} />)}</div>
+            <div className="pills">{ORIGINS.map(cu => <Pill key={cu} on={f.cultures.includes(cu)} label={labels.cultures[cu]} onClick={() => setF({ ...f, cultures: toggle(f.cultures, cu) })} />)}</div>
           </fieldset>
           <fieldset className="fgroup"><legend>{F.style}</legend>
             <div className="pills">{(TAGS as readonly Tag[]).map(tag => <Pill key={tag} on={f.tags.includes(tag)} label={labels.tags[tag]} onClick={() => setF({ ...f, tags: toggle(f.tags, tag) })} />)}</div>

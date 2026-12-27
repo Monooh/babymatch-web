@@ -1,9 +1,10 @@
 'use client'
 import { useState } from 'react'
-import { CULTURES, type Culture, type Tag } from '@/lib/model'
+import { type Culture, type Tag } from '@/lib/model'
 import { getState, setState, EMPTY_FILTERS, type Quiz as QuizAnswers } from '@/lib/store'
 import { track } from '@/lib/sync'
 import { t } from '@/lib/t'
+import { ORIGINS } from './deck'
 import type { Ctx } from './types'
 
 const STYLE_TAGS: Tag[] = ['classic', 'modern', 'vintage', 'trendy', 'nature', 'biblical', 'mythology', 'royal', 'literary', 'sweet', 'strong', 'celestial']
@@ -14,7 +15,7 @@ const STEPS = 6
  * `saved` is the name someone has just liked on its page of the site: the welcome says it is on their list.
  */
 export function Quiz({ ctx, onDone, saved = null }: { ctx: Ctx; onDone: () => void; saved?: string | null }) {
-  const { d, labels, nativeCultures } = ctx
+  const { d, labels } = ctx
   const q = d.quiz
   const prev = getState()
   const [step, setStep] = useState(prev.quiz ? 1 : 0)
@@ -59,8 +60,6 @@ export function Quiz({ ctx, onDone, saved = null }: { ctx: Ctx; onDone: () => vo
   const single = <K extends keyof QuizAnswers>(key: K, value: QuizAnswers[K], label: string) => (
     <Opt on={a[key] === value} label={label} onClick={() => { setA({ ...a, [key]: value }); if (!(key === 'origin' && value === 'pick')) setStep(step + 1) }} />
   )
-  const others = (CULTURES.filter(c => c !== 'intl') as Culture[])
-    .sort((x, y) => (nativeCultures.includes(y) ? 1 : 0) - (nativeCultures.includes(x) ? 1 : 0) || labels.cultures[x].localeCompare(labels.cultures[y]))
 
   return (
     <div className="quiz">
@@ -91,7 +90,7 @@ export function Quiz({ ctx, onDone, saved = null }: { ctx: Ctx; onDone: () => vo
           {single('origin', 'mine', q.originMine)}{single('origin', 'all', q.originAll)}{single('origin', 'pick', q.originPick)}
           {a.origin === 'pick' ? (
             <div className="pills">
-              {others.map(cu => (
+              {ORIGINS.map(cu => (
                 <button key={cu} type="button" className="pill" aria-pressed={picked.includes(cu)}
                   onClick={() => setPicked(picked.includes(cu) ? picked.filter(x => x !== cu) : [...picked, cu])}>{labels.cultures[cu]}</button>
               ))}
