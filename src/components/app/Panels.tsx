@@ -4,7 +4,7 @@ import { LETTERS, TAGS, fold, type Gender, type N, type Tag } from '@/lib/model'
 import { actions, getState, setState, useStore, EMPTY_FILTERS, type Filters } from '@/lib/store'
 import { createInvite, deviceKey, leavePartner, track, useSyncStatus } from '@/lib/sync'
 import { askWall, limitsOf } from '@/lib/premium'
-import { t } from '@/lib/t'
+import { num, t } from '@/lib/t'
 import { IconChat, IconCheck, IconCopy, IconShare, IconStar, IconTrash, IconX } from '../Icons'
 import { ORIGINS, passes } from './deck'
 import { FinalCard } from './Final'
@@ -76,7 +76,7 @@ export function ListsTab({ ctx, onPick }: { ctx: Ctx; onPick: (key: string) => v
       <input className="input" type="search" name="list" autoComplete="off" placeholder={d.lists.search} aria-label={d.lists.search} value={q} onChange={e => setQ(e.target.value)} />
       {shown.length ? (
         <ul className="listlinks">
-          {shown.slice(0, 120).map(x => <li key={x.key}><button type="button" onClick={() => onPick(x.key)}><span>{x.title}</span><small>{x.count}</small></button></li>)}
+          {shown.slice(0, 120).map(x => <li key={x.key}><button type="button" onClick={() => onPick(x.key)}><span>{x.title}</span><small>{num(x.count, 'en-US')}</small></button></li>)}
         </ul>
       ) : <p className="muted">{d.lists.none}</p>}
     </div>
