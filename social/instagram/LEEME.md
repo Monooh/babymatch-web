@@ -73,6 +73,10 @@ vuelve a añadir (sigue en «Todas las historias», con su fecha) y se guarda ot
 publica la nueva y se edita el destacado (clic en su círculo en Business Suite): se marca la nueva y se desmarca la
 vieja.
 
+Cambiar solo el **nombre** sí se puede en la web de Instagram: abrir el destacado → ⋯ → «Editar» → nombre → «Siguiente» →
+«Siguiente» → «Listo». La lista de historias sale vacía, pero al guardar no se pierde ninguna ni cambian la portada ni el
+orden (hecho con los cinco el 27-12-2026: ya se llaman como en la tabla; por dentro las historias siguen en español).
+
 ## Las tres publicaciones fijadas
 
 Son la primera fila de la cuadrícula del perfil y cuentan lo mismo que los destacados a quien mira el feed y no los
