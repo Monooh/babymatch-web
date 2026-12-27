@@ -58,12 +58,14 @@ export function GET() {
       continue
     }
     const to = SEGMENTS[TO], from = SEGMENTS[l]
-    add(paths.home(l), paths.home(TO))
-    add(paths.app(l), paths.app(TO))
-    add(paths.vote(l), paths.vote(TO))
-    add(`/${l}/panel`, `/${TO}/panel`)
+    // Links typed or shared with a slash at the end count too; the sections have it covered by their patterns.
+    const both = (path: string, target: string) => { add(path, target); add(`${path}/`, target) }
+    both(paths.home(l), paths.home(TO))
+    both(paths.app(l), paths.app(TO))
+    both(paths.vote(l), paths.vote(TO))
+    both(`/${l}/panel`, `/${TO}/panel`)
     add(`/${l}/manifest.webmanifest`, `/${TO}/manifest.webmanifest`)
-    for (const page of ['names', 'lists', 'privacy', 'saints', 'legal', 'cookies', 'terms', 'gift'] as const) add(`/${l}/${from[page]}`, `/${TO}/${to[page]}`)
+    for (const page of ['names', 'lists', 'privacy', 'saints', 'legal', 'cookies', 'terms', 'gift'] as const) both(`/${l}/${from[page]}`, `/${TO}/${to[page]}`)
     for (const x of allLists(l)) add(paths.list(l, x.slug), listByKey(TO, x.key) ? paths.list(TO, listByKey(TO, x.key)!.slug) : paths.lists(TO))
     for (let m = 1; m <= 12; m++) add(paths.saintsMonth(l, monthSlug(l, m)), paths.saintsMonth(TO, monthSlug(TO, m)))
     for (const { slug, ref } of archived(l)) add(blogPath(l, slug), article(ref))
